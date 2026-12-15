@@ -89,7 +89,7 @@ private fun FoundationHome() {
 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Reader, data pipeline and settings arrive next.",
+                    text = "Reader and Quran data arrive next.",
                     color = Umber,
                     style = MaterialTheme.typography.bodyMedium,
                 )
