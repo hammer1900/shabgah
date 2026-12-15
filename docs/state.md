@@ -359,6 +359,12 @@ Verified facts and settled build defaults; open user choices stay in Open items.
    hafiz, and has no interest in the line system — treat the fitted page as
    invisible plumbing, not something he must choose. Font size/colour controls
    are deliberately out in V1 (dimmer only).
+   **Device inspection 2026-12-15:** current app settings show Arabic Font
+   `AlQalam`, size `30`, text colour `Default`, theme Dark, layout Horizontal
+   Pages, auto-scroll shown; other available faces: Muhammadi, PDMS Saleem,
+   NooreHuda, NooreHira. Use this as the eye-comfort reference. User has no
+   stated page/script preference; retain the 604-page Madani layout unless the
+   font test forces a change.
    **Licence findings:** Quran Foundation developer terms forbid bundling raw
    API data/offline copies without Content Sync (7-day online refresh), so
    Quran.com API data cannot ship in our no-network app. Tanzil text is
@@ -375,12 +381,14 @@ Verified facts and settled build defaults; open user choices stay in Open items.
 5. **Arabic font and 15-line rendering.** Candidate: Amiri Quran (OFL, local
    `/usr/share/fonts/opentype/fonts-hosny-amiri/AmiriQuran.ttf`), plain
    monochrome only (never Colored/tajweed variant), provisional until tested.
-   KFGQPC and Ahsanul Bayan fonts have unverified redistribution terms; do not
-   ship without permission. Need user's real phone + dark-room test that all
-   604 pages fit at readable size without eye pain, glyph shaping/waqf marks
-   render, and line justification looks right. Data check is ≤15 line slots
-   (pages 1–2 have 8 line entries), not exactly 15 text lines. Mushaf text must
-   never be edited to fit.
+   User's current reference: AlQalam at size 30 on his phone. The APK embeds
+   AlQalam, Muhammadi, PDMS, NooreHuda and NooreHira, but their redistribution
+   terms are unverified; do not copy or ship them without permission. Need
+   dark-room device test on the TECNO phone that all 604 pages fit at readable
+   size without eye pain, glyph shaping/waqf marks render, and line
+   justification looks right; compare against AlQalam look. Data check is ≤15
+   line slots (pages 1–2 have 8 line entries), not exactly 15 text lines.
+   Mushaf text must never be edited to fit.
 6. **Non-Witr duas.** Confirm the list, exact Arabic texts and source
    references: Laylatul Qadr (`Allahumma innaka 'afuwwun...`), beginning of
    night prayer, waking for Tahajjud, after-Witr dhikr are candidates only.
@@ -410,10 +418,11 @@ Verified facts and settled build defaults; open user choices stay in Open items.
     average total ÷ 7; projection remaining unique pages ÷ 7-night average,
     ceil nights, "about" month-year, plain no-pace copy; switching plan
     restarts night count. Confirm user accepts copy.
-11. **minSdk/test phone.** minSdk 26 locked. Need user's phone model and
-    Android version for the dark-room font/readability test and real-device
-    checks (immersive bars, dimmer window flag, themed/monochrome icon,
-    haptics).
+11. **minSdk/test phone.** **Resolved 2026-12-15:** minSdk 26 locked; test
+    phone is a TECNO Spark 20 Pro (`TECNO KJ6`), Android 13 (API 33),
+    1080×2460 at 480 dpi. USB debugging works. Use this device for the
+    dark-room font/readability test and real-device checks (immersive bars,
+    dimmer window flag, themed/monochrome icon, haptics).
 12. **UX details to validate in build.** Tap-zone split and one-handed reach;
     end-of-session summary trigger; auto-dismiss timing of Juz banner;
     handling screen-off/app-kill with Place saved; Friday card position on
