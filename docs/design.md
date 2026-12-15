@@ -70,7 +70,8 @@ competing pass; only its Home Continue block is adopted.
 9. **Witr dua detail**
 10. **Duas index**
 11. **Progress**
-12. **Khatm complete** — state at page 604, not yet drawn in Stitch
+12. **Khatm complete** — state when all 604 unique pages complete, not yet
+    drawn in Stitch
 
 ## Screen rules and superseded Stitch details
 
@@ -151,19 +152,23 @@ competing pass; only its Home Continue block is adopted.
 
 ### Khatm complete
 
-- After page 604 is completed by a forward turn in Reading mode, the forward
-  action becomes a calm khatm-complete state: `Khatm complete` and a quiet
+- When the 604th unique page of the cycle is completed by a forward turn in
+  Reading mode (normally the turn leaving page 604 in a straight read; if gaps
+  were filled later, whichever page completes the set), the forward action
+  becomes a calm khatm-complete state: `Khatm complete` and a quiet
   `Start a new cycle` action. Starting a new cycle resets Place to Juz 1 page
-  1, keeps history and completions, and starts a fresh 604-page cycle. No
-  confetti, no score, no badge. Not yet drawn in Stitch.
+  1, clears the completed set, keeps nightly history, ends the active plan,
+  and starts a fresh 604-page cycle. No confetti, no score, no badge. Not yet
+  drawn in Stitch.
 
 ### Choose Juz
 
 - Status bar visible. `Home` text control, title `Choose Juz` in Literata 28.
 - One vertical list of 30 rows, 56dp tall, hairline dividers. Each row shows
-  `Juz N` left and its mushaf page range right: Juz 1 pages 1–21; Juz 2–29
-  are 20 pages each (Juz 4 pages 62–81, Juz 5 pages 82–101); Juz 30 pages
-  582–604.
+  `Juz N` left and its mushaf page range right: Juz 1 pages 1–21; Juz 6 pages
+  102–120; Juz 7 pages 121–141; Juz 10 pages 182–200; Juz 11 pages 201–221;
+  Juz 30 pages 582–604; the rest are 20 pages each (Juz 4 pages 62–81, Juz 5
+  pages 82–101). Full corrected table in `docs/state.md`.
 - Current Juz is marked with a 2px ribbon line on the left and the word
   `Current`; warmer text, no pill.
 - Selecting any Juz opens its first page in **Preview mode**, never Reading.
@@ -177,7 +182,9 @@ competing pass; only its Home Continue block is adopted.
 - Bottom band: carets, `Page 3 of 12`, `9 pages left`; no ribbon, no Juz
   progress, no Juz transition banner.
 - Own saved position; never touches Place, Reading/Preview state or khatm
-  progress. No Juz state.
+  progress. No Juz state. Track pages are 293–304: page 293 opens with
+  17:105–111 then 18:1–4; page 302 begins Juz 16; page 304 ends 18:110.
+  Text is never edited; full fitted pages are shown.
 - Friday card on Home only on Friday (local calendar day, open item);
   `Al-Kahf` action always opens it.
 
@@ -220,7 +227,7 @@ competing pass; only its Home Continue block is adopted.
 
 - Status bar visible. `Home` text control, title `Progress` in Literata.
   Single quiet column, no cards, charts, rings, streaks or badges.
-- **Tonight:** `8 pages` in Literata 40px, `54 ayat`, `Juz 4, page 9 of 20`.
+- **Tonight:** `8 pages` in Literata 40px, `62 ayat`, `Juz 4, page 9 of 20`.
 - **Juz completed:** plain list, e.g. `Juz 1, 2, 3`.
 - **Last 7 nights:** `6 pages a night`; seven plain rows, zero rows styled
   exactly like the others. Use `Tonight`, `Last night`, `2 nights ago` …
@@ -235,20 +242,23 @@ competing pass; only its Home Continue block is adopted.
 ## Canonical sample data
 
 Use this identical set in any mockup or test fixture. (The Stitch screens have
-older inconsistent figures: Claude used 74 ayat and weekday dates; DeepSeek's
-average did not add up; ChatGPT projected Night 29 from contradictory data.
-Those are superseded.)
+older inconsistent figures: Claude used 74 ayat and weekday dates; an earlier
+doc draft said 54 ayat; DeepSeek's average did not add up; ChatGPT projected
+Night 29 from contradictory data. Those are superseded; 62 is the verified
+end-marker count for pages 62–69.)
 
 - Place: Juz 4, Page 9 of 20 (page 70 of the mushaf); 11 pages left in Juz 4;
   8 pages completed tonight.
-- Tonight: 8 pages, 54 ayat, Juz 4 in progress.
+- Tonight: 8 pages, 62 ayat, Juz 4 in progress.
 - Completed Juz: 1, 2, 3.
 - Last 7 nights: tonight 8, last night 6, 2 nights ago 7, 3 nights ago 0,
   4 nights ago 9, 5 nights ago 5, 6 nights ago 7. Average: 42 / 7 = 6 pages
   per night.
 - Khatm plan: 30 nights, Night 12 of 30. About 30 pages a night to finish on
-  plan.
-- At current 6-page pace: about 89 more nights, around mid-March 2027.
+  plan (69 unique pages completed, 535 remaining; 18 nights after tonight:
+  535 / 18 ≈ 30).
+- Last 7 nights includes tonight; at current 6-page pace: 535 / 6 ≈ 89 more
+  nights, around mid-March 2027.
 - Preview sample: Previewing Juz 5, Page 1 of 20; your place Juz 4, Page 9 of
   20. Juz 5 is pages 82–101, so 20 pages, 19 pages left after page 1.
 - Al-Kahf sample: Page 3 of 12, 9 pages left.

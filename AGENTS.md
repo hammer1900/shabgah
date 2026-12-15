@@ -90,14 +90,22 @@ in `../AGENTS.md`. They are not repeated here.
 - **System back vs page turn:** the Android back gesture/button leaves the
   reader for its source screen with Place preserved; it is not "previous page".
   Do not use edge-swipe page turns; they collide with the system back gesture.
-- **Juz boundaries are not all page-aligned.** The 604-page Madani Juz 4
-  begins on page 62, partway down (3:92 is Juz 3, 3:93 starts Juz 4). The
-  Juz 4 → Juz 5 example used in Stitch is clean. Decide mid-page boundary
-  handling before coding the Juz state (state.md open item).
-- **Fonts:** Amiri Quran is available locally under OFL and is a candidate for
-  the Arabic text. KFGQPC Uthmani Script Hafs appears in Stitch prompts but
-  its redistribution licence has not been confirmed; do not ship it on
-  faith. Stitch mockups used skeleton bars, never real Arabic; never generate
+- **Juz boundaries are not all page-aligned.** Four 15-line Madani pages start
+  a new Juz partway down: p62 (3:92/3:93, Juz 3→4), p121 (5:81/5:82, 6→7),
+  p201 (9:92/9:93, 10→11), p502 (45:37/46:1, 25→26). Page-based ranges are
+  corrected in `docs/state.md` (Juz 6/10 are 19 pages; 7/11 are 21; Juz 1 is
+  21; Juz 30 is 23). Shared pages are assigned to the later Juz; indicator
+  follows page label, banner fires on boundary turn. The Juz 4→5 example used
+  in Stitch (p81→82) is clean.
+- **Fonts/data:** Amiri Quran is available locally under OFL and is the
+  provisional candidate (plain monochrome only) until the user's dark-room
+  device test. KFGQPC and Ahsanul Bayan fonts have unverified redistribution
+  terms; do not ship them without permission. **Quran Foundation/Quran.com API
+  data cannot ship** (terms bar raw data/bundled offline copies; Content Sync
+  needs online refresh). Tanzil text is CC BY 3.0 verbatim, needs attribution +
+  link to tanzil.net + copyright notice, and has no page/line layout or
+  Indo-Pak script. No asset is committed until its text/layout licence path is
+  cleared. Stitch mockups used skeleton bars, never real Arabic; never generate
   Quran, hadith or dua text with a model. Source all Arabic from a verified
   text and have the user check it.
 - **The Witr Qunoot is the exact wording from the user's image**, beginning

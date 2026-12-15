@@ -70,9 +70,13 @@ _Avoid_: brightness sheet, night mode
 
 **Juz** (plural **Juz**):
 One of the 30 divisions of the 604-page Madani mushaf. UI word is Juz, never
-Para. Page ranges used for the picker: Juz 1 pages 1–21; Juz 2–29 are 20 pages
-each; Juz 30 pages 582–604.
-_Avoid_: Para, part, section
+Para. Page ranges used for the picker: Juz 1 pages 1–21; Juz 2 pages 22–41;
+Juz 3 pages 42–61; Juz 4 pages 62–81; Juz 5 pages 82–101; Juz 6 pages 102–120;
+Juz 7 pages 121–141; Juz 8–9 pages 142–181; Juz 10 pages 182–200; Juz 11 pages
+201–221; Juz 12–29 pages 222–581 (20 each); Juz 30 pages 582–604. Four shared
+pages start a Juz partway down (62, 121, 201, 502); the page-based model
+assigns each to the later Juz. Juz 4→5 (p.81→82) is a clean boundary.
+_Avoid_: Para, part, section, "Juz 2–29 are all 20 pages"
 
 **Juz transition**:
 Crossing from the last assigned page of one Juz to the next by a forward turn
@@ -95,10 +99,14 @@ _Avoid_: overall page number in reader copy
 
 **Khatm cycle**:
 One complete reading of the Quran: all 604 unique pages completed since the
-cycle began. Finishing the last page in Reading mode shows a calm khatm
-complete state and offers starting a new cycle; history is kept. Home and
-Progress count unique completed pages in the current cycle.
-_Avoid_: Quran finish, completion
+cycle began. Completing the 604th unique page in Reading mode (normally page
+604 in a straight read; whichever missing page completes the set otherwise)
+shows a calm khatm-complete state and offers starting a new cycle. A new cycle
+resets Place to page 1, clears the completed set, keeps nightly history and
+ends the active plan. Reaching page 604 with fewer than 604 unique pages does
+not declare khatm. Home and Progress count unique completed pages in the
+current cycle.
+_Avoid_: Quran finish, completion, "page 604 alone completes khatm"
 
 **Khatm plan**:
 Optional 30-night (Ramadan pace, about 20 pages or 1 Juz a night) or 60-night
@@ -108,19 +116,23 @@ current pace. Being behind is a plain fact, never shaming.
 _Avoid_: challenge, goal streak
 
 **Al-Kahf track**:
-The separate reading track for Surah Al-Kahf (18:1–18:110, 12 pages, mushaf
-pages 293–304). It keeps its own position, never touches Place or khatm
-progress and has no Juz banner. A quiet card appears on Home on Fridays only;
-the Al-Kahf action always opens it. Whether its pages/ayat count in tonight's
-total is still open (state.md open item).
+The separate reading track for Surah Al-Kahf (18:1–18:110, 12 fitted pages,
+mushaf pages 293–304; page 293 opens with 17:105–111 then 18:1–4, page 302
+begins Juz 16, page 304 ends 18:110). It keeps its own position, never touches
+Place or khatm progress and has no Juz banner. A quiet card appears on Home on
+Fridays only; the Al-Kahf action always opens it. Whether its pages/ayat count
+in tonight's total is open (recommended: exclude from tonight/Progress; it has
+its own `Page 3 of 12` tracker).
 _Avoid_: Friday mode, Al-Kahf Juz
 
 ### Counting, night and progress
 
 **Night** (reading night):
-The grouping used for "tonight" and for nightly averages. Proposed: local noon
-to next local noon, so Tahajjud after midnight belongs to the night that
-began the evening before. Pending confirmation.
+The grouping used for "tonight" and for nightly averages. Local noon to next
+local noon, keyed by the `LocalDate` of the evening on which the night begins,
+so Tahajjud after midnight belongs to the night that began the evening before.
+Computed from device `ZoneId` at each forward turn. (Reconciled default; confirm
+user has no objection.)
 _Avoid_: day (for reading stats)
 
 **Tonight**:
@@ -134,9 +146,11 @@ Verses, counted when their end marker is passed on a completed page. UI uses
 _Avoid_: verses (in UI), lines
 
 **Last 7 nights**:
-A rolling seven-night window including nights with zero pages. The average is
-total pages divided by seven, never only active nights. Zero nights are plain
-rows in the same style, never red and never a broken streak.
+A rolling seven-night window including tonight and nights with zero pages. The
+average is total pages divided by seven, never only active nights. Zero nights
+are plain rows in the same style, never red and never a broken streak. Juz
+"pages left" excludes the current in-progress page; khatm remaining is
+604 − unique completed pages (includes the current page).
 _Avoid_: streak, active-night average
 
 **Projected finish**:
