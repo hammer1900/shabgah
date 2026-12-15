@@ -104,10 +104,13 @@ in `../AGENTS.md`. They are not repeated here.
   data cannot ship** (terms bar raw data/bundled offline copies; Content Sync
   needs online refresh). Tanzil text is CC BY 3.0 verbatim, needs attribution +
   link to tanzil.net + copyright notice, and has no page/line layout or
-  Indo-Pak script. No asset is committed until its text/layout licence path is
-  cleared. Stitch mockups used skeleton bars, never real Arabic; never generate
-  Quran, hadith or dua text with a model. Source all Arabic from a verified
-  text and have the user check it.
+  Indo-Pak script. Data path (ADR 0004): Tanzil text + `quran-meta` (MIT)
+  page/Juz metadata + our own generated ≤15-line page layout; line breaks are
+  ours, not a claim of exact printed KFGQPC positions. No QF API data, no
+  unlicensed line dataset, no font or Quran asset without source/version/
+  licence/checksum. Stitch mockups used skeleton bars, never real Arabic; never
+  generate Quran, hadith or dua text with a model. Source all Arabic from a
+  verified text and have the user check it.
 - **The Witr Qunoot is the exact wording from the user's image**, beginning
   "Allahumma ihdini fiman hadayta..." and ending "...tabarakta Rabbana wa
   ta'alayt." Do not substitute the other qunut narration. No translations,

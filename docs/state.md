@@ -369,19 +369,22 @@ Verified facts and settled build defaults; open user choices stay in Open items.
    NooreHuda, NooreHira. Use this as the eye-comfort reference. User has no
    stated page/script preference; retain the 604-page Madani layout unless the
    font test forces a change.
-   **Licence findings:** Quran Foundation developer terms forbid bundling raw
-   API data/offline copies without Content Sync (7-day online refresh), so
-   Quran.com API data cannot ship in our no-network app. Tanzil text is
-   CC BY 3.0, verbatim (no text changes), attribution + link to tanzil.net +
-   copyright notice; Uthmani only, no page/line map and no Indo-Pak. Still
-   needed: a licence-cleared line-level Madani page/line/ayat mapping (and
-   clear text+layout provenance, checksum, validation script). No asset
-   committed until cleared. **Pending user choice:** keep 604-page Madani
-   pagination (recommended; matches all locked numbers) vs switch to Indo-Pak
-   15-line print (611 pages, Al-Kahf 294–306 — reopens every page/Juz/sample
-   number); choose script/font for eye comfort and test on his phone. Also
-   confirm where the required source/credits attribution lives (proposed
-   quiet `Sources & credits` at bottom of Progress).
+   **Licence findings (resolved data path 2026-12-15):** Quran Foundation
+   developer terms forbid bundling raw API data/offline copies without Content
+   Sync (7-day online refresh), so Quran.com API data cannot ship in our
+   no-network app. Tanzil text is CC BY 3.0, verbatim (no text changes),
+   attribution + link to tanzil.net + copyright notice; Uthmani only, no
+   page/line map and no Indo-Pak. `quran-meta` (MIT) supplies the standard
+   604-page Madani ayah/page and Juz metadata. We generate our own ≤15-line
+   page layout from Tanzil text + those page boundaries; line breaks are ours,
+   not a claim of exact printed KFGQPC line positions. Page numbers/Juz/ayat
+   stay standard. No QF API data, no unlicensed line dataset. See ADR 0004.
+   **Pending user choice:** keep 604-page Madani pagination (recommended;
+   matches all locked numbers) vs switch to Indo-Pak 15-line print (611 pages,
+   Al-Kahf 294–306 — reopens every page/Juz/sample number); choose script/font
+   for eye comfort and test on his phone. Attribution surface confirmed:
+   quiet `Sources & credits` at bottom of Progress. Each asset gets a source
+   URL/version, licence text and checksum before commit.
 5. **Arabic font and 15-line rendering.** Candidate: Amiri Quran (OFL, local
    `/usr/share/fonts/opentype/fonts-hosny-amiri/AmiriQuran.ttf`), plain
    monochrome only (never Colored/tajweed variant), provisional until tested.
@@ -460,10 +463,12 @@ Verified facts and settled build defaults; open user choices stay in Open items.
 1. Resolve open-item decisions with user: script/pagination (Madani 604 vs
    Indo-Pak 611), Al-Kahf counting in Progress, credits surface, phone/test
    device and font comfort test. Icon remains parked.
-2. Clear a licensed mushaf text + line-level layout source (no QF API data;
-   no asset commit before licence/provenance/checksum recorded). Validate
-   ≤15 line slots, 114 surahs, 6236 ayat, 604 pages, corrected Juz table,
-   Al-Kahf p293/304, canonical 62 ayat; asset budget ≤10 MB.
+2. Build the licensed data path from ADR 0004: Tanzil Uthmani text + quran-meta
+   page/Juz metadata + Amiri Quran, generate our own ≤15-line page layout; no
+   QF API or unlicensed line dataset. Add source/version/licence/checksum,
+   validation (114 surahs, 6236 ayat, 604 pages, corrected Juz table, Al-Kahf
+   p293/304, canonical 62 ayat, ≤15 line slots) and measure asset budget
+   ≤10 MB.
 3. Scaffold the single-module Android project (Kotlin + Compose, JDK 21,
    target 17, minSdk 26, pinned tested versions), DataStore state, pure-Kotlin
    domain tests, merged-manifest no-INTERNET gate, then screens in the locked
