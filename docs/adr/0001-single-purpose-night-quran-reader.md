@@ -32,4 +32,5 @@ use is the primary context.
 
 **Open at founding:** app name and icon, package id, licence, repo remote,
 minSdk (proposed 26), the exact Quran text dataset and Arabic font, and the
-final list of non-Witr duas. See `docs/state.md`.
+final list of non-Witr duas. Name since locked as **Shabgah**; package id
+`io.github.hammer1900.shabgah`. See `docs/state.md`.

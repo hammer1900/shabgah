@@ -1,8 +1,8 @@
-# Night Quran (working title)
+# Shabgah
 
 An offline Android Quran reader for Tahajjud: open it, continue from the exact page, turn through the Quran across Juz without returning to a menu, read the Witr dua without leaving the app, and keep a quiet record of what was recited.
 
-**Name and icon are not decided yet.** "Night Quran" is only the working repo title. Candidate names, the current icon direction and the other open items are in [`docs/state.md`](docs/state.md). The package id, repo remote and launcher icon wait on that decision.
+**Shabgah** (Urdu/Persian: place of the night; Urdu **شب گاہ**) is the locked app name, launcher label and wordmark. Package id is `io.github.hammer1900.shabgah`. The launcher icon is still undecided: icon direction and the other open items are in [`docs/state.md`](docs/state.md). The local folder is still `~/apps/night-quran`; the repo remote waits for the icon and first code.
 
 **Status:** repo and docs only, no code. Current state, decisions and next steps:
 [`docs/state.md`](docs/state.md).

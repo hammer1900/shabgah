@@ -1,4 +1,4 @@
-# Night Quran (working title) — state
+# Shabgah — state
 
 Last verified 2026-12-15. Repo and docs only; no app code. This is the
 resumption point.
@@ -12,10 +12,11 @@ that browsing cannot overwrite, Witr Qunoot one tap away, a small Duas index,
 Al-Kahf on Fridays, and quiet progress with an optional 30- or 60-night khatm
 plan.
 
-Working title in docs and folder: **Night Quran**. The display name, repo
-name, package id and icon are not decided yet (open items 1 and 2). The folder
-`~/apps/night-quran` and README title are placeholders and can be renamed
-when the name is locked.
+Display name, launcher label and wordmark: **Shabgah** (Urdu/Persian: place
+of the night; Urdu **شب گاہ**), locked 2026-12-15. Slug `shabgah`; package id
+and namespace `io.github.hammer1900.shabgah`. The local folder is still
+`~/apps/night-quran` pending a rename to `shabgah`; the launcher icon is still
+undecided (open items 1 and 2).
 
 Founding decisions:
 [ADR 0001](adr/0001-single-purpose-night-quran-reader.md) (scope),
@@ -217,27 +218,24 @@ rules: [`design.md`](design.md).
   below Continue; Qwen Continue block merged into Claude tokens; Witr source
   lines removed; Progress weekday dates replaced by relative labels and 74
   ayat corrected to 54; Juz transition ribbon reset; sharper dimmer icon.
-- Icon explorations all rejected; see above. Name candidates explored: see
-  open item 1.
+- Icon explorations all rejected; see above. Name candidates explored:
+  Shabgah chosen and locked; see open item 1.
 
 ## Open items
 
-1. **App name.** Not locked. Shortlist (no immediate app collision found in
-   quick searches, not exhaustive): **Shabgah** (Urdu/Persian: place of the
-   night; Claude's recommendation), **Tahaj** (short form of Tahajjud),
-   **Awbah** (return), **Laylan** (by night), **Layluna** (our night),
-   **Suhail** (star Canopus). Avoid/collided: Tahajjud, Layl, Sahar, Sukun,
-   Wird, Mihrab, Munajat, Qandeel, Safha, Waraq, Chiragh, Partow. Claude's
-   suggested package `app.shabgah` is not ours; use
-   `io.github.hammer1900.<slug>` once chosen. Check app-store/repo
-   availability before locking; decide wordmark, folder/repo name, launcher
-   label, package id and namespace.
-2. **Launcher icon.** Direction above; needs the name first. Then draw real
-   Urdu Nastaliq letterforms (e.g. with a verified OFL Nastaliq face or
-   commissioned calligraphy) + minimal open-book base, flat palette; test at
-   48px, as adaptive foreground in the central safe zone with solid
+1. **App name.** Locked 2026-12-15: **Shabgah** (Urdu/Persian: place of the
+   night; Urdu **شب گاہ**). Launcher label and wordmark `Shabgah`; slug
+   `shabgah`; package id and namespace `io.github.hammer1900.shabgah`; repo
+   name `shabgah` once a remote exists. Do not use `app.shabgah`. Quick search
+   found no app-store or GitHub collision, not exhaustive; do a final
+   availability check before release. Local folder rename from
+   `~/apps/night-quran` to `~/apps/shabgah` is pending.
+2. **Launcher icon.** Direction above; the name is now locked. Draw real Urdu
+   Nastaliq letterforms for **شب گاہ** (e.g. with a verified OFL Nastaliq face
+   or commissioned calligraphy) + minimal open-book base, flat palette; test
+   at 48px, as adaptive foreground in the central safe zone with solid
    `#000000` background, and a single-colour monochrome layer. No final asset
-   exists yet.
+   exists yet; needs user approval.
 3. **Repo remote, licence, release channels, signing.** No remote, no
    licence file, no store channel, no signing material. Decide before
    release; never generate or replace a key without asking. Convention:
@@ -291,15 +289,14 @@ rules: [`design.md`](design.md).
 
 ## Next
 
-1. User picks the app name (and checks availability). Lock folder/repo name,
-   package id `io.github.hammer1900.<slug>`, launcher label and wordmark.
-2. Design and approve the icon with real Urdu calligraphy + book base; test
-   at 48px.
-3. Confirm open items 4–11, especially mushaf/script, data/font licence and
+1. Design and approve the icon with real Urdu calligraphy of **شب گاہ** + book
+   base; test at 48px. Rename the local folder/repo to `shabgah` when
+   convenient.
+2. Confirm open items 4–11, especially mushaf/script, data/font licence and
    the Witr text.
-4. Scaffold the Android project (Kotlin + Compose), add the data pipeline and
+3. Scaffold the Android project (Kotlin + Compose), add the data pipeline and
    pure-Kotlin domain tests first, then screens in the locked order: Home →
    Reader → Preview → Juz transition → Dimmer → Witr → Duas → Choose Juz →
    Al-Kahf → Progress.
-5. Real-device checks before any release. No push, tag or store submission
+4. Real-device checks before any release. No push, tag or store submission
    without the user's explicit ask in that conversation.

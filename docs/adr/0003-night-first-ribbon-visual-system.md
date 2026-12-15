@@ -37,10 +37,10 @@ ribbon (primary and "Slot" alternate), Gemini's geometric Sanctuary Threshold,
 Stationary Pillar, Station Marker and Open Ring, and an AI-rendered gold
 medallion with pseudo-Arabic. The user's current direction is the app name
 itself as calligraphy with an open book adjusted creatively at the bottom,
-flat and in the locked palette. That is an explicit exception to the general
-"no calligraphy" rule for the mark only; it must use real Urdu letterforms
-(شب گاہ if the name is Shabgah), never image-generated pseudo-Arabic, and
-never Quranic text. Final asset waits on the app name.
+flat and in the locked palette. The name is locked as **Shabgah** (شب گاہ).
+That is an explicit exception to the general "no calligraphy" rule for the
+mark only; it must use real Urdu letterforms, never image-generated
+pseudo-Arabic, and never Quranic text. Final asset waits on icon approval.
 
 **Considered options:** DeepSeek's filled brass primary button, rejected — too
 bright for 3am; Qwen's framed, card-like reader, rejected in favour of

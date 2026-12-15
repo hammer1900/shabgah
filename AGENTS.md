@@ -1,4 +1,4 @@
-# Night Quran (working title) — agent instructions
+# Shabgah — agent instructions
 
 Cross-app rules (push consent, secrets, public-repo privacy, store process) are
 in `../AGENTS.md`. They are not repeated here.
@@ -9,12 +9,13 @@ in `../AGENTS.md`. They are not repeated here.
   a dark room, then reading the Witr dua. One dominant Continue action,
   continuous Juz reading, Reading vs Preview place safety, Arabic only, quiet
   progress.
-- Display name: **not decided**. Working title: Night Quran. Shortlist and
-  current lead in `docs/state.md` open item 1.
-- Package id: **TBD**; decided with the name before the first install. Use the
-  workspace convention `io.github.hammer1900.<slug>` once chosen.
-- Repo: TBD, no remote yet · Licence: TBD · minSdk: TBD (proposed 26),
-  compile/target SDK 36.
+- Display name, launcher label and wordmark: **Shabgah** (Urdu/Persian: place
+  of the night; Urdu شب گاہ). Working title Night Quran is retired. Open item 1
+  in `docs/state.md` records the lock.
+- Package id / namespace: `io.github.hammer1900.shabgah` (slug `shabgah`).
+- Repo: local folder still `~/apps/night-quran` (rename to `shabgah` pending),
+  no remote yet · Licence: TBD · minSdk: TBD (proposed 26), compile/target SDK
+  36.
 - Current version: 0.1.0 unreleased, no tag.
 
 ## Status
@@ -106,9 +107,9 @@ in `../AGENTS.md`. They are not repeated here.
   transliteration, source lines or hadith headings on the Witr screen.
 - **No religious clichés** in UI or icon: no mosque, crescent, lantern, prayer
   beads, arabesque, geometric Islamic patterns, gold foil, green/gold cliché
-  or fake calligraphy. The user has asked that the app name in the icon may
-  be real Urdu calligraphy (ADR 0003); the final icon is undecided and must
-  wait for the name.
+  or fake calligraphy. The name is locked as **Shabgah**; the icon direction
+  is real Urdu calligraphy of شب گاہ with a minimal open-book base (ADR 0003).
+  The final icon is still undecided and needs the user's approval.
 - **Stitch HTML files** in `docs/design/stitch/` load Tailwind and fonts from
   CDNs and are references only. Do not copy them into the app.
 - **True black is deliberate** (#000000) for the OLED reader; this is an
@@ -130,5 +131,6 @@ in `../AGENTS.md`. They are not repeated here.
   Preview.
 - Invent religious text, metrics or sample figures in UI; if sample data is
   needed use the canonical set in `docs/design.md`.
-- Start coding, choose a package id, create a release key or push anywhere
-  before the user has confirmed the name/icon and asked for code.
+- Start coding, finalize the launcher icon, create a release key or push
+  anywhere before the user has approved the icon and asked for code. The name
+  and package id are locked; do not change them.

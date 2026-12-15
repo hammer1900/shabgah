@@ -1,13 +1,14 @@
-# Night Quran (working title) — design reference
+# Shabgah — design reference
 
 Last updated 2026-12-15. This summarises the locked visual direction from the
 Stitch passes. The HTML exports in `docs/design/stitch/` are the exact
 reference screens; this file says what we keep and where the Stitch files are
 already superseded.
 
-**App name and icon are undecided.** Do not put the word "Tahajjud" or a
-package name in the product UI. Stitch files use "Tahajjud" only because that
-was the working title when they were generated.
+**App name is locked: Shabgah (Urdu شب گاہ). The icon is still undecided.**
+Do not put the word "Tahajjud" or a package name in the product UI. Stitch
+files use "Tahajjud" only because that was the working title when they were
+generated.
 
 ## Tokens
 
@@ -260,8 +261,9 @@ No icon is chosen. The user rejected every geometric mark, page-with-ribbon
 mark, and AI-rendered gold medallion (pseudo-Arabic). Current direction from
 the user: the app name itself as calligraphy, with an open book adjusted at
 the bottom so the two read as one composition; flat, night palette, no gold
-medallion copy. That requires a name. The mark must use real Urdu letterforms
-(for Shabgah, شب گاہ), not text-to-image output, no Quranic verse and no
-registered-mark symbol, and must be tested at 48px. The launcher label,
-package id, adaptive foreground/background/monochrome layers and wordmark all
-wait on the name decision.
+medallion copy. The name is locked as **Shabgah** (Urdu **شب گاہ**). The mark
+must use real Urdu letterforms, not text-to-image output, no Quranic verse and
+no registered-mark symbol, and must be tested at 48px. Launcher label
+`Shabgah`, package id `io.github.hammer1900.shabgah` and wordmark `Shabgah`
+are locked with the name; adaptive
+foreground/background/monochrome layers still wait on icon approval.

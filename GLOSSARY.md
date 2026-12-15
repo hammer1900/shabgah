@@ -1,9 +1,9 @@
-# Night Quran (working title) — glossary
+# Shabgah — glossary
 
 An offline Android Quran reader for Tahajjud, used in a dark room. Arabic
 only, one dominant Continue action, a saved Place that browsing cannot move,
 continuous Juz reading, Witr Qunoot, a small Duas index, Al-Kahf on Fridays,
-and quiet progress.
+and quiet progress. App name: Shabgah.
 
 ## Language
 
@@ -176,10 +176,9 @@ progress only: beside the Juz numeral/Continue block on Home, as reader
 progress, and as the current/pinned marker in lists. It is never decoration.
 _Avoid_: red line, accent bar
 
-**Shabgah** (candidate):
-Urdu/Persian "place of the night" (shab = night, gah = place). Recommended by
-Claude as the app name; not locked yet. If chosen, the icon direction is real
-Urdu calligraphy of شب گاہ with a minimal open-book base, not image-generated
-pseudo-Arabic.
-_Avoid_: using any candidate name in a package id or release before the user
-locks it.
+**Shabgah**:
+The app name, launcher label and wordmark. Urdu/Persian "place of the night"
+(shab = night, gah = place), written **شب گاہ**. Slug `shabgah`; package id
+`io.github.hammer1900.shabgah`. The icon direction is real Urdu calligraphy of
+شب گاہ with a minimal open-book base, not image-generated pseudo-Arabic.
+_Avoid_: Night Quran, Tahajjud, app.shabgah, "Shab Gah" as two words.
