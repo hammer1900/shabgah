@@ -241,13 +241,18 @@ rules: [`design.md`](design.md).
    `~/.android/<slug>.jks` + `~/.android/<slug>-signing.properties` (chmod
    600), not in repo. Plain `vX.Y.Z` tags once a remote exists.
 4. **Mushaf/script confirmation and data source.** Working assumption:
-   Uthmani Madani, 15 lines, 604 pages, 30 Juz, 114 surahs, 6236 ayat. The
-   user has not explicitly confirmed that this matches the mushaf he reads
-   in Ahsanul Bayan (Indo-Pak/Kemenag differs). Confirm script/layout. Pick a
-   verifiable text + page/line mapping dataset with clear licence/attribution
-   (Quran.com API word line numbers were inspected; Tanzil/Quran Foundation
-   terms must be checked; store provenance, checksum and a validation script
-   in repo). Validate counts and page line counts before UI work.
+   Uthmani Madani, 15 lines, 604 pages, 30 Juz, 114 surahs, 6236 ayat. User
+   confirmed (2026-12-15) that his current app, Ahsanul Bayan, has **no line
+   or page system**; its font is selectable (default Al-Qalam; also
+   Muhammadi, PDMS Saleem, Noorehuda, etc.), with adjustable size and colour.
+   So the fitted 15-line Madani page is a new choice, not matching an existing
+   Ahsanul Bayan page layout. Still to confirm: script/text family (Uthmani
+   Madani vs Indo-Pak style used by those fonts) and that font size/colour
+   controls are deliberately out in V1 (dimmer only). Pick a verifiable text +
+   page/line mapping dataset with clear licence/attribution (Quran.com API
+   word line numbers were inspected; Tanzil/Quran Foundation terms must be
+   checked; store provenance, checksum and a validation script in repo).
+   Validate counts and page line counts before UI work.
 5. **Arabic font and 15-line rendering.** Candidate: Amiri Quran (OFL, local
    `/usr/share/fonts/opentype/fonts-hosny-amiri/AmiriQuran.ttf`). KFGQPC
    Uthmanic Script Hafs used by models has unverified redistribution terms;
