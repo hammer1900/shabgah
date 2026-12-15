@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tahajjud — Reader (Reading Mode)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ground': '#000000',
+        'on-ground': '#D6C29A',
+        'warm-surface': '#16110A',
+        'on-warm-surface': '#D6C29A',
+        'hairline': '#2A2114',
+        'parchment': '#D6C29A',
+        'muted-sand': '#A18F6E',
+        'reader-ink': '#C6B085',
+        'brass': '#B08D4F',
+      },
+      borderRadius: {
+        'DEFAULT': '12px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+        'touch-target': '48px',
+        'primary-btn': '56px',
+        'row-lg': '60px',
+        'row-xl': '72px',
+        'continue-card': '136px',
+      },
+      fontFamily: {
+        'display': ['"Literata"', 'sans-serif'],
+        'headline': ['"Literata"', 'sans-serif'],
+        'wordmark': ['"Literata"', 'sans-serif'],
+        'title': ['"Literata"', 'sans-serif'],
+        'body': ['"Literata"', 'sans-serif'],
+        'label': ['"Literata"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-sm': ['26px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'wordmark': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'page-slide': '180ms',
+        'banner-fade': '300ms',
+      },
+      transitionDelay: {
+        'page-slide': '0ms',
+        'banner-fade': '2400ms',
+      },
+      transitionTimingFunction: {
+        'page-slide': 'ease-out',
+        'banner-fade': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..500;1,7..72,400..500&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    input[type="range"].warm-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: #2A2114;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].warm-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #D6C29A;
+      border: 1px solid #B08D4F;
+      cursor: pointer;
+    }
+    input[type="range"].warm-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #D6C29A;
+      border: 1px solid #B08D4F;
+      cursor: pointer;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-ground text-parchment font-body antialiased">
+  <div id="reader-root" class="w-full max-w-md mx-auto min-h-[884px] bg-ground flex flex-col px-page-margin pt-gutter-md pb-gutter-md gap-gutter-sm relative transition-opacity duration-page-slide ease-page-slide" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Row Inside Safe Area -->
+    <header class="flex items-center justify-between">
+      <!-- COMPONENT: button-icon -->
+      <a href="../home-returning-friday/HomeReturningFriday.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to home" class="w-touch-target h-touch-target min-w-touch-target min-h-touch-target -ml-gutter-sm inline-flex items-center justify-center text-parchment rounded transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"></path>
+          <path d="M12 19l-7-7 7-7"></path>
+        </svg>
+      </a>
+
+      <div class="flex items-center -mr-gutter-sm relative">
+        <!-- COMPONENT: button-tertiary -->
+        <a href="../witr-dua-detail/WitrDuaDetail.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="w-touch-target min-w-touch-target min-h-touch-target inline-flex items-center justify-center text-parchment font-body text-body-md rounded transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+          <span data-design-text-token="body-md">Witr</span>
+        </a>
+
+        <button id="dimmer-toggle" type="button" aria-label="Screen dimmer" aria-expanded="false" aria-controls="dimmer-popover" class="w-touch-target h-touch-target min-w-touch-target min-h-touch-target inline-flex items-center justify-center text-parchment rounded transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+          <!-- Phosphor SunDim 1.5 stroke -->
+          <svg class="w-5 h-5" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="128" cy="128" r="44"></circle>
+            <line x1="128" y1="36" x2="128" y2="52"></line>
+            <line x1="128" y1="204" x2="128" y2="220"></line>
+            <line x1="36" y1="128" x2="52" y2="128"></line>
+            <line x1="204" y1="128" x2="220" y2="128"></line>
+            <line x1="63" y1="63" x2="74" y2="74"></line>
+            <line x1="182" y1="182" x2="193" y2="193"></line>
+            <line x1="63" y1="193" x2="74" y2="182"></line>
+            <line x1="182" y1="74" x2="193" y2="63"></line>
+          </svg>
+        </button>
+
+        <!-- Small Warm Dimmer Slider Popover (Never White) -->
+        <div id="dimmer-popover" hidden role="dialog" aria-label="Dimmer level" class="absolute right-0 top-full mt-gutter-xs w-56 p-gutter-md bg-warm-surface border border-brass rounded z-20 flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-sand">Screen dimmer</span>
+            <span id="dimmer-value" data-design-text-token="label-sm" class="font-label text-label-sm text-parchment tabular-nums">100%</span>
+          </div>
+          <input id="dimmer-slider" type="range" min="35" max="100" value="100" aria-label="Dimmer brightness" class="warm-slider">
+        </div>
+      </div>
+    </header>
+
+    <!-- Thin Second Row: Page Metadata -->
+    <div class="flex items-center justify-between">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-sand tabular-nums">Juz 5, page 1 of 20</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-sand tabular-nums">19 pages left</span>
+    </div>
+
+    <!-- Transition Banner -->
+    <div id="juz-banner" class="w-full min-h-touch-target px-gutter-md py-gutter-xs bg-warm-surface border border-brass rounded flex flex-col items-center justify-center text-center transition-opacity duration-banner-fade ease-banner-fade">
+      <span data-design-text-token="body-md" class="font-body text-body-md text-parchment">Juz 4 complete</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-sand">Juz 5 begins</span>
+    </div>
+
+    <!-- Mushaf Page: Thin Ruled Hairline Frame with 15 RTL Skeleton Bars -->
+    <main class="flex-1 flex flex-col min-h-0">
+      <div dir="rtl" aria-label="Mushaf page skeleton" class="flex-1 w-full border border-hairline rounded px-gutter-md py-gutter-md flex flex-col justify-between items-start">
+        <div class="bg-reader-ink rounded-full" style="width: 96%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 100%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 94%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 60%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 98%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 92%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 100%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 95%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 58%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 97%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 93%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 100%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 91%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 96%; height: 10px;"></div>
+        <div class="bg-reader-ink rounded-full" style="width: 62%; height: 10px;"></div>
+      </div>
+    </main>
+
+    <!-- Bottom Row: Next (left-aligned, parchment) and Previous (right-aligned, muted) -->
+    <footer class="flex items-center justify-between min-h-touch-target">
+      <button type="button" class="min-w-touch-target min-h-touch-target inline-flex items-center justify-start text-parchment font-body text-body-lg rounded transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+        <span data-design-text-token="body-lg">Next</span>
+      </button>
+      <button type="button" class="min-w-touch-target min-h-touch-target inline-flex items-center justify-end text-muted-sand font-body text-body-lg rounded transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+        <span data-design-text-token="body-lg">Previous</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('dimmer-toggle');
+      var popover = document.getElementById('dimmer-popover');
+      var slider = document.getElementById('dimmer-slider');
+      var valueLabel = document.getElementById('dimmer-value');
+      var root = document.getElementById('reader-root');
+
+      if (toggle && popover) {
+        toggle.addEventListener('click', function () {
+          var isHidden = popover.hasAttribute('hidden');
+          if (isHidden) {
+            popover.removeAttribute('hidden');
+            toggle.setAttribute('aria-expanded', 'true');
+          } else {
+            popover.setAttribute('hidden', '');
+            toggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      if (slider && valueLabel && root) {
+        slider.addEventListener('input', function () {
+          var pct = slider.value;
+          valueLabel.textContent = pct + '%';
+          root.style.opacity = String(Number(pct) / 100);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tahajjud — Reader</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#C4B08A',
+        'surface': '#15110C',
+        'on-surface': '#C4B08A',
+        'text-secondary': '#94836A',
+        'page-ink': '#BFA982',
+        'ribbon': '#A8714F',
+        'hairline': '#2A2318',
+        'button-border': '#6B5A3E',
+      },
+      borderRadius: {
+        'DEFAULT': '12px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Literata"', 'sans-serif'],
+        'headline': ['"Literata"', 'sans-serif'],
+        'button': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'button-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'page-turn': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'page-turn': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'page-turn': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top band 56px -->
+    <header class="h-[56px] px-lg flex items-center justify-between shrink-0">
+      <a href="../home/Home.html" class="min-h-[48px] min-w-[48px] flex items-center text-text-secondary font-body text-body-md transition-colors duration-state-change ease-state-change hover:text-on-background">
+        <span data-design-text-token="body-md">Home</span>
+      </a>
+      <div class="flex items-center gap-xs">
+        <button type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Dim screen" class="min-w-[48px] min-h-[48px] flex items-center justify-center text-text-secondary transition-colors duration-state-change ease-state-change hover:text-on-background">
+          <i class="ph-light ph-circle-half text-[20px]" aria-hidden="true"></i>
+        </button>
+        <a href="../witr-dua/WitrDua.html" class="min-h-[48px] min-w-[48px] flex items-center justify-end text-text-secondary font-body text-body-md transition-colors duration-state-change ease-state-change hover:text-on-background">
+          <span data-design-text-token="body-md">Witr</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Middle: one full mushaf page, exactly 15 skeleton lines, 16px margins -->
+    <main class="flex-1 px-lg py-lg flex flex-col justify-between gap-sm" aria-label="Quran page">
+      <!-- Line 1 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[14%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[20%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[12%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[24%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[18%] rounded-full bg-page-ink/55"></span>
+      </div>
+      <!-- Line 2 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[22%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[16%] rounded-full bg-page-ink/55"></span>
+        <span class="w-md h-md rounded-full border border-page-ink/55 shrink-0" aria-hidden="true"></span>
+        <span class="h-[8px] w-[19%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[23%] rounded-full bg-page-ink/55"></span>
+      </div>
+      <!-- Line 3 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[18%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[26%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[15%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[17%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[14%] rounded-full bg-page-ink/55"></span>
+      </div>
+      <!-- Line 4 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[15%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[21%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[25%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[12%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[17%] rounded-full bg-page-ink/55"></span>
+      </div>
+      <!-- Line 5 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[24%] rounded-full bg-page-ink/55"></span>
+        <span class="w-md h-md rounded-full border border-page-ink/55 shrink-0" aria-hidden="true"></span>
+        <span class="h-[8px] w-[18%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[21%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[22%] rounded-full bg-page-ink/55"></span>
+      </div>
+      <!-- Line 6 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[19%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[14%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[23%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[16%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[18%] rounded-full bg-page-ink/55"></span>
+      </div>
+      <!-- Line 7 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[13%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[22%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[19%] rounded-full bg-page-ink/55"></span>
+        <span class="w-md h-md rounded-full border border-page-ink/55 shrink-0" aria-hidden="true"></span>
+        <span class="h-[8px] w-[24%] rounded-full bg-page-ink/55"></span>
+      </div>
+      <!-- Line 8 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[20%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[17%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[25%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[14%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[15%] rounded-full bg-page-ink/55"></span>
+      </div>
+      <!-- Line 9 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[16%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[24%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[13%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[20%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[18%] rounded-full bg-page-ink/55"></span>
+      </div>
+      <!-- Line 10 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[21%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[15%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[18%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[21%] rounded-full bg-page-ink/55"></span>
+        <span class="w-md h-md rounded-full border border-page-ink/55 shrink-0" aria-hidden="true"></span>
+      </div>
+      <!-- Line 11 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[17%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[25%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[16%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[14%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[19%] rounded-full bg-page-ink/55"></span>
+      </div>
+      <!-- Line 12 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[23%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[12%] rounded-full bg-page-ink/55"></span>
+        <span class="w-md h-md rounded-full border border-page-ink/55 shrink-0" aria-hidden="true"></span>
+        <span class="h-[8px] w-[22%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[21%] rounded-full bg-page-ink/55"></span>
+      </div>
+      <!-- Line 13 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[15%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[20%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[26%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[13%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[16%] rounded-full bg-page-ink/55"></span>
+      </div>
+      <!-- Line 14 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[19%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[16%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[21%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[18%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[16%] rounded-full bg-page-ink/55"></span>
+      </div>
+      <!-- Line 15 -->
+      <div class="flex flex-row-reverse items-center justify-between gap-xs">
+        <span class="h-[8px] w-[22%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[18%] rounded-full bg-page-ink/55"></span>
+        <span class="h-[8px] w-[15%] rounded-full bg-page-ink/55"></span>
+        <span class="w-md h-md rounded-full border border-page-ink/55 shrink-0" aria-hidden="true"></span>
+        <span class="h-[8px] w-[23%] rounded-full bg-page-ink/55"></span>
+      </div>
+    </main>
+
+    <!-- Bottom band 72px: 2px ribbon line 40% filled from RIGHT, carets, and 3 spaced items -->
+    <footer class="h-[72px] shrink-0 flex flex-col">
+      <div class="w-full h-[2px] bg-hairline flex justify-end" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" aria-label="Juz progress">
+        <div class="h-full bg-ribbon w-[40%]"></div>
+      </div>
+      <div class="flex-1 px-lg flex items-center justify-between">
+        <a href="../juz-transition/JuzTransition.html" aria-label="Next page" class="min-w-[48px] min-h-[48px] flex items-center justify-start text-text-secondary transition-colors duration-state-change ease-state-change hover:text-on-background">
+          <i class="ph-light ph-caret-left text-[20px]" aria-hidden="true"></i>
+        </a>
+
+        <div class="flex items-center gap-lg font-body text-body-md text-text-secondary tabular-nums">
+          <span data-design-text-token="body-md">Juz 4</span>
+          <span data-design-text-token="body-md">Page 9 of 20</span>
+          <span data-design-text-token="body-md">11 left</span>
+        </div>
+
+        <button type="button" aria-label="Previous page" class="min-w-[48px] min-h-[48px] flex items-center justify-end text-text-secondary transition-colors duration-state-change ease-state-change hover:text-on-background">
+          <i class="ph-light ph-caret-right text-[20px]" aria-hidden="true"></i>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

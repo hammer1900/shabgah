@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tahajjud — Duas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ground': '#000000',
+        'on-ground': '#D6C29A',
+        'warm-surface': '#16110A',
+        'on-warm-surface': '#D6C29A',
+        'hairline': '#2A2114',
+        'parchment': '#D6C29A',
+        'muted-sand': '#A18F6E',
+        'reader-ink': '#C6B085',
+        'brass': '#B08D4F',
+      },
+      borderRadius: {
+        'DEFAULT': '12px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+        'touch-target': '48px',
+        'primary-btn': '56px',
+        'row-lg': '60px',
+        'row-xl': '72px',
+        'continue-card': '136px',
+      },
+      fontFamily: {
+        'display': ['"Literata"', 'sans-serif'],
+        'headline': ['"Literata"', 'sans-serif'],
+        'wordmark': ['"Literata"', 'sans-serif'],
+        'title': ['"Literata"', 'sans-serif'],
+        'body': ['"Literata"', 'sans-serif'],
+        'label': ['"Literata"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-sm': ['26px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'wordmark': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'page-slide': '180ms',
+        'banner-fade': '300ms',
+      },
+      transitionDelay: {
+        'page-slide': '0ms',
+        'banner-fade': '2400ms',
+      },
+      transitionTimingFunction: {
+        'page-slide': 'ease-out',
+        'banner-fade': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..500;1,7..72,400..500&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-ground text-parchment font-body antialiased">
+  <div class="w-full max-w-md mx-auto min-h-[884px] bg-ground flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Android System Status Bar (Black) -->
+    <div class="w-full px-gutter-lg pt-gutter-sm pb-gutter-xs flex items-center justify-between bg-ground select-none" aria-hidden="true">
+      <span class="font-label text-label-sm text-muted-sand tabular-nums">3:00</span>
+      <span class="font-label text-label-sm text-muted-sand tabular-nums">84%</span>
+    </div>
+
+    <!-- Header: Back Arrow + Title "Duas" -->
+    <header class="px-page-margin pt-gutter-sm pb-gutter-md flex flex-col gap-gutter-sm">
+      <!-- COMPONENT: button-icon -->
+      <a href="../home-first-run/HomeFirstRun.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to home" class="w-touch-target h-touch-target min-w-touch-target min-h-touch-target -ml-gutter-sm inline-flex items-center justify-center text-parchment rounded transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"></path>
+          <path d="M12 19l-7-7 7-7"></path>
+        </svg>
+      </a>
+
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-parchment">Duas</h1>
+    </header>
+
+    <!-- Duas Index List -->
+    <main class="flex-1 px-page-margin">
+      <!-- COMPONENT: list-two-line -->
+      <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="flex flex-col divide-y divide-hairline">
+        <li>
+          <a href="../witr-dua-detail/WitrDuaDetail.html" class="min-h-row-xl py-gutter-sm flex flex-col justify-center gap-gutter-xs transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-parchment">Witr Qunoot</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted-sand">For the last rak&#39;ah of Witr</span>
+          </a>
+        </li>
+        <li>
+          <a href="../witr-dua-detail/WitrDuaDetail.html" class="min-h-row-lg flex items-center transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-parchment">Laylatul Qadr</span>
+          </a>
+        </li>
+        <li>
+          <a href="../witr-dua-detail/WitrDuaDetail.html" class="min-h-row-lg flex items-center transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-parchment">Beginning of night prayer</span>
+          </a>
+        </li>
+        <li>
+          <a href="../witr-dua-detail/WitrDuaDetail.html" class="min-h-row-lg flex items-center transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-parchment">Waking for Tahajjud</span>
+          </a>
+        </li>
+        <li>
+          <a href="../witr-dua-detail/WitrDuaDetail.html" class="min-h-row-lg flex items-center transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-parchment">After-Witr dhikr</span>
+          </a>
+        </li>
+      </ul>
+    </main>
+
+    <!-- Android Gesture Navigation Bar (Black) -->
+    <div class="w-full py-gutter-sm flex items-center justify-center bg-ground" aria-hidden="true">
+      <div class="w-24 h-1 rounded-full bg-hairline"></div>
+    </div>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tahajjud — Choose Juz</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#C4B08A',
+        'surface': '#15110C',
+        'on-surface': '#C4B08A',
+        'text-secondary': '#94836A',
+        'page-ink': '#BFA982',
+        'ribbon': '#A8714F',
+        'hairline': '#2A2318',
+        'button-border': '#6B5A3E',
+      },
+      borderRadius: {
+        'DEFAULT': '12px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Literata"', 'sans-serif'],
+        'headline': ['"Literata"', 'sans-serif'],
+        'button': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'button-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'page-turn': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'page-turn': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'page-turn': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col px-xl pb-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Android status bar (black, dim icons) -->
+    <header class="h-[36px] flex items-center justify-between text-text-secondary shrink-0" aria-label="Status bar">
+      <span class="font-body text-body-sm tabular-nums" data-design-text-token="body-sm">3:15</span>
+      <div class="flex items-center gap-sm text-[14px]">
+        <i class="ph-light ph-wifi-high" aria-hidden="true"></i>
+        <i class="ph-light ph-cell-signal-full" aria-hidden="true"></i>
+        <i class="ph-light ph-battery-three-quarters" aria-hidden="true"></i>
+      </div>
+    </header>
+
+    <main class="flex-1 flex flex-col pt-sm">
+      <div>
+        <a href="../home/Home.html" class="min-h-[48px] inline-flex items-center text-text-secondary font-body text-body-md transition-colors duration-state-change ease-state-change hover:text-on-background">
+          <span data-design-text-token="body-md">Home</span>
+        </a>
+      </div>
+
+      <h1 class="font-headline text-headline-lg text-on-background mt-xs mb-xl" data-design-text-token="headline-lg">Choose Juz</h1>
+
+      <!-- 30 Juz rows, 56px tall, hairline dividers -->
+      <nav aria-label="Juz list">
+        <ul class="divide-y divide-hairline border-t border-b border-hairline">
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 1</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 1–21</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 2</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 22–41</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 3</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 42–61</span></a></li>
+          <li>
+            <a href="../reader/Reader.html" aria-current="page" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80">
+              <span class="flex items-center gap-md">
+                <span class="w-[2px] h-xl bg-ribbon shrink-0" aria-hidden="true"></span>
+                <span class="font-headline text-headline-md text-on-background" data-design-text-token="headline-md">Juz 4</span>
+                <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Current</span>
+              </span>
+              <span class="font-body text-body-md text-on-background tabular-nums" data-design-text-token="body-md">pages 62–81</span>
+            </a>
+          </li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 5</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 82–101</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 6</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 102–121</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 7</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 122–141</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 8</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 142–161</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 9</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 162–181</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 10</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 182–201</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 11</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 202–221</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 12</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 222–241</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 13</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 242–261</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 14</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 262–281</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 15</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 282–301</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 16</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 302–321</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 17</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 322–341</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 18</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 342–361</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 19</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 362–381</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 20</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 382–401</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 21</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 402–421</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 22</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 422–441</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 23</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 442–461</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 24</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 462–481</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 25</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 482–501</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 26</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 502–521</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 27</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 522–541</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 28</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 542–561</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 29</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 562–581</span></a></li>
+          <li><a href="../reader-preview/ReaderPreview.html" class="min-h-[56px] flex items-center justify-between py-sm hover:opacity-80"><span class="font-body text-body-lg text-on-background" data-design-text-token="body-lg">Juz 30</span><span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">pages 582–604</span></a></li>
+        </ul>
+      </nav>
+    </main>
+
+  </div>
+
+
+</body></html>

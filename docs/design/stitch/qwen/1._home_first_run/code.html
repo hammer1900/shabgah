@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tahajjud — Home (First Run)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ground': '#000000',
+        'on-ground': '#D6C29A',
+        'warm-surface': '#16110A',
+        'on-warm-surface': '#D6C29A',
+        'hairline': '#2A2114',
+        'parchment': '#D6C29A',
+        'muted-sand': '#A18F6E',
+        'reader-ink': '#C6B085',
+        'brass': '#B08D4F',
+      },
+      borderRadius: {
+        'DEFAULT': '12px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+        'touch-target': '48px',
+        'primary-btn': '56px',
+        'row-lg': '60px',
+        'row-xl': '72px',
+        'continue-card': '136px',
+      },
+      fontFamily: {
+        'display': ['"Literata"', 'sans-serif'],
+        'headline': ['"Literata"', 'sans-serif'],
+        'wordmark': ['"Literata"', 'sans-serif'],
+        'title': ['"Literata"', 'sans-serif'],
+        'body': ['"Literata"', 'sans-serif'],
+        'label': ['"Literata"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-sm': ['26px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'wordmark': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'page-slide': '180ms',
+        'banner-fade': '300ms',
+      },
+      transitionDelay: {
+        'page-slide': '0ms',
+        'banner-fade': '2400ms',
+      },
+      transitionTimingFunction: {
+        'page-slide': 'ease-out',
+        'banner-fade': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..500;1,7..72,400..500&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-ground text-parchment font-body antialiased">
+  <div class="w-full max-w-md mx-auto min-h-[884px] bg-ground flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Android System Status Bar (Black) -->
+    <div class="w-full px-gutter-lg pt-gutter-sm pb-gutter-xs flex items-center justify-between bg-ground select-none" aria-hidden="true">
+      <span class="font-label text-label-sm text-muted-sand tabular-nums">3:00</span>
+      <span class="font-label text-label-sm text-muted-sand tabular-nums">84%</span>
+    </div>
+
+    <!-- Top Left Wordmark -->
+    <header class="px-page-margin pt-gutter-md">
+      <h1 data-design-text-token="wordmark" class="font-wordmark text-wordmark text-parchment">Tahajjud</h1>
+    </header>
+
+    <!-- Empty Black Middle -->
+    <main class="flex-1 flex flex-col justify-end px-page-margin pb-gutter-md">
+      <!-- Lower Third Primary Action -->
+      <section class="flex flex-col gap-gutter-md mb-gutter-xl">
+        <!-- COMPONENT: button-primary -->
+        <a href="../reader-reading-mode/ReaderReadingMode.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full h-primary-btn min-h-touch-target px-gutter-lg bg-warm-surface border border-brass rounded text-parchment font-body text-body-lg flex items-center justify-center transition-opacity duration-page-slide ease-page-slide active:opacity-80 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+          <span data-design-text-token="body-lg">Begin Juz 1</span>
+        </a>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted-sand text-center">Everything stays on this phone.</p>
+      </section>
+
+      <!-- Bottom Quiet Text Rows -->
+      <nav aria-label="Home navigation">
+        <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col">
+          <li>
+            <a href="#choose-juz" class="min-h-touch-target flex items-center text-body-lg font-body text-muted-sand transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+              <span data-design-text-token="body-lg">Choose Juz</span>
+            </a>
+          </li>
+          <li>
+            <a href="../duas-index/DuasIndex.html" class="min-h-touch-target flex items-center text-body-lg font-body text-muted-sand transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+              <span data-design-text-token="body-lg">Duas</span>
+            </a>
+          </li>
+          <li>
+            <a href="#al-kahf" class="min-h-touch-target flex items-center text-body-lg font-body text-muted-sand transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+              <span data-design-text-token="body-lg">Al-Kahf</span>
+            </a>
+          </li>
+          <li>
+            <a href="#progress" class="min-h-touch-target flex items-center text-body-lg font-body text-muted-sand transition-opacity duration-page-slide ease-page-slide active:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-brass">
+              <span data-design-text-token="body-lg">Progress</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </main>
+
+    <!-- Android Gesture Navigation Bar (Black) -->
+    <div class="w-full py-gutter-sm flex items-center justify-center bg-ground" aria-hidden="true">
+      <div class="w-24 h-1 rounded-full bg-hairline"></div>
+    </div>
+  </div>
+
+
+</body></html>

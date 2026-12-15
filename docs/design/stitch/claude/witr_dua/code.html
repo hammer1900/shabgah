@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tahajjud — Witr Qunoot</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#C4B08A',
+        'surface': '#15110C',
+        'on-surface': '#C4B08A',
+        'text-secondary': '#94836A',
+        'page-ink': '#BFA982',
+        'ribbon': '#A8714F',
+        'hairline': '#2A2318',
+        'button-border': '#6B5A3E',
+      },
+      borderRadius: {
+        'DEFAULT': '12px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Literata"', 'sans-serif'],
+        'headline': ['"Literata"', 'sans-serif'],
+        'button': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'button-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'page-turn': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'page-turn': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'page-turn': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col px-xl pb-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top band -->
+    <header class="h-[56px] flex items-center justify-between shrink-0">
+      <a href="../reader/Reader.html" class="min-h-[48px] min-w-[48px] flex items-center text-text-secondary font-body text-body-md transition-colors duration-state-change ease-state-change hover:text-on-background">
+        <span data-design-text-token="body-md">Back to page</span>
+      </a>
+      <button type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Dim screen" class="min-w-[48px] min-h-[48px] flex items-center justify-end text-text-secondary transition-colors duration-state-change ease-state-change hover:text-on-background">
+        <i class="ph-light ph-circle-half text-[20px]" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <main class="flex-1 flex flex-col items-center justify-center py-xl gap-2xl">
+      <h1 class="font-headline text-headline-lg text-on-background text-center" data-design-text-token="headline-lg">Witr Qunoot</h1>
+
+      <!-- Nine centred skeleton lines of Arabic, large, 52px apart, last line shorter -->
+      <div class="w-full flex flex-col items-center gap-[40px]" aria-label="Witr Qunoot text">
+        <!-- Line 1 -->
+        <div class="w-[82%] flex flex-row-reverse items-center justify-center gap-sm">
+          <span class="h-md w-[26%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[34%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[22%] rounded-full bg-page-ink/55"></span>
+        </div>
+        <!-- Line 2 -->
+        <div class="w-[88%] flex flex-row-reverse items-center justify-center gap-sm">
+          <span class="h-md w-[20%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[28%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[32%] rounded-full bg-page-ink/55"></span>
+        </div>
+        <!-- Line 3 -->
+        <div class="w-[78%] flex flex-row-reverse items-center justify-center gap-sm">
+          <span class="h-md w-[30%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[24%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[28%] rounded-full bg-page-ink/55"></span>
+        </div>
+        <!-- Line 4 -->
+        <div class="w-[86%] flex flex-row-reverse items-center justify-center gap-sm">
+          <span class="h-md w-[24%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[36%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[22%] rounded-full bg-page-ink/55"></span>
+        </div>
+        <!-- Line 5 -->
+        <div class="w-[80%] flex flex-row-reverse items-center justify-center gap-sm">
+          <span class="h-md w-[32%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[22%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[26%] rounded-full bg-page-ink/55"></span>
+        </div>
+        <!-- Line 6 -->
+        <div class="w-[85%] flex flex-row-reverse items-center justify-center gap-sm">
+          <span class="h-md w-[22%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[30%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[28%] rounded-full bg-page-ink/55"></span>
+        </div>
+        <!-- Line 7 -->
+        <div class="w-[76%] flex flex-row-reverse items-center justify-center gap-sm">
+          <span class="h-md w-[28%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[26%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[24%] rounded-full bg-page-ink/55"></span>
+        </div>
+        <!-- Line 8 -->
+        <div class="w-[84%] flex flex-row-reverse items-center justify-center gap-sm">
+          <span class="h-md w-[25%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[32%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[23%] rounded-full bg-page-ink/55"></span>
+        </div>
+        <!-- Line 9 (shorter) -->
+        <div class="w-[54%] flex flex-row-reverse items-center justify-center gap-sm">
+          <span class="h-md w-[42%] rounded-full bg-page-ink/55"></span>
+          <span class="h-md w-[38%] rounded-full bg-page-ink/55"></span>
+        </div>
+      </div>
+
+      <!-- Short hairline and source line -->
+      <div class="flex flex-col items-center gap-lg pt-md">
+        <div class="w-4xl h-[1px] bg-hairline" aria-hidden="true"></div>
+        <p class="font-body text-body-md text-text-secondary text-center" data-design-text-token="body-md">Source: collection and number</p>
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>

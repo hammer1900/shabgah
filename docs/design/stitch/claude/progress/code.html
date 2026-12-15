@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tahajjud — Progress</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#000000',
+        'on-background': '#C4B08A',
+        'surface': '#15110C',
+        'on-surface': '#C4B08A',
+        'text-secondary': '#94836A',
+        'page-ink': '#BFA982',
+        'ribbon': '#A8714F',
+        'hairline': '#2A2318',
+        'button-border': '#6B5A3E',
+      },
+      borderRadius: {
+        'DEFAULT': '12px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Literata"', 'sans-serif'],
+        'headline': ['"Literata"', 'sans-serif'],
+        'button': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'button-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'page-turn': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'page-turn': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'page-turn': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col px-xl pb-3xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Android status bar (black, dim icons) -->
+    <header class="h-[36px] flex items-center justify-between text-text-secondary shrink-0" aria-label="Status bar">
+      <span class="font-body text-body-sm tabular-nums" data-design-text-token="body-sm">3:15</span>
+      <div class="flex items-center gap-sm text-[14px]">
+        <i class="ph-light ph-wifi-high" aria-hidden="true"></i>
+        <i class="ph-light ph-cell-signal-full" aria-hidden="true"></i>
+        <i class="ph-light ph-battery-three-quarters" aria-hidden="true"></i>
+      </div>
+    </header>
+
+    <main class="flex-1 flex flex-col pt-sm">
+      <div>
+        <a href="../home/Home.html" class="min-h-[48px] inline-flex items-center text-text-secondary font-body text-body-md transition-colors duration-state-change ease-state-change hover:text-on-background">
+          <span data-design-text-token="body-md">Home</span>
+        </a>
+      </div>
+
+      <h1 class="font-headline text-headline-lg text-on-background mt-xs mb-xl" data-design-text-token="headline-lg">Progress</h1>
+
+      <div class="flex flex-col gap-xl">
+        <!-- Tonight -->
+        <section aria-label="Tonight" class="flex flex-col gap-xs">
+          <p class="font-display text-display-md text-on-background tabular-nums" data-design-text-token="display-md">8 pages</p>
+          <p class="font-body text-body-lg text-text-secondary tabular-nums" data-design-text-token="body-lg">74 ayat</p>
+          <p class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">Juz 4, page 9 of 20</p>
+        </section>
+
+        <!-- Summary lines -->
+        <section aria-label="Summary" class="border-t border-hairline pt-xl flex flex-col gap-sm">
+          <p class="font-body text-body-md text-on-background tabular-nums" data-design-text-token="body-md">Juz completed: 1, 2, 3</p>
+          <p class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">Last 7 nights: 6 pages a night</p>
+        </section>
+
+        <!-- Khatm plan -->
+        <section aria-label="Khatm plan" class="border-t border-hairline pt-xl flex flex-col gap-md">
+          <div class="flex items-center gap-xl" role="radiogroup" aria-label="Khatm plan">
+            <button type="button" role="radio" aria-checked="true" class="min-h-[48px] flex items-center text-on-background font-body text-body-md">
+              <span class="pb-xs border-b-2 border-on-background" data-design-text-token="body-md">30 nights</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" class="min-h-[48px] flex items-center text-text-secondary font-body text-body-md transition-colors duration-state-change ease-state-change hover:text-on-background">
+              <span class="pb-xs" data-design-text-token="body-md">60 nights</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" class="min-h-[48px] flex items-center text-text-secondary font-body text-body-md transition-colors duration-state-change ease-state-change hover:text-on-background">
+              <span class="pb-xs" data-design-text-token="body-md">No plan</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <p class="font-body text-body-md text-on-background tabular-nums" data-design-text-token="body-md">Night 12 of 30</p>
+            <p class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">About 30 pages a night to finish on plan</p>
+            <p class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">At your recent pace: around 14 March 2027</p>
+          </div>
+        </section>
+
+        <!-- Nightly history -->
+        <section aria-label="Nightly history" class="border-t border-hairline pt-xl">
+          <ul data-component-id="list-single" data-component-type="list" data-component-variant="single-line" class="divide-y divide-hairline">
+            <li class="min-h-[48px] flex items-center justify-between py-sm">
+              <span class="font-body text-body-md text-on-background" data-design-text-token="body-md">Tonight</span>
+              <span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">8</span>
+            </li>
+            <li class="min-h-[48px] flex items-center justify-between py-sm">
+              <span class="font-body text-body-md text-on-background" data-design-text-token="body-md">Mon 14 Dec</span>
+              <span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">6</span>
+            </li>
+            <li class="min-h-[48px] flex items-center justify-between py-sm">
+              <span class="font-body text-body-md text-on-background" data-design-text-token="body-md">Sun 13 Dec</span>
+              <span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">7</span>
+            </li>
+            <li class="min-h-[48px] flex items-center justify-between py-sm">
+              <span class="font-body text-body-md text-on-background" data-design-text-token="body-md">Sat 12 Dec</span>
+              <span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">0</span>
+            </li>
+            <li class="min-h-[48px] flex items-center justify-between py-sm">
+              <span class="font-body text-body-md text-on-background" data-design-text-token="body-md">Fri 11 Dec</span>
+              <span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">9</span>
+            </li>
+            <li class="min-h-[48px] flex items-center justify-between py-sm">
+              <span class="font-body text-body-md text-on-background" data-design-text-token="body-md">Thu 10 Dec</span>
+              <span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">5</span>
+            </li>
+            <li class="min-h-[48px] flex items-center justify-between py-sm">
+              <span class="font-body text-body-md text-on-background" data-design-text-token="body-md">Wed 9 Dec</span>
+              <span class="font-body text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">7</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>
