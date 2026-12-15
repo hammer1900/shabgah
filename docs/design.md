@@ -103,16 +103,16 @@ competing pass; only its Home Continue block is adopted.
 - Top band 56dp, no overlap on the page: `Home` text control left; dimmer icon
   and `Witr` text control right. (The split-circle icon in Stitch is replaced
   by a normal sun/brightness icon.)
-- Page area: one full 15-line Madani mushaf page fitted to the remaining
-  height and screen width, RTL, no free scrolling, no page frame (Claude's
+- Page area: a standard 15-line Madani mushaf page fitted RTL to the remaining
+  height and screen width, no free scrolling, no page frame (Claude's
   full-bleed page is kept; Qwen's rounded frame is not). The page is sacred
   space; no control, toast or banner ever overlays it. **Font face, size and
   leading are not locked yet:** a dark-room comfort test in the real app on
   the TECNO must decide them. Font face and colour are fixed; text size is
   the one user-adjustable reading control (no font/colour picker, no settings
-  screen). If the maximum comfortable type cannot fit 15 lines, a mushaf page
-  may occupy 1–2 fitted screens; revisit the page-per-screen model before
-  building the reader.
+  screen). A page may occupy **1–3 fitted screens** at the chosen size;
+  turning between screens is discrete and page/Juz counting stays page-based.
+  Revisit exact split/resume behaviour after the real-app test.
 - Bottom band 72dp: a 2px ribbon line along its top edge, filled from the
   right to show progress through the current Juz; beneath it, a left caret
   (next page) at far left, a right caret (previous page) at far right, and

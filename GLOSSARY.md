@@ -10,9 +10,10 @@ and quiet progress. App name: Shabgah.
 ### Reading and place
 
 **Place** (capital P):
-The saved reading position. Continue always opens Place in Reading mode. Only
-a forward page turn in Reading mode or the explicit action "Start reading here"
-moves Place.
+The saved reading position: page plus the screen segment within that page when
+the page is split across screens. Continue always opens Place in Reading mode.
+Only a forward page turn in Reading mode or the explicit action "Start reading
+here" moves Place.
 _Avoid_: bookmark, resume point, scroll position, last page
 
 **View** (or **viewing**):
@@ -43,14 +44,15 @@ _Avoid_: jump, set bookmark, resume here
 Leaves Preview and returns to Place in Reading mode.
 
 **Completed page**:
-A page left by a forward page turn in Reading mode. It is counted. A page
-closed on before turning forward is still in progress. Pages turned in Preview
-or viewed backwards are never completed.
+A page left by a forward page turn from its final screen in Reading mode. It
+is counted. A page closed on before its final screen is turned is still in
+progress. Pages turned in Preview or viewed backwards are never completed.
 _Avoid_: page read, pages turned
 
 **Reader**:
-The full-screen mushaf view. One fitted 15-line Madani page, no free
-scrolling. While reading it is immersive: status and navigation bars are
+The full-screen mushaf view. A standard 15-line Madani page may occupy one to
+three fitted screens depending on the user's text size; turns are discrete, no
+free scrolling. While reading it is immersive: status and navigation bars are
 hidden and return on leaving; the screen stays awake.
 _Avoid_: mushaf mode, reading view, scroll view
 

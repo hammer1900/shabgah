@@ -69,10 +69,14 @@ rules: [`design.md`](design.md).
 
 ### Reading model (the trust rule)
 
-- **Place** = saved reading position. **View** = page on screen.
-- Continue opens Place in **Reading mode**. Forward page turn completes the
-  page being left, moves Place forward, and counts that page and its passed
-  ayat toward tonight.
+- **Place** = saved reading position, page plus the screen segment within that
+  page when the page is split. **View** = screen on show.
+- Continue opens Place in **Reading mode**. A forward turn off the final screen
+  of a page completes that page, moves Place forward, and counts that page and
+  its passed ayat toward tonight. Turns between screens of the same page are
+  discrete page turns (never free scroll) and do not complete the page; Place
+  remembers the segment. Mid-page segment counting is provisional until the
+  real-app test.
 - Any jump outside the normal forward flow — Choose Juz, Progress look-ahead,
   or a backward look at an earlier page — opens **Preview mode**. Banner:
   `Previewing Juz 5, Page 1 of 20` / `Your place: Juz 4, Page 9 of 20`, with
@@ -83,11 +87,16 @@ rules: [`design.md`](design.md).
   deliberate way to relocate and to re-read from an earlier page.
 - System back / Home in Reading returns Home with Place preserved; in Preview
   it returns to the source screen (or Home).
-- **Counting:** a page is completed only when left by a forward turn in
-  Reading. Closing on a page before turning forward leaves it in progress.
-  Ayat count when their end marker is passed. Preview and backward viewing
-  never count. Reading is never inferred from scroll speed or dwell time.
-- **No free scrolling** in the reader: one fitted 15-line page per screen.
+- **Counting:** a page is completed only when left by a forward turn from its
+  final screen in Reading. Closing on a page before completing its final
+  screen leaves it in progress. Ayat count when their end marker is passed.
+  Preview and backward viewing never count. Reading is never inferred from
+  scroll speed or dwell time.
+- **No free scrolling.** The standard 15-line Madani page is the content unit,
+  not necessarily one physical screen. At the user's comfortable text size a
+  page may occupy **1–3 fitted screens**; each turn is discrete. Juz, page and
+  khatm counting stay page-based. The exact split/resume semantics are
+  provisional until the real-app typography test.
 - **No edge-swipe page turns** (they collide with the Android back gesture).
   Left side turns forward, right side turns back, centre neutral; visible
   carets too. Exact tap-zone split to test on device.
@@ -452,11 +461,15 @@ Verified facts and settled build defaults; open user choices stay in Open items.
     **text-size only** control (no font/colour picker, no settings screen),
     persisted, probably folded into the dimmer/Display panel. The real
     comfort test happens in the actual app on the TECNO, not a static mockup;
-    do not lock size/leading before that. If a comfortable size cannot fit 15
-    lines, allow a mushaf page to occupy 1–2 fitted screens while page/Juz
-    counting stays page-based; define resume position within a split page
-    when that case is built. The old "no font-size controls in V1" lock is
-    dropped.
+    do not lock size/leading before that. The old "no font-size controls in
+    V1" lock is dropped. **Measured 2026-12-15 (provisional):** at 30 sp on
+    the TECNO screen width, page 62 needs about 22–24 wrapped lines with
+    AlQalam/Amiri; across 604 pages the average is about 22–23 lines, maximum
+    about 28–30. One page per screen would force roughly 18–20 sp — much
+    smaller than the user reads now. So the working model is 1–3 fitted
+    screens per standard page (page/Juz counting page-based), not one screen
+    per page; confirm in the real app before locking. Split-page resume
+    semantics: persist page + segment; page completes only on final screen.
 
 ## Next
 

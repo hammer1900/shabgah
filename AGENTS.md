@@ -78,15 +78,16 @@ in `../AGENTS.md`. They are not repeated here.
 - **Place is not View.** Never update the saved reading position from a jump,
   a Preview page turn, or a backward look. Only a forward turn in Reading mode
   or "Start reading here" moves Place. See ADR 0002.
-- **No free scrolling in the reader.** It is one fitted 15-line page per
-  screen; jumping is what opens Preview mode. A scroll-based resume is the bug
-  this app exists to fix.
+- **No free scrolling in the reader.** A standard 15-line Madani page is the
+  content unit and may occupy 1–3 fitted screens at the user's text size; turns
+  are discrete. Jumping is what opens Preview mode. A scroll-based resume is
+  the bug this app exists to fix.
 - **Do not infer reading from scroll speed or dwell time.** Reading vs viewing
   is an explicit mode, not a heuristic.
-- **Page counting:** a page is completed only when left by a forward turn in
-  Reading mode. Closing on a page before turning leaves it in progress; ayat
-  count when their end marker is passed. Preview and back-viewing never count
-  and never complete a Juz.
+- **Page counting:** a page is completed only when left by a forward turn from
+  its final screen in Reading mode. Closing mid-page leaves it in progress;
+  ayat count when their end marker is passed. Preview and back-viewing never
+  count and never complete a Juz.
 - **System back vs page turn:** the Android back gesture/button leaves the
   reader for its source screen with Place preserved; it is not "previous page".
   Do not use edge-swipe page turns; they collide with the system back gesture.
