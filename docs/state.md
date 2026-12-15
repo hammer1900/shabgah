@@ -439,6 +439,16 @@ Verified facts and settled build defaults; open user choices stay in Open items.
     whether the 15-line page is comfortable enough; if not, revisit the
     page-per-screen model before building it. No app code needed for the
     samples.
+    **Size-control contradiction (raise before locking):** a single fixed
+    Arabic size cannot claim universal comfort; users' eyes, phones and
+    preferences differ. Options: (a) personal app only — calibrate one default
+    to the user, no control; (b) general app — keep one locked font face but
+    allow an in-reader **text size only** control (no font/colour picker, no
+    settings screen), persisted, possibly folded into the dimmer/Display panel;
+    if the preferred size cannot fit 15 lines, allow a mushaf page to occupy
+    1–2 fitted screens while page/Juz/Place counting stays page-based. Decide
+    personal-vs-general and test before keeping the current no-size-control
+    lock.
 
 ## Next
 
