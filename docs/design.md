@@ -238,6 +238,9 @@ competing pass; only its Home Continue block is adopted.
   sample: `Night 12 of 30`, `About 30 pages a night to finish on plan`, `At
   your recent pace: around mid-March 2027`.
 - **History:** plain rows, relative night label left, pages right.
+- **Sources & credits:** one quiet plain-text entry at the bottom, opening the
+  licence/source credits (Tanzil attribution, tanzil.net link, data and font
+  notices). No settings screen, icons or decorative panels.
 
 ## Canonical sample data
 

@@ -152,6 +152,9 @@ rules: [`design.md`](design.md).
   optional `Progress`; calm, no chart or celebration. It is shown after
   leaving the reader (exact trigger to confirm during UX build). This remains
   in scope.
+- Progress ends with one quiet `Sources & credits` plain-text entry, opening
+  the source/licence credits (Tanzil attribution, tanzil.net link, data/font
+  notices). User approved this addition 2026-12-15. No settings screen.
 
 ### Duas
 
@@ -181,9 +184,9 @@ rules: [`design.md`](design.md).
   `Al-Kahf`, dimmer; no Witr shortcut. Bottom: carets, `Page 3 of 12`,
   `9 pages left`.
 - Friday-only quiet card on Home, below Continue; always reachable from the
-  `Al-Kahf` action. Friday uses device local calendar day. Whether Al-Kahf
-  pages/ayat count in tonight's total is open item 8; recommended default is
-  **no** counting in tonight/Progress.
+  `Al-Kahf` action. Friday uses device local calendar day. Al-Kahf pages/ayat
+  are **excluded** from tonight, averages and Progress totals (user confirmed
+  2026-12-15); the track keeps only its own `Page 3 of 12` / `9 pages left`.
 
 ### Reader and dimmer
 
@@ -312,8 +315,8 @@ Verified facts and settled build defaults; open user choices stay in Open items.
   JVM/instrumented/manual tests; Phase 1 device smoke checklist (cold start,
   sample page from assets, no permission prompt, force-stop during write,
   airplane mode); source attribution surface required if Tanzil text is used
-  (recommended: quiet `Sources & credits` at the bottom of Progress, with
-  tanzil.net link — scope addition pending user); Amiri Quran (OFL, plain
+  (confirmed 2026-12-15: quiet `Sources & credits` at the bottom of Progress,
+  with tanzil.net link); Amiri Quran (OFL, plain
   monochrome, never Colored/tajweed variant) provisional until user's
   dark-room device test; no in-app font size/colour controls in V1.
 - **Data/asset gate:** no Quran/layout asset or font is committed until its
@@ -387,12 +390,11 @@ Verified facts and settled build defaults; open user choices stay in Open items.
    keyed by `LocalDate` of the evening the night begins; Friday = device local
    `LocalDate` at render time; accept midnight/DST/travel seams; no location or
    prayer-time machinery. Confirm user has no objection.
-8. **Al-Kahf counting.** Does reading Al-Kahf add to tonight's pages/ayat
-   total? It must never affect Tahajjud Place or khatm progress. Locked
-   page span is 293–304 (p293 includes 17:105–111, p304 ends 18:110).
-   Recommended default: exclude Al-Kahf from tonight/Progress totals entirely
-   (it has its own `Page 3 of 12` tracker); alternative: count separately and
-   add a plain Al-Kahf row to Progress. Pending user.
+8. **Al-Kahf counting.** **Resolved 2026-12-15:** Al-Kahf is excluded from
+   tonight, averages and Progress totals entirely; it never affects Tahajjud
+   Place or khatm progress. Locked page span is 293–304 (p293 includes
+   17:105–111, p304 ends 18:110); track keeps its own `Page 3 of 12` tracker.
+   No extra Progress row.
 9. **Mid-page Juz boundary.** Four shared pages: p62 (Juz 3→4 at 3:92/3:93),
    p121 (6→7 at 5:81/5:82), p201 (10→11 at 9:92/9:93), p502 (25→26 at
    45:37/46:1). Reconciled default: page-based model assigns each shared page

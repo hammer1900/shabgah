@@ -120,9 +120,9 @@ The separate reading track for Surah Al-Kahf (18:1–18:110, 12 fitted pages,
 mushaf pages 293–304; page 293 opens with 17:105–111 then 18:1–4, page 302
 begins Juz 16, page 304 ends 18:110). It keeps its own position, never touches
 Place or khatm progress and has no Juz banner. A quiet card appears on Home on
-Fridays only; the Al-Kahf action always opens it. Whether its pages/ayat count
-in tonight's total is open (recommended: exclude from tonight/Progress; it has
-its own `Page 3 of 12` tracker).
+Fridays only; the Al-Kahf action always opens it. Its pages/ayat are excluded
+from tonight, averages and Progress totals; it keeps its own `Page 3 of 12`
+tracker (user confirmed 2026-12-15).
 _Avoid_: Friday mode, Al-Kahf Juz
 
 ### Counting, night and progress
@@ -161,8 +161,9 @@ _Avoid_: prediction, forecast
 
 **Progress**:
 The single quiet screen reached from Home: tonight's summary, completed Juz,
-last-7-night average, khatm plan state, projected finish and plain nightly
-history. Never shown inside the reader; no charts, badges or shaming.
+last-7-night average, khatm plan state, projected finish, plain nightly
+history and one quiet `Sources & credits` entry at the bottom. Never shown
+inside the reader; no charts, badges or shaming, no settings screen.
 _Avoid_: dashboard, stats page, analytics
 
 ### Duas
