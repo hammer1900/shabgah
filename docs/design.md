@@ -106,7 +106,10 @@ competing pass; only its Home Continue block is adopted.
 - Page area: one full 15-line Madani mushaf page fitted to the remaining
   height and screen width, RTL, no free scrolling, no page frame (Claude's
   full-bleed page is kept; Qwen's rounded frame is not). The page is sacred
-  space; no control, toast or banner ever overlays it.
+  space; no control, toast or banner ever overlays it. **Font face, size and
+  leading are not locked yet:** a dark-room comfort test on the TECNO must
+  decide them; if the maximum comfortable type cannot fit 15 lines, revisit
+  the page-per-screen model before building the reader.
 - Bottom band 72dp: a 2px ribbon line along its top edge, filled from the
   right to show progress through the current Juz; beneath it, a left caret
   (next page) at far left, a right caret (previous page) at far right, and

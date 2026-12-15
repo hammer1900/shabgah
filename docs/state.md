@@ -428,6 +428,17 @@ Verified facts and settled build defaults; open user choices stay in Open items.
     handling screen-off/app-kill with Place saved; Friday card position on
     small screens; Arabic line fitting under large font scaling; RTL/LTR
     mixing in Compose.
+13. **Reading-comfort test (open, before font/size lock).** User's current app
+    is AlQalam at 30 in a busy all-in-one app; that is a reference, not proof
+    that font is the problem. Do a controlled dark-room comparison on the
+    TECNO: same verified Arabic sample and same brightness, varying only one
+    thing at a time — typeface (AlQalam reference vs Amiri Quran vs a
+    licensed Indo-Pak alternative), size (30/28/26), line height, margins/line
+    length, warm ink contrast, and a fitted 15-line page at its maximum
+    readable size vs a larger-type screen. Decide face, size, leading and
+    whether the 15-line page is comfortable enough; if not, revisit the
+    page-per-screen model before building it. No app code needed for the
+    samples.
 
 ## Next
 

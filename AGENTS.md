@@ -122,6 +122,11 @@ in `../AGENTS.md`. They are not repeated here.
 - **True black is deliberate** (#000000) for the OLED reader; this is an
   explicit exception to a generic "no pure black" rule. Primary buttons stay
   dark raised surfaces with a hairline border, not bright filled brass.
+- **Comfort is not proven to be the font.** The user's current AlQalam 30 is
+  a reference, not a diagnosis. Before locking the font, size or leading, run
+  the dark-room comparison on the TECNO varying one factor at a time (face,
+  size, line height, margins, contrast, 15-line fit). If comfortable type
+  cannot fit 15 lines, revisit the page-per-screen model with the user.
 
 ## Do not
 
