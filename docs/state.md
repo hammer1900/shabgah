@@ -1,7 +1,7 @@
 # Shabgah — state
 
-Last verified 2026-12-15. Repo and docs only; no app code. This is the
-resumption point.
+Last verified 2026-12-15. Kotlin/Compose scaffold exists and builds; no reader
+or Quran data pipeline yet. This is the resumption point.
 
 ## What it is
 
@@ -21,8 +21,10 @@ Founding decisions:
 [ADR 0001](adr/0001-single-purpose-night-quran-reader.md) (scope),
 [ADR 0002](adr/0002-place-vs-view-reading-and-preview.md) (Place vs View),
 [ADR 0003](adr/0003-night-first-ribbon-visual-system.md) (visual system and
-icon direction). Domain terms: [`../GLOSSARY.md`](../GLOSSARY.md). Design
-rules: [`design.md`](design.md).
+icon direction),
+[ADR 0004](adr/0004-offline-mushaf-data-and-generated-layout.md) (offline data
+and generated page layout). Domain terms: [`../GLOSSARY.md`](../GLOSSARY.md).
+Design rules: [`design.md`](design.md).
 
 ## Locked decisions
 
@@ -97,6 +99,9 @@ rules: [`design.md`](design.md).
   page may occupy **1–3 fitted screens**; each turn is discrete. Juz, page and
   khatm counting stay page-based. The exact split/resume semantics are
   provisional until the real-app typography test.
+- **Build status:** single-module Kotlin/Compose scaffold, corrected Juz page
+  source and JVM tests; placeholder launcher icon from the Android SDK. No
+  reader, data assets or persistence yet.
 - **No edge-swipe page turns** (they collide with the Android back gesture).
   Left side turns forward, right side turns back, centre neutral; visible
   carets too. Exact tap-zone split to test on device.

@@ -19,7 +19,8 @@ in `../AGENTS.md`. They are not repeated here.
 
 ## Status
 
-- Repo and docs only, no code. Detail and open items:
+- Kotlin/Compose scaffold builds; corrected Juz page table + JVM tests exist.
+  No reader UI, Quran assets or persistence yet. Detail and open items:
   [`docs/state.md`](docs/state.md).
 - Grill policy (per `../AGENTS.md`): no local grill agents. Two web-only
   grillers — Qwen (domain/UX/scope) and DeepSeek (build/Android mechanics).
@@ -29,15 +30,24 @@ in `../AGENTS.md`. They are not repeated here.
 
 ## Build and verify
 
-- Proposed, not yet started: Kotlin, Jetpack Compose, offline JSON/Quran
-  assets, local storage (no server, no network, no Room unless it earns its
-  place).
-- No build commands yet. Once code lands, put the exact JDK/SDK commands and
-  the single "green" command here.
+- Stack: Kotlin 2.2.20, Jetpack Compose (BOM 2026.01.01), AGP 8.13.2, Gradle
+  8.14.7 wrapper, compile/target SDK 36, minSdk 26, JDK 21 running Gradle with
+  Java/Kotlin target 17. Single module `:app`; pure-Kotlin domain package
+  `io.github.hammer1900.shabgah.domain`. No network permission. Placeholder
+  launcher icon from the Android SDK; final brand icon parked.
+- Prereqs: JDK 21, `~/Android/Sdk` platform 36 + build-tools 36, and a
+  `local.properties` with `sdk.dir`.
+- Green command:
+  `./gradlew --no-daemon testDebugUnitTest assembleDebug`
+- APK: `app/build/outputs/apk/debug/app-debug.apk`.
+- Permission gate: `$HOME/Android/Sdk/build-tools/36.0.0/aapt2 dump permissions
+  app/build/outputs/apk/debug/app-debug.apk` must show no INTERNET.
+- Device: TECNO Spark 20 Pro, Android 13 (API 33), 1080×2460 @ 480dpi. USB/adb
+  connection is flaky; retry if `adb devices` drops.
 - Split to watch: JVM tests for Place/Preview state, page and ayat counting,
   Juz boundaries, khatm math, averages and plan projections; real-device
-  checks for Arabic shaping and 15-line page fit, immersive system bars,
-  in-reader dimmer, keep-awake, back gesture and launcher icon at 48px.
+  checks for Arabic shaping and page fit, immersive system bars, in-reader
+  dimmer, keep-awake, back gesture and launcher icon at 48px.
 
 ## Signing
 
@@ -63,7 +73,11 @@ in `../AGENTS.md`. They are not repeated here.
 
 ## Code map
 
-- No code yet.
+- `app/src/main/java/io/github/hammer1900/shabgah/MainActivity.kt` — Compose
+  shell (placeholder Home).
+- `app/src/main/java/io/github/hammer1900/shabgah/domain/JuzPages.kt` —
+  corrected 604-page Juz page table; tests in `app/src/test/...`.
+- `app/src/main/res/mipmap-*` — placeholder launcher icon from the Android SDK.
 - `docs/state.md` — resumption point and open items.
 - `docs/design.md` — locked visual system and screen rules.
 - `docs/design/stitch/claude/` — 10 final Stitch screens + design system

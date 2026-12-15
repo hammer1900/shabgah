@@ -2,10 +2,11 @@
 
 An offline Android Quran reader for Tahajjud: open it, continue from the exact page, turn through the Quran across Juz without returning to a menu, read the Witr dua without leaving the app, and keep a quiet record of what was recited.
 
-**Shabgah** (Urdu/Persian: place of the night; Urdu **شب گاہ**) is the locked app name, launcher label and wordmark. Package id is `io.github.hammer1900.shabgah`. The launcher icon is still undecided: icon direction and the other open items are in [`docs/state.md`](docs/state.md). The local folder is `~/apps/shabgah`; the repo remote waits for the icon and first code.
+**Shabgah** (Urdu/Persian: place of the night; Urdu **شب گاہ**) is the locked app name, launcher label and wordmark. Package id is `io.github.hammer1900.shabgah`. The launcher icon is still undecided: icon direction and the other open items are in [`docs/state.md`](docs/state.md). The local folder is `~/apps/shabgah`; final icon and repo remote are still pending.
 
-**Status:** repo and docs only, no code. Current state, decisions and next steps:
-[`docs/state.md`](docs/state.md).
+**Status:** Kotlin/Compose scaffold builds and has the corrected Juz page table
+with JVM tests. Reader, Quran data and persistence are next. Current state,
+decisions and next steps: [`docs/state.md`](docs/state.md).
 
 ## What it will do (V1)
 
@@ -30,7 +31,14 @@ The Stitch HTML exports are stored in [`docs/design/stitch/`](docs/design/stitch
 
 ## Building
 
-No build yet. Proposed stack: Kotlin, Jetpack Compose, fully offline assets and local storage. Build commands arrive with the first code.
+Kotlin + Jetpack Compose, compile/target SDK 36, minSdk 26, JDK 21 (target 17).
+Placeholder launcher icon; final icon parked.
+
+```sh
+./gradlew --no-daemon testDebugUnitTest assembleDebug
+```
+
+APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Docs
 
