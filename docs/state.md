@@ -14,9 +14,8 @@ plan.
 
 Display name, launcher label and wordmark: **Shabgah** (Urdu/Persian: place
 of the night; Urdu **شب گاہ**), locked 2026-12-15. Slug `shabgah`; package id
-and namespace `io.github.hammer1900.shabgah`. The local folder is still
-`~/apps/night-quran` pending a rename to `shabgah`; the launcher icon is still
-undecided (open items 1 and 2).
+and namespace `io.github.hammer1900.shabgah`. The local folder was renamed to
+`~/apps/shabgah`; the launcher icon is still undecided (open items 1 and 2).
 
 Founding decisions:
 [ADR 0001](adr/0001-single-purpose-night-quran-reader.md) (scope),
@@ -228,8 +227,8 @@ rules: [`design.md`](design.md).
    `shabgah`; package id and namespace `io.github.hammer1900.shabgah`; repo
    name `shabgah` once a remote exists. Do not use `app.shabgah`. Quick search
    found no app-store or GitHub collision, not exhaustive; do a final
-   availability check before release. Local folder rename from
-   `~/apps/night-quran` to `~/apps/shabgah` is pending.
+   availability check before release. Local folder renamed from
+   `~/apps/night-quran` to `~/apps/shabgah`.
 2. **Launcher icon.** Direction above; the name is now locked. Draw real Urdu
    Nastaliq letterforms for **شب گاہ** (e.g. with a verified OFL Nastaliq face
    or commissioned calligraphy) + minimal open-book base, flat palette; test
@@ -290,8 +289,7 @@ rules: [`design.md`](design.md).
 ## Next
 
 1. Design and approve the icon with real Urdu calligraphy of **شب گاہ** + book
-   base; test at 48px. Rename the local folder/repo to `shabgah` when
-   convenient.
+   base; test at 48px.
 2. Confirm open items 4–11, especially mushaf/script, data/font licence and
    the Witr text.
 3. Scaffold the Android project (Kotlin + Compose), add the data pipeline and

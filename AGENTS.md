@@ -13,9 +13,8 @@ in `../AGENTS.md`. They are not repeated here.
   of the night; Urdu شب گاہ). Working title Night Quran is retired. Open item 1
   in `docs/state.md` records the lock.
 - Package id / namespace: `io.github.hammer1900.shabgah` (slug `shabgah`).
-- Repo: local folder still `~/apps/night-quran` (rename to `shabgah` pending),
-  no remote yet · Licence: TBD · minSdk: TBD (proposed 26), compile/target SDK
-  36.
+- Repo: local folder `~/apps/shabgah` (renamed from `night-quran`), no remote
+  yet · Licence: TBD · minSdk: TBD (proposed 26), compile/target SDK 36.
 - Current version: 0.1.0 unreleased, no tag.
 
 ## Status
