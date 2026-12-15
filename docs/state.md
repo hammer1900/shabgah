@@ -318,7 +318,9 @@ Verified facts and settled build defaults; open user choices stay in Open items.
   (confirmed 2026-12-15: quiet `Sources & credits` at the bottom of Progress,
   with tanzil.net link); Amiri Quran (OFL, plain
   monochrome, never Colored/tajweed variant) provisional until user's
-  dark-room device test; no in-app font size/colour controls in V1.
+  dark-room device test; **font face and colour stay fixed; one in-reader
+  text-size control is required** (product is both personal and general;
+  user decision 2026-12-15). No font picker or settings screen.
 - **Data/asset gate:** no Quran/layout asset or font is committed until its
   licence/attribution is cleared and recorded here + an ADR; font and script
   family choices remain provisional until the user's comfort test on his
@@ -357,8 +359,10 @@ Verified facts and settled build defaults; open user choices stay in Open items.
    Ahsanul Bayan page layout. User's stated goal (2026-12-15): the app opens
    and he reads; the font must not pain his eyes. He is a normal reader, not a
    hafiz, and has no interest in the line system — treat the fitted page as
-   invisible plumbing, not something he must choose. Font size/colour controls
-   are deliberately out in V1 (dimmer only).
+   invisible plumbing, not something he must choose. The product is both a
+   personal reader and something others may use, so **text size must be
+   adjustable** via one in-reader control; the font face and colour stay fixed.
+   No settings screen or font/colour picker.
    **Device inspection 2026-12-15:** current app settings show Arabic Font
    `AlQalam`, size `30`, text colour `Default`, theme Dark, layout Horizontal
    Pages, auto-scroll shown; other available faces: Muhammadi, PDMS Saleem,
@@ -439,16 +443,17 @@ Verified facts and settled build defaults; open user choices stay in Open items.
     whether the 15-line page is comfortable enough; if not, revisit the
     page-per-screen model before building it. No app code needed for the
     samples.
-    **Size-control contradiction (raise before locking):** a single fixed
-    Arabic size cannot claim universal comfort; users' eyes, phones and
-    preferences differ. Options: (a) personal app only — calibrate one default
-    to the user, no control; (b) general app — keep one locked font face but
-    allow an in-reader **text size only** control (no font/colour picker, no
-    settings screen), persisted, possibly folded into the dimmer/Display panel;
-    if the preferred size cannot fit 15 lines, allow a mushaf page to occupy
-    1–2 fitted screens while page/Juz/Place counting stays page-based. Decide
-    personal-vs-general and test before keeping the current no-size-control
-    lock.
+    **Size-control decision (resolved 2026-12-15): product is both personal
+    and general.** A single fixed size cannot claim universal comfort. Keep
+    one locked font face and fixed night colour, but allow an in-reader
+    **text-size only** control (no font/colour picker, no settings screen),
+    persisted, probably folded into the dimmer/Display panel. The real
+    comfort test happens in the actual app on the TECNO, not a static mockup;
+    do not lock size/leading before that. If a comfortable size cannot fit 15
+    lines, allow a mushaf page to occupy 1–2 fitted screens while page/Juz
+    counting stays page-based; define resume position within a split page
+    when that case is built. The old "no font-size controls in V1" lock is
+    dropped.
 
 ## Next
 
