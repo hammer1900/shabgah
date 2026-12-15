@@ -234,7 +234,11 @@ rules: [`design.md`](design.md).
    or commissioned calligraphy) + minimal open-book base, flat palette; test
    at 48px, as adaptive foreground in the central safe zone with solid
    `#000000` background, and a single-colour monochrome layer. No final asset
-   exists yet; needs user approval.
+   exists yet; needs user approval. **Parked 2026-12-15** while the foundation
+   grills/build proceed. User generated Gemini concepts and likes Concept 2
+   (crescent cradling calligraphy, teal/gold, ornate frame); it conflicts with
+   the locked no-crescent/no-gold/no-arabesque rules and palette, and is
+   raster only. No rule change or asset is locked.
 3. **Repo remote, licence, release channels, signing.** No remote, no
    licence file, no store channel, no signing material. Decide before
    release; never generate or replace a key without asking. Convention:
@@ -246,13 +250,17 @@ rules: [`design.md`](design.md).
    or page system**; its font is selectable (default Al-Qalam; also
    Muhammadi, PDMS Saleem, Noorehuda, etc.), with adjustable size and colour.
    So the fitted 15-line Madani page is a new choice, not matching an existing
-   Ahsanul Bayan page layout. Still to confirm: script/text family (Uthmani
-   Madani vs Indo-Pak style used by those fonts) and that font size/colour
-   controls are deliberately out in V1 (dimmer only). Pick a verifiable text +
-   page/line mapping dataset with clear licence/attribution (Quran.com API
-   word line numbers were inspected; Tanzil/Quran Foundation terms must be
-   checked; store provenance, checksum and a validation script in repo).
-   Validate counts and page line counts before UI work.
+   Ahsanul Bayan page layout. User's stated goal (2026-12-15): the app opens
+   and he reads; the font must not pain his eyes. He is a normal reader, not a
+   hafiz, and has no interest in the line system — treat the fitted page as
+   invisible plumbing, not something he must choose. Still to settle in the
+   foundation work: script/text family (Uthmani Madani vs Indo-Pak style used
+   by those fonts) chosen for comfort + licence; font size/colour controls are
+   deliberately out in V1 (dimmer only). Pick a verifiable text + page/line
+   mapping dataset with clear licence/attribution (Quran.com API word line
+   numbers were inspected; Tanzil/Quran Foundation terms must be checked;
+   store provenance, checksum and a validation script in repo). Validate
+   counts and page line counts before UI work.
 5. **Arabic font and 15-line rendering.** Candidate: Amiri Quran (OFL, local
    `/usr/share/fonts/opentype/fonts-hosny-amiri/AmiriQuran.ttf`). KFGQPC
    Uthmanic Script Hafs used by models has unverified redistribution terms;
