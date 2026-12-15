@@ -478,18 +478,21 @@ Verified facts and settled build defaults; open user choices stay in Open items.
 
 ## Next
 
-1. Resolve open-item decisions with user: script/pagination (Madani 604 vs
-   Indo-Pak 611), Al-Kahf counting in Progress, credits surface, phone/test
-   device and font comfort test. Icon remains parked.
+1. Before reader code, run a targeted second dual grill (Qwen domain +
+   DeepSeek build) on the changed reader model: adjustable text size,
+   1–3 fitted screens per standard page, page + segment Place, final-screen
+   page completion. It changes the previously grilled one-page-per-screen
+   model, so it is a new non-trivial change. If the user explicitly waives the
+   grill, record that in state. Icon remains parked.
 2. Build the licensed data path from ADR 0004: Tanzil Uthmani text + quran-meta
    page/Juz metadata + Amiri Quran, generate our own ≤15-line page layout; no
    QF API or unlicensed line dataset. Add source/version/licence/checksum,
    validation (114 surahs, 6236 ayat, 604 pages, corrected Juz table, Al-Kahf
    p293/304, canonical 62 ayat, ≤15 line slots) and measure asset budget
    ≤10 MB.
-3. Scaffold the single-module Android project (Kotlin + Compose, JDK 21,
-   target 17, minSdk 26, pinned tested versions), DataStore state, pure-Kotlin
-   domain tests, merged-manifest no-INTERNET gate, then screens in the locked
+3. Build the reader shell with DataStore, adjustable text size, sample page,
+   Place + segment, Reading/Preview; run the dark-room comfort test on the
+   TECNO and lock font face/leading/size range. Then the screens in the locked
    order: Home → Reader → Preview → Juz transition → Dimmer → Witr → Duas →
    Choose Juz → Al-Kahf → Progress.
 4. Real-device checks (including dark-room font comfort) before any release.
