@@ -288,9 +288,11 @@ decisions before code:
    release.
 2. **Launcher icon:** still undecided/parked; needs user approval; no final
    asset.
-3. **Repo remote, licence, release channels, signing:** none yet; decide
-   before release; never invent/replace keys; no store submission without
-   asking.
+3. **Repo remote, licence, release channels, signing:** remote
+   `github.com/hammer1900/shabgah` created and pushed (public, branch `main`,
+   2026-12-16). Licence, release channels and signing key still undecided;
+   decide before release; never invent/replace keys; no store submission
+   without asking.
 4. **Dual script / encoding — IMPLEMENTED 2026-12-16 (ADR 0007).** Default
    **Indo-Pak** (fresh state and v1/v2 migration, which keeps page and zeroes
    both offsets); **Uthmani** selectable in the Display sheet's `Script`
@@ -471,8 +473,8 @@ Open for next session — priority order:
    (2.05 line-height/30sp/KFGQPC) after user comfort feedback. Emulators
    cs30/cs35 only give black screenshots.
 5. Witr/Duas stay blocked on verified Arabic text. Icon remains undecided/
-   parked. Repo remote/licence/release channels/signing remain open; no
-   commits (beyond the local checkpoint), push, tag, release key or store
+   parked. Repo remote exists (`hammer1900/shabgah`, public, `main`); licence,
+   release channels and signing remain open; no tag, release key or store
    submission made.
 
 ## User feedback log — 2026-12-16 (partially implemented)
