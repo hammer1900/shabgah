@@ -1,0 +1,46 @@
+package io.github.hammer1900.shabgah.domain
+
+/** One ayah end marker position inside a generated page's logical lines. */
+data class AyahEnd(
+    val surah: Int,
+    val ayah: Int,
+    val line: Int,
+    val offset: Int,
+)
+
+data class ComposedPageText(val text: String)
+
+/**
+ * Composes a page's verified text for natural reflow: stored line breaks are
+ * joined with single spaces (never displayed as fixed lines), and ayah-end
+ * markers are inserted at their recorded offsets.
+ */
+fun composePageText(
+    lines: List<String>,
+    ayahEnds: List<AyahEnd>,
+    marker: (surah: Int, ayah: Int) -> String,
+): ComposedPageText {
+    val builder = StringBuilder()
+    val byLine = ayahEnds.groupBy { it.line }
+
+    lines.forEachIndexed { lineIndex, line ->
+        val lineEnds = byLine[lineIndex].orEmpty().sortedBy { it.offset }
+        var cursor = 0
+        for (end in lineEnds) {
+            val offset = end.offset.coerceIn(cursor, line.length)
+            builder.append(line, cursor, offset)
+            if (builder.isNotEmpty() && builder.last() != ' ') {
+                builder.append(' ')
+            }
+            builder.append(marker(end.surah, end.ayah))
+            cursor = offset
+        }
+        if (cursor < line.length) {
+            builder.append(line, cursor, line.length)
+        }
+        if (lineIndex != lines.lastIndex) {
+            builder.append(' ')
+        }
+    }
+    return ComposedPageText(builder.toString())
+}

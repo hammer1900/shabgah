@@ -48,6 +48,25 @@ are unclear is not acceptable either.
 - Every asset addition must record source URL/version, licence text and a
   checksum; the app's Progress credits screen carries the attribution.
 
+**Amended 2026-12-15 (ADR 0006).** The generated line breaks are metadata
+only; they are not displayed as fixed line breaks. The renderer flows the
+verified page text naturally at the current device width, font and text size.
+Page boundaries, ayah metadata, Juz ranges and the pinned licences/checksums
+stay as described here.
+
+**Amended 2026-12-15 (multi-screen reader model; see ADR 0005).** The stored
+`<=15` logical line slots are the generated page layout (size-independent
+content units) and remain what the validation script checks. At render time
+the reader measures the full page at the chosen text size and splits wrapped
+visual lines into 1-N fitted screens; it never rewrites the stored text or
+claims printed KFGQPC line fidelity. Each page asset also carries ayah end
+positions within its logical lines so ayah counting happens atomically on page
+completion. Assets are generated from the pinned Tanzil Uthmani v1.1 file and
+pinned `quran-meta` Hafs lists (commit recorded), with the Tanzil copyright
+notice, MIT notice and OFL font notice shipped in `assets/licenses/`; per-page
+engines load lazily off the main thread. The asset-size budget remains ≤10 MB
+for text/layout/font assets.
+
 **Rejected:** Quran Foundation API data (licence bars offline bundles);
 Quran.com-derived line datasets such as mushaf-layout (data licence not
 cleared); KFGQPC/QPC font+data bundles without confirmed redistribution terms;

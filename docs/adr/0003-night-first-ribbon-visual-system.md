@@ -1,5 +1,11 @@
 # Night-first, with one ribbon that means Place
 
+> **Partially superseded by ADR 0006 (2026-12-15).** The brown palette,
+> Ribbon accent, old reader chrome and page-turn rules are replaced
+> by ADR 0006's neutral graphite / warm ivory / muted celadon visual system
+> and continuous visible-control reader. The app name, icon direction, night
+> restraint and no-cliché rules remain. This ADR is kept as history.
+
 We use the visual system from the Claude Stitch pass (stored in
 `docs/design/stitch/claude/`), borrowing Qwen's bordered Continue block for
 Home. The design is night-first, not a light app with a dark theme.

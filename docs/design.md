@@ -1,288 +1,218 @@
 # Shabgah — design reference
 
-Last updated 2026-12-15. This summarises the locked visual direction from the
-Stitch passes. The HTML exports in `docs/design/stitch/` are the exact
-reference screens; this file says what we keep and where the Stitch files are
-already superseded.
+Last updated 2026-12-15. Governed by
+[ADR 0006](adr/0006-continuous-reader-and-revised-visual-system.md), which
+supersedes the old brown palette, Preview/Place reader model and multi-screen
+page turn rules. The Stitch exports in `docs/design/stitch/` are historical
+references only; where they disagree with this file, this file wins.
 
 **App name is locked: Shabgah (Urdu شب گاہ). The icon is still undecided.**
-Do not put the word "Tahajjud" or a package name in the product UI. Stitch
-files use "Tahajjud" only because that was the working title when they were
-generated.
+Do not put "Tahajjud" or a package name in product UI.
+
+## Principles
+
+- One obvious way to do each thing; no hidden modes, invisible tap zones or
+  mystery gestures.
+- One primary action per screen. Every screen has a visible, predictable way
+  back.
+- Reading is the hero: calm, high-contrast, natural flowing Arabic text.
+- Progress reports; it never judges. No streaks, badges, red missed marks,
+  confetti or praise copy.
+- The Arabic text is the only ornament. No religious clichés, no decorative
+  clutter, no invented religious text.
 
 ## Tokens
 
-| Role | Value |
-|---|---|
-| Ground | `#000000` true black |
-| Raised surface | `#15110C` |
-| Primary text | `#C4B08A` warm parchment |
-| Secondary text | `#94836A` muted umber |
-| Page ink (Arabic / skeleton) | `#BFA982` |
-| Ribbon accent | `#A8714F` madder, Place and progress only |
-| Hairline | `#2A2318` |
-| Button border | `#6B5A3E` |
-| Pressed surface | `#231C12` |
+| Role | Value | Use |
+|---|---|---|
+| Ground | `#000000` | app and reader ground (deliberate OLED black) |
+| Surface | `#141719` | cards, rows, bars |
+| Surface raised | `#1E2224` | bottom sheet / panel |
+| Border subtle | `#2C3134` | dividers only, never the sole state indicator |
+| Border strong | `#5F6B70` | control outlines, ≥3:1 on raised surface |
+| Text primary | `#F1EDE5` | warm ivory; ~16:1 on surface |
+| Text secondary | `#B0ACA4` | ~8:1 on surface |
+| Text muted | `#8F8D87` | ~5.5:1 on surface |
+| Reader ink | `#ECE5D9` | Quran/dua Arabic on true black; ~16:1 |
+| Accent | `#8FBFAE` | muted celadon: progress bar, selected/current marker |
+| Accent soft | `#263631` | pressed/selected surface |
+| On accent | `#0B1210` | dark text on an accent fill |
 
-- **Latin type:** Literata (regular) for the Juz numeral, screen titles and
-  the Friday/Continue hero value; Source Sans 3 (400/600) for all UI labels,
-  body and buttons. Sentence case, never tracked caps.
-- **Arabic type:** a dedicated Quranic Naskh/Uthmani mushaf face for Quran and
-  duas. Amiri Quran (OFL) is available locally as a candidate; KFGQPC
-  Uthmani Script Hafs used in the Stitch prompts has an unverified
-  redistribution licence. Do not ship either until the licence is checked and
-  the script has been seen shaping correctly on a device.
-- **Spacing:** 4px base; 4, 8, 12, 16, 24, 32, 48, 64, 72. 24px side margins
-  on standard screens; 16px side margins for the fitted page in the reader.
-- **Radius:** 12px for all containers and buttons; skeleton bars are pills;
-  no other radius scale.
-- **Targets:** 48dp minimum for every interactive element; 56dp rows in
-  Choose Juz; 64dp primary button.
-- **Icons:** Phosphor Light, 24px in 48px targets. Only where a label cannot
-  do the job: back, page carets, dimmer/sun. Not emoji.
-- **Depth:** no shadows, gradients, glass or blur. One raised tone and 1px
-  hairlines.
-- **Motion:** page turn 180–220ms, controls 120–150ms, Juz banner in 250ms,
-  hold about 3s, out 400ms; ease-out / cubic-bezier(0.2, 0, 0, 1). Reduced
-  motion becomes instant. No bounce, tilt, parallax or scroll-jacking.
-- **Dimmer:** warm, low-luminance; 100% down to about 35% of the token
-  luminance; never above the default. It is the only place text may drop
-  below 4.5:1 contrast, and only by the reader's own choice.
+- Text contrasts are ≥4.5:1 on their surface; control outlines ≥3:1. Only the
+  user's own dimmer may lower effective brightness in the reader.
+- Accent is sparse and never the only signal: selected/current states also use
+  text or shape/position.
+- No gradients, glass, neumorphism, shadows, emoji, decorative dots, card
+  grids, blue/purple/violet, gold-foil, mosque/crescent/lantern/beads/
+  arabesque/geometric clichés or fake calligraphy.
+- True black is an intentional exception to generic "no pure black" rules for
+  the night/OLED reader.
 
-No pure white, blue, purple, green/gold cliché, glass, neon, mosque, crescent,
-lantern, prayer beads, arabesque, geometric Islamic pattern, gold foil, fake
-calligraphy, or invented Quranic/dua text. The Ribbon is the only accent.
+## Typography
 
-## Screen inventory
+- **Latin:** Literata (screen titles and large numerals) + Source Sans 3
+  (UI labels, body, buttons). Weights 400 and 600 only. Sentence case, never
+  tracked caps.
+- **Scale:** screen title 32/28sp; card title 20/26sp; body 16/24sp; controls
+  14/20sp; meta 13/18sp. No ad-hoc sizes.
+- **Arabic scripts and fonts:** user decision 2026-12-16 — the app defaults to
+  **Indo-Pak encoding** for the first user and offers **both Indo-Pak and
+  Uthmani** scripts selectable in the Display panel, like quran.com. Current
+  code still ships Uthmani-only Tanzil text + Noto/Amiri/Scheherazade
+  (provisional); next thread adds the licence-cleared Indo-Pak text/font and
+  the script switch. Uthmani should move toward KFGQPC Uthmanic Hafs
+  typography (embedded EULA permits unmodified redistribution with credit) and
+  tighter/justified layout; QPC V2 page-glyph fonts are not ship-ready
+  (licence/data/size). Ahsanul Bayan fonts need permission. Text size persists
+  globally; text is never edited, dropped or shrunk to fit; no pre-broken
+  display lines.
 
-Stitch reference: `docs/design/stitch/claude/` has the 10 final screens below
-(design system in `design-system.md`). `docs/design/stitch/qwen/` is the
-competing pass; only its Home Continue block is adopted.
+## Layout and components
 
-1. **Home — returning reader (Friday state shown)**
-2. **Home — first run** (from Qwen's pass, restyled in the Claude system)
-3. **Reader — Reading mode**
-4. **Reader — Preview mode**
-5. **Reader — Juz transition**
-6. **Choose Juz**
-7. **Al-Kahf reader**
-8. **Reader — Dimmer open**
-9. **Witr dua detail**
-10. **Duas index**
-11. **Progress**
-12. **Khatm complete** — state when all 604 unique pages complete, not yet
-    drawn in Stitch
+- Spacing scale: 4 / 8 / 12 / 16 / 24 / 32dp. Standard side margin 24dp
+  (reader text may use 16–24dp). Radius 12dp for containers/buttons.
+- Targets: minimum 48dp, minimum 8dp gap between adjacent targets; rows 56–64dp;
+  primary card/button 64–136dp.
+- Icons: one consistent outline icon set (e.g. Phosphor-style), 24dp in a
+  48dp target; visible text label preferred for non-obvious actions. Icon-only
+  controls need an accessible name.
+- Components: one primary card style, one row style, one bottom sheet, one
+  segmented/selection style. Every clickable has a visible pressed state and
+  does not shift layout when pressed.
+- Safe areas respected on all screens; no fixed bar covers content.
+- Motion: native scroll physics; press feedback 120–150ms; sheet transition
+  ~200ms ease-out; reduced motion respected. No forced page-flip animation,
+  parallax, tilt, bounce or decorative loops.
 
-## Screen rules and superseded Stitch details
+## Screens
 
-### Home — returning reader
+### Home
 
-- Status bar visible, dim on black. No bottom navigation, no logo mark that
-  competes, no plan dashboard. A quiet wordmark may sit top-left once the name
-  is chosen; no placeholder product name ships in the UI.
-- The hero is the **Qwen-style Continue block**, restyled in the Claude system:
-  a raised-surface, 1px-button-border, 12px-radius block about 136px tall,
-  left-aligned inside with a 2px ribbon line on its left edge. Three lines:
-  `Continue` (small, secondary), `Juz 4, page 9 of 20` (Literata, ~26px,
-  parchment), `11 pages left in this Juz` (small, muted). The whole block is
-  the tap target.
-- Below it, four quiet plain-text actions stacked, 48dp tall:
-  `Choose Juz`, `Duas`, `Al-Kahf`, `Progress`.
-- **Friday card below the four actions**, only when the device's local
-  calendar day is Friday: raised-surface hairline block, `Surah Al-Kahf` in
-  Literata 22px and one small secondary line. No explanatory sentence. The
-  earlier Claude Home that put this card at the top is superseded.
-- No plan line on Home; the plan lives in Progress.
-- **First run:** Continue block reads `Begin Juz 1` as the single hero, same
-  secondary actions; no onboarding, no slides, no permission prompts.
+- Quiet `Shabgah` wordmark. No plan dashboard, bottom navigation or logo mark
+  competing with content.
+- One hero **Continue card** (surface, border strong, accent left edge):
+  `Continue` small secondary; `Juz 4, page 9 of 20` Literata ~26sp primary;
+  `11 pages left in this Juz` secondary. Whole card is one tap target with
+  chevron/affordance. First run uses `Begin Juz 1`.
+- Below it three clear bordered/labeled rows, 56dp, each with chevron and
+  pressed state: `Choose Juz`, `Al-Kahf`, `Progress`. Not bare text.
+- Friday only: `Surah Al-Kahf` card with page index below the rows.
+- No plan line, no Tonight summary on exit. Home is always Home.
 
-### Reader — Reading mode
+### Reader (main Quran and Al-Kahf)
 
-- Immersive: status bar and navigation bar hidden; they return on leaving.
-  Screen stays awake while in the reader.
-- Top band 56dp, no overlap on the page: `Home` text control left; dimmer icon
-  and `Witr` text control right. (The split-circle icon in Stitch is replaced
-  by a normal sun/brightness icon.)
-- Page area: a standard 15-line Madani mushaf page fitted RTL to the remaining
-  height and screen width, no free scrolling, no page frame (Claude's
-  full-bleed page is kept; Qwen's rounded frame is not). The page is sacred
-  space; no control, toast or banner ever overlays it. **Font face, size and
-  leading are not locked yet:** a dark-room comfort test in the real app on
-  the TECNO must decide them. Font face and colour are fixed; text size is
-  the one user-adjustable reading control (no font/colour picker, no settings
-  screen). A page may occupy **1–3 fitted screens** at the chosen size;
-  turning between screens is discrete and page/Juz counting stays page-based.
-  Revisit exact split/resume behaviour after the real-app test.
-- Bottom band 72dp: a 2px ribbon line along its top edge, filled from the
-  right to show progress through the current Juz; beneath it, a left caret
-  (next page) at far left, a right caret (previous page) at far right, and
-  three separate quiet items between them: `Juz 4`, `Page 9 of 20`,
-  `11 left` (or `11 pages left`). No middle dots.
-- Tap zones: left side turns forward, right side turns back, centre is
-  neutral. Exact proportions to be tested on device with one hand; the
-  visible carets are the discoverable alternative. Edge swipes are not page
-  turns.
-- Back gesture / Home returns Home with Place preserved. Back-page viewing
-  enters Preview mode and never silently moves Place.
+- Immersive, screen-awake; status/nav bars hidden and restored on leaving.
+- Top bar: `Home` left with visible control; `Display` right as labeled
+  control (icon + text), 48dp. Al-Kahf adds an `Al-Kahf` label.
+- Body: continuous vertical scrolling Arabic text in one scroll container;
+  native drag/fling; natural wrapping at actual width/font/size; comfortable
+  margins. No tap zones, carets, horizontal page swipes, edge turns or free
+  page-turn animation.
+- Bottom footer: thin accent progress bar; quiet `Juz N`, `Page X of Y`,
+  `N pages left` (page-level facts). Juz/page updates happen quietly in the
+  footer; no overlay banner, no page resize. Al-Kahf shows
+  `Page 3 of 12` / `9 pages left` and no Juz/ribbon.
+- Reader content is one continuous reading position. No Preview mode, no
+  `Return to my place`, no `Start reading here`. Choose Juz opens directly at
+  that Juz. Page boundaries are accounting boundaries; all ayah end markers on
+  a page count atomically when the page is completed by scrolling past it.
+  Jumping from Choose Juz credits no skipped pages. Rereads count toward
+  tonight, never duplicate the 604-page cycle set. Reaching page 604 with gaps
+  is a calm no-op; completing all 604 unique pages shows the calm Khatm
+  complete state with `Start a new cycle`.
+- Al-Kahf: separate saved position and end-of-track state; excluded from
+  tonight/averages/plan/khatm totals.
+- System back and top-bar Home both return directly to Home. The mandatory
+  Tonight summary screen is removed.
 
-### Reader — Preview mode
+### Display panel
 
-- Same reader frame, but a persistent raised banner sits above the page (not
-  overlapping text), roughly 24px margins and 12px radius:
-  `Previewing Juz 5, Page 1 of 20` (primary) and
-  `Your place: Juz 4, Page 9 of 20` (secondary).
-- Two actions: **Return to my place** (bordered primary, dark surface) and
-  **Start reading here** (plain text). The banner is tall; the page fits the
-  remaining height. When Start reading here is tapped, the banner disappears
-  and the page is refitted to full height before Reading mode begins.
-- Ribbon progress stays fixed at Place's progress. Live page-progress
-  indicators are replaced by `Preview`. Carets still turn pages in Preview.
-  Nothing here counts.
-- System Back or Home from Preview returns to the source screen (or Home)
-  with Place untouched.
-
-### Reader — Juz transition
-
-- Forward turn from the last page of Juz N to the first page of Juz N+1 lands
-  in Reading mode on the new page. The Juz indicator updates and a brief
-  non-blocking banner appears in the bottom band / above the page:
-  `Juz 4 complete` (secondary) and `Juz 5 begins` (Literata 20px).
-- No dialog, no close button, no celebration, no menu. The forward turn stays
-  available. Optional soft haptic once.
-- **Superseded:** Claude's transition screen filled the ribbon across the full
-  width while showing Juz 5 page 1; that is wrong for a fresh Juz. The ribbon
-  resets to the new Juz's start (about one page filled) while the banner
-  announces completion of the old Juz. The `Juz 5`, `Page 1 of 20`,
-  `19 pages left` state must remain visible with or immediately after the
-  banner.
-
-### Khatm complete
-
-- When the 604th unique page of the cycle is completed by a forward turn in
-  Reading mode (normally the turn leaving page 604 in a straight read; if gaps
-  were filled later, whichever page completes the set), the forward action
-  becomes a calm khatm-complete state: `Khatm complete` and a quiet
-  `Start a new cycle` action. Starting a new cycle resets Place to Juz 1 page
-  1, clears the completed set, keeps nightly history, ends the active plan,
-  and starts a fresh 604-page cycle. No confetti, no score, no badge. Not yet
-  drawn in Stitch.
+- Standard bottom sheet opened by the labeled `Display` control: scrim,
+  `Done`, tap-outside/back closes. Geometry is transient; position is
+  preserved.
+- **Brightness / `Dimmer`:** relative to the phone's current brightness.
+  100% = current system brightness; slider dims to ~10% and never exceeds
+  system brightness. Restore normal brightness on leaving the reader; not
+  persisted.
+- **Text size:** labeled slider or decrease/increase with visible value,
+  applied on release/Done, persisted globally.
+- **Arabic font:** a short list of license-cleared options, selected state
+  shown by accent + check/label. Default set after the TECNO dark-room test.
+  No colour picker, no settings screen.
+- All controls ≥48dp with visible labels and values.
 
 ### Choose Juz
 
-- Status bar visible. `Home` text control, title `Choose Juz` in Literata 28.
-- One vertical list of 30 rows, 56dp tall, hairline dividers. Each row shows
-  `Juz N` left and its mushaf page range right: Juz 1 pages 1–21; Juz 6 pages
-  102–120; Juz 7 pages 121–141; Juz 10 pages 182–200; Juz 11 pages 201–221;
-  Juz 30 pages 582–604; the rest are 20 pages each (Juz 4 pages 62–81, Juz 5
-  pages 82–101). Full corrected table in `docs/state.md`.
-- Current Juz is marked with a 2px ribbon line on the left and the word
-  `Current`; warmer text, no pill.
-- Selecting any Juz opens its first page in **Preview mode**, never Reading.
-- No grid, icons, checkmarks, completion badges or search box.
-
-### Al-Kahf reader
-
-- Immersive. Same fitted page layout and 15-line treatment as the Reader. Top
-  band: `Home` left, small `Al-Kahf` track label centre, dimmer icon right. No
-  Witr shortcut.
-- Bottom band: carets, `Page 3 of 12`, `9 pages left`; no ribbon, no Juz
-  progress, no Juz transition banner.
-- Own saved position; never touches Place, Reading/Preview state or khatm
-  progress. No Juz state. Track pages are 293–304: page 293 opens with
-  17:105–111 then 18:1–4; page 302 begins Juz 16; page 304 ends 18:110.
-  Text is never edited; full fitted pages are shown.
-- Friday card on Home only on Friday (local calendar day, open item);
-  `Al-Kahf` action always opens it.
-
-### Reader — Dimmer open
-
-- Same Reading-mode frame and page, with the bottom metadata band temporarily
-  replaced by one raised control (about 56dp tall, 12px radius): label
-  `Dimmer`, a dim sun icon, a warm horizontal slider with its thumb around
-  40%, a brighter sun icon, and a plain `Done` action.
-- Never a white sheet, full-screen overlay, blue light or system brightness
-  dialog. The page stays fully visible. Leaving the reader restores normal
-  brightness. Tapping outside or Back closes the control without leaving the
-  reader.
-
-### Witr dua detail
-
-- Immersive, true black. Top: `Back to page` (or `Back to reading`) left and
-  the dimmer icon right. Title `Witr Qunoot` in Literata.
-- Centred Arabic text in the mushaf face, large and unhurried.
-  **Remove the source line shown in the Stitch screen.**
-- No translation, transliteration, hadith heading, explanatory paragraph,
-  audio or ornament. Returning from Witr opened in the Reader restores the
-  exact Quran page, mode and dimmed state; no system bars light up.
-- Exact Arabic wording comes from the user's image (the Hasan ibn Ali
-  narration, "Allahumma ihdini fiman hadayta..." to "...tabarakta Rabbana wa
-  ta'alayt."), verified before shipping. Do not use the other qunut narration.
-
-### Duas index
-
-- Status bar visible. `Home` text control, title `Duas` in Literata 28.
-- Plain list, hairline dividers, 64dp rows, title only. `Witr Qunoot` is
-  pinned first with the ribbon line at its left and a small `Pinned` label.
-- Then candidates pending the user's confirmation: `Laylatul Qadr`,
-  `Beginning of night prayer`, `Waking for Tahajjud`, `After-Witr dhikr`.
-- No subtitles, descriptions, essays, source lines, icons or decorative
-  imagery. The "For the last rak'ah of Witr" and "Remembrance after Witr"
-  wordings in the Stitch files are not locked.
+- Visible back control + title `Choose Juz` in Literata 28.
+- One vertical list of 30 rows, 56–64dp, hairline dividers: `Juz N` left,
+  page range right. Current Juz marked with accent line plus the word
+  `Current` (not colour alone).
+- Tapping a row opens that Juz directly in the reader (no Preview).
+- No grid, icons, badges, checkmarks or search box.
 
 ### Progress
 
-- Status bar visible. `Home` text control, title `Progress` in Literata.
-  Single quiet column, no cards, charts, rings, streaks or badges.
-- **Tonight:** `8 pages` in Literata 40px, `62 ayat`, `Juz 4, page 9 of 20`.
-- **Juz completed:** plain list, e.g. `Juz 1, 2, 3`.
-- **Last 7 nights:** `6 pages a night`; seven plain rows, zero rows styled
-  exactly like the others. Use `Tonight`, `Last night`, `2 nights ago` …
-  rather than weekday/date strings, so the history cannot contradict the
-  Friday card on Home.
-- **Khatm plan:** three text choices `30 nights`, `60 nights`, `No plan`;
-  selected one underlined by 2px ribbon line. No plan is the default. Active
-  sample: `Night 12 of 30`, `About 30 pages a night to finish on plan`, `At
-  your recent pace: around mid-March 2027`.
-- **History:** plain rows, relative night label left, pages right.
-- **Sources & credits:** one quiet plain-text entry at the bottom, opening the
-  licence/source credits (Tanzil attribution, tanzil.net link, data and font
-  notices). No settings screen, icons or decorative panels.
+- Visible back control + title `Progress` in Literata.
+- Quiet single column with clear section headings:
+  - **Tonight:** big Literata numerals `8 pages`, `62 ayat`, current place.
+  - **Completed Juz:** plain text list.
+  - **Khatm plan:** full-size selectable options `30 nights`, `60 nights`,
+    `No plan` with visible selected state (text/shape + accent, not colour
+    alone). Active plan shows `Night 12 of 30`, `About 30 pages a night to
+    finish on plan`, `At your recent pace: around mid-March 2027`.
+  - **Last 7 nights:** average and plain rows with relative labels; zero
+    nights styled like any other row.
+  - One quiet `Sources & credits` row at the bottom.
+- No cards, charts, streaks, badges or shaming.
+
+### Credits / Duas / Witr
+
+- Credits detail lists Tanzil attribution + tanzil.net link, quran-meta MIT
+  notice, font notices and checksums; back returns to Progress.
+- Duas/Witr remain pending confirmed Arabic text; Witr screen stays title +
+  Arabic + back, no translation/transliteration/source lines. The global text
+  size applies; dua overflow scrolls vertically.
+
+### Khatm complete / Al-Kahf end
+
+- Calm centered state, no celebration. Khatm: `Khatm complete` and quiet
+  `Start a new cycle`. Al-Kahf: `End of Al-Kahf` / `Page 12 of 12`, return to
+  Home.
+
+## Reading and counting rules (ADR 0006)
+
+- One saved reading position (last scroll position). Jumping from Choose Juz
+  moves to that Juz start but credits no skipped pages.
+- Scrolling forward past a page's end completes it: its ayat and pages count
+  for tonight; its page enters the 604-bit unique cycle set. Re-reads count
+  toward tonight only.
+- No inference of attention from scroll speed or dwell time. Progress records
+  pages moved through sequentially, not a claim about reading quality.
+- Juz boundaries are page-based: Juz 1 pages 1–21; Juz 2 22–41; Juz 3 42–61;
+  Juz 4 62–81; Juz 5 82–101; Juz 6 102–120 (19); Juz 7 121–141 (21); Juz 8–9
+  142–181; Juz 10 182–200 (19); Juz 11 201–221 (21); Juz 12–29 222–581 (20
+  each); Juz 30 582–604 (23). Shared pages p62, p121, p201, p502 start a Juz
+  partway down and are assigned to the later Juz.
+- Al-Kahf pages 293–304 are excluded from all Quran progress/plan totals.
 
 ## Canonical sample data
 
-Use this identical set in any mockup or test fixture. (The Stitch screens have
-older inconsistent figures: Claude used 74 ayat and weekday dates; an earlier
-doc draft said 54 ayat; DeepSeek's average did not add up; ChatGPT projected
-Night 29 from contradictory data. Those are superseded; 62 is the verified
-end-marker count for pages 62–69.)
+Use this identical set in fixtures/mockups:
 
-- Place: Juz 4, Page 9 of 20 (page 70 of the mushaf); 11 pages left in Juz 4;
-  8 pages completed tonight.
-- Tonight: 8 pages, 62 ayat, Juz 4 in progress.
+- Place/position: Juz 4, Page 9 of 20 (page 70 of 604); 11 pages left in Juz 4.
+- Tonight: 8 pages, **62 ayat** (pages 62–69 end markers), Juz 4 in progress.
 - Completed Juz: 1, 2, 3.
-- Last 7 nights: tonight 8, last night 6, 2 nights ago 7, 3 nights ago 0,
-  4 nights ago 9, 5 nights ago 5, 6 nights ago 7. Average: 42 / 7 = 6 pages
-  per night.
-- Khatm plan: 30 nights, Night 12 of 30. About 30 pages a night to finish on
-  plan (69 unique pages completed, 535 remaining; 18 nights after tonight:
-  535 / 18 ≈ 30).
-- Last 7 nights includes tonight; at current 6-page pace: 535 / 6 ≈ 89 more
-  nights, around mid-March 2027.
-- Preview sample: Previewing Juz 5, Page 1 of 20; your place Juz 4, Page 9 of
-  20. Juz 5 is pages 82–101, so 20 pages, 19 pages left after page 1.
+- Last 7 nights: 8, 6, 7, 0, 9, 5, 7 = 42, average 6 pages/night.
+- Plan: 30 nights, Night 12 of 30; 69 unique pages completed, 535 remaining;
+  18 nights after tonight → 535 / 18 ≈ 30 pages/night; recent pace 535 / 6 ≈
+  89 more nights, around mid-March 2027.
 - Al-Kahf sample: Page 3 of 12, 9 pages left.
-- History rows: Tonight 8, Last night 6, 2 nights ago 7, 3 nights ago 0,
-  4 nights ago 9, 5 nights ago 5, 6 nights ago 7.
+- Night boundary: local noon to next local noon keyed by the evening's
+  `LocalDate`; Friday is device local date at render time.
 
 ## Icon direction (undecided)
 
-No icon is chosen. The user rejected every geometric mark, page-with-ribbon
-mark, and AI-rendered gold medallion (pseudo-Arabic). Current direction from
-the user: the app name itself as calligraphy, with an open book adjusted at
-the bottom so the two read as one composition; flat, night palette, no gold
-medallion copy. The name is locked as **Shabgah** (Urdu **شب گاہ**). The mark
-must use real Urdu letterforms, not text-to-image output, no Quranic verse and
-no registered-mark symbol, and must be tested at 48px. Launcher label
-`Shabgah`, package id `io.github.hammer1900.shabgah` and wordmark `Shabgah`
-are locked with the name; adaptive
-foreground/background/monochrome layers still wait on icon approval.
+The name is locked as **Shabgah** (شب گاہ). Direction: real Urdu calligraphy of
+شب گاہ with a minimal open-book base, flat, night palette, readable at 48px;
+no medallion, no Quranic text, no AI-generated pseudo-Arabic. Final asset waits
+on user approval; no release key or push without consent.

@@ -1,0 +1,87 @@
+package io.github.hammer1900.shabgah.domain
+
+import java.time.Instant
+import java.time.ZoneId
+
+/** Pure continuous-reader rules: position, page/ayah counting, Juz/khatm, preferences. */
+object ReadingEngine {
+    fun openPlace(app: AppState): Place = app.place
+
+    fun savePosition(app: AppState, page: Int, offset: Int): AppState {
+        val safePage = page.coerceIn(1, JuzPages.PAGE_COUNT)
+        val safeOffset = offset.coerceAtLeast(0)
+        val next = Place(safePage, safeOffset)
+        return if (next == app.place) app else app.copy(place = next)
+    }
+
+    fun saveAlKahfPosition(app: AppState, page: Int, offset: Int): AppState {
+        val safePage = page.coerceIn(AlKahfEngine.FIRST_PAGE, AlKahfEngine.LAST_PAGE)
+        val safeOffset = offset.coerceAtLeast(0)
+        val next = Place(safePage, safeOffset)
+        return if (next == app.alKahfPlace) app else app.copy(alKahfPlace = next)
+    }
+
+    /**
+     * Scrolling forward past one or more page ends: each completed page counts
+     * its page and ayat for tonight atomically; the unique cycle set never
+     * duplicates. Returns the new state with the new position saved.
+     */
+    fun advanceReading(
+        app: AppState,
+        completed: List<Pair<Int, Int>>,
+        newPage: Int,
+        newOffset: Int,
+        now: Instant,
+        zone: ZoneId,
+    ): AppState {
+        var next = app
+        for ((page, ayat) in completed) {
+            if (page !in 1..JuzPages.PAGE_COUNT) continue
+            next = completeOnePage(next, page, ayat, now, zone)
+        }
+        return savePosition(next, newPage, newOffset)
+    }
+
+    fun jumpTo(app: AppState, page: Int, offset: Int = 0): AppState {
+        val safePage = page.coerceIn(1, JuzPages.PAGE_COUNT)
+        return app.copy(place = Place(safePage, offset.coerceAtLeast(0)))
+    }
+
+    fun setTextSize(app: AppState, sp: Int): AppState {
+        val clamped = TextSize.clamp(sp)
+        return if (clamped == app.textSizeSp) app else app.copy(textSizeSp = clamped)
+    }
+
+    fun setFont(app: AppState, font: MushafFont): AppState =
+        if (font == app.font) app else app.copy(font = font)
+
+    fun startNewCycle(app: AppState): AppState = app.copy(
+        place = Place(1, 0),
+        completedPages = PageBitset.empty(),
+        khatmLatched = false,
+        plan = KhatmPlan.NONE,
+        planStartNight = null,
+    )
+
+    private fun completeOnePage(
+        app: AppState,
+        page: Int,
+        ayat: Int,
+        now: Instant,
+        zone: ZoneId,
+    ): AppState {
+        val key = nightKey(now, zone)
+        val previous = app.nights[key] ?: NightCounts()
+        val nights = app.nights + (key to NightCounts(
+            pages = previous.pages + 1,
+            ayat = previous.ayat + ayat.coerceAtLeast(0),
+        ))
+        val bits = app.completedPages.withPage(page)
+        val latched = app.khatmLatched || bits.allCompleted()
+        return app.copy(
+            completedPages = bits,
+            khatmLatched = latched,
+            nights = nights,
+        )
+    }
+}

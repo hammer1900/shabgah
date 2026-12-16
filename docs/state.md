@@ -1,500 +1,374 @@
 # Shabgah — state
 
-Last verified 2026-12-15. Kotlin/Compose scaffold exists and builds; no reader
-or Quran data pipeline yet. This is the resumption point.
+Last updated 2026-12-16. The first on-device reader build (paged fitted
+screens, Preview/Place split, hidden tap zones, brown palette) was rejected in
+use: it was a maze and visually muddy. [ADR 0006](adr/0006-continuous-reader-and-revised-visual-system.md)
+is now the governing decision and the app has been rebuilt to it on 2026-12-15:
+continuous vertical scrolling, one saved position, visible labelled controls,
+direct Choose-Juz-to-reader flow, bottom Display sheet with relative
+brightness and selectable licensed Arabic fonts (Noto Naskh Arabic, Amiri
+Quran, Scheherazade New), and the neutral graphite / warm ivory / muted celadon
+palette. `testDebugUnitTest assembleDebug` is green, asset validation passes,
+and the APK has no INTERNET permission. The user has since run the rebuilt app
+on the TECNO (feedback and the dual-script decision are logged below). No code
+changes were made on 2026-12-16; this session only diagnosed typography,
+researched font licences and updated the handoff. Device pass on the TECNO is
+still pending.
 
 ## What it is
 
 An offline Android Quran reader for one moment: reciting during Tahajjud in a
 dark room, then reading the Witr dua. Arabic only. One dominant Continue
-action, a fitted 15-line Madani page, continuous Juz reading, a saved Place
-that browsing cannot overwrite, Witr Qunoot one tap away, a small Duas index,
-Al-Kahf on Fridays, and quiet progress with an optional 30- or 60-night khatm
-plan.
+action, continuous reading with one saved position, quiet progress with an
+optional 30- or 60-night khatm plan, Al-Kahf on Fridays, and a small Duas index
+when verified texts are available.
 
-Display name, launcher label and wordmark: **Shabgah** (Urdu/Persian: place
-of the night; Urdu **شب گاہ**), locked 2026-12-15. Slug `shabgah`; package id
-and namespace `io.github.hammer1900.shabgah`. The local folder was renamed to
-`~/apps/shabgah`; the launcher icon is still undecided (open items 1 and 2).
+Display name, launcher label and wordmark: **Shabgah** (Urdu/Persian: place of
+the night; Urdu **شب گاہ**), locked 2026-12-15. Package id and namespace
+`io.github.hammer1900.shabgah`; local folder `~/apps/shabgah`. Launcher icon
+undecided (open items 1–2).
 
-Founding decisions:
+Governing records:
 [ADR 0001](adr/0001-single-purpose-night-quran-reader.md) (scope),
-[ADR 0002](adr/0002-place-vs-view-reading-and-preview.md) (Place vs View),
-[ADR 0003](adr/0003-night-first-ribbon-visual-system.md) (visual system and
-icon direction),
 [ADR 0004](adr/0004-offline-mushaf-data-and-generated-layout.md) (offline data
-and generated page layout). Domain terms: [`../GLOSSARY.md`](../GLOSSARY.md).
-Design rules: [`design.md`](design.md).
+and licences; line breaks now metadata only),
+[ADR 0006](adr/0006-continuous-reader-and-revised-visual-system.md) (reader,
+navigation and visual system). ADR 0002, 0003 and 0005 are historical /
+superseded. Design rules: [`design.md`](design.md). Terms:
+[`../GLOSSARY.md`](../GLOSSARY.md).
 
 ## Locked decisions
 
 ### Product
 
-- User and moment: a Pakistani Muslim who reads Arabic script and does not
-  want translation or transliteration while praying; prays Tahajjud nightly
-  with the lights off; reads Witr qunut from his own image today; reads Surah
-  Al-Kahf on Fridays; wants to finish the Quran in 30 nights (Ramadan, about
-  20 pages / 1 Juz a night) or 60 nights (about 10 pages a night).
-- The app is offline and on-device only: no account, cloud, ads, network
-  permission, analytics or notifications. No location, no prayer times.
+- User and moment: a Pakistani Muslim who reads Arabic script without
+  translation/transliteration while praying; prays Tahajjud nightly in the
+  dark; reads Witr qunut from his image today; reads Surah Al-Kahf on Fridays;
+  wants to finish the Quran in 30 or 60 nights.
+- Offline and on-device only: no account, cloud, ads, network permission,
+  analytics, notifications, location or prayer times.
 - **Arabic only.** No translation, transliteration, tafsir, audio, tajweed
   colouring, word-by-word or share cards. UI chrome is English.
-- **Clutter budget.** Every element must be touched in the act of praying.
-  Extras live on separate screens the user deliberately opens. The user's
-  own example: he never read the Urdu translation under his Witr dua in
-  years; it is clutter. The same rule killed source lines and hadith
-  headings on dua screens.
-- **No gamification.** No streaks, badges, red missed-night marks,
-  leaderboards, praise copy or competition. Progress reports; it does not
-  judge.
-- **No image model writes religious text.** Never generate Quran, hadith or
-  dua text. Source all Arabic from a verified text and have the user check
-  it. Stitch mockups used skeleton lines only; the AI-rendered pseudo-Arabic
-  icon medallion was rejected.
+- **Clutter budget:** every element must be touched in the act of praying.
+  Extras live on separate screens the user deliberately opens. No translations
+  or source lines on dua screens.
+- **No gamification:** no streaks, badges, red missed-night marks,
+  leaderboards, praise copy or competition.
+- **Never generate religious text.** Source all Quran/hadith/dua from verified
+  text and have the user check it.
 
-### Home
+### Navigation (ADR 0006)
 
-- Almost empty. Continue is the only hero; everything else is quiet text.
-- Returning reader: Qwen-style bordered Continue block (the one Qwen Stitch
-  screen we adopt), restyled in Claude's tokens: `Continue` small / `Juz 4,
-  page 9 of 20` in Literata / `11 pages left in this Juz`.
-- Secondary plain-text actions: `Choose Juz`, `Duas`, `Al-Kahf`, `Progress`.
-  No bottom navigation, tabs, dashboard, settings screen or search.
-- Friday only: a quiet `Surah Al-Kahf` card at the bottom, below Continue and
-  the four actions. No explanatory sentence.
-- First run: `Begin Juz 1` as the single hero; no onboarding slides or
-  permission prompts.
-- No plan line on Home; the khatm plan lives in Progress.
-- System status and navigation bars are visible on Home and the non-reader
-  screens; hidden in the reader and states opened from it (Preview, Witr
-  when opened from the reader, Al-Kahf, Dimmer).
+- Four destinations: **Home**, **Reader** (Quran and Al-Kahf), **Choose Juz**,
+  **Progress**; `Sources & credits` is a detail screen from Progress.
+- One primary action per screen. **Home button always goes Home**; system back
+  mirrors the visible back control. Reader `Home`/back return directly Home;
+  no mandatory Tonight summary screen (tonight's facts live in Progress).
+- Remove Preview mode, Place-vs-View split, `Return to my place`, `Start
+  reading here`, auto-resume and hidden tap zones. Choose Juz opens its Juz
+  directly for reading.
 
-### Reading model (the trust rule)
+### Reading model (ADR 0006)
 
-- **Place** = saved reading position, page plus the screen segment within that
-  page when the page is split. **View** = screen on show.
-- Continue opens Place in **Reading mode**. A forward turn off the final screen
-  of a page completes that page, moves Place forward, and counts that page and
-  its passed ayat toward tonight. Turns between screens of the same page are
-  discrete page turns (never free scroll) and do not complete the page; Place
-  remembers the segment. Mid-page segment counting is provisional until the
-  real-app test.
-- Any jump outside the normal forward flow — Choose Juz, Progress look-ahead,
-  or a backward look at an earlier page — opens **Preview mode**. Banner:
-  `Previewing Juz 5, Page 1 of 20` / `Your place: Juz 4, Page 9 of 20`, with
-  `Return to my place` and `Start reading here`. Preview turns never move
-  Place, never count, never complete a Juz, and closing from Preview leaves
-  Place untouched.
-- Only `Start reading here` moves Place to the viewed page. It is the
-  deliberate way to relocate and to re-read from an earlier page.
-- System back / Home in Reading returns Home with Place preserved; in Preview
-  it returns to the source screen (or Home).
-- **Counting:** a page is completed only when left by a forward turn from its
-  final screen in Reading. Closing on a page before completing its final
-  screen leaves it in progress. Ayat count when their end marker is passed.
-  Preview and backward viewing never count. Reading is never inferred from
-  scroll speed or dwell time.
-- **No free scrolling.** The standard 15-line Madani page is the content unit,
-  not necessarily one physical screen. At the user's comfortable text size a
-  page may occupy **1–3 fitted screens**; each turn is discrete. Juz, page and
-  khatm counting stay page-based. The exact split/resume semantics are
-  provisional until the real-app typography test.
-- **Build status:** single-module Kotlin/Compose scaffold, corrected Juz page
-  source and JVM tests; placeholder launcher icon from the Android SDK. No
-  reader, data assets or persistence yet.
-- **No edge-swipe page turns** (they collide with the Android back gesture).
-  Left side turns forward, right side turns back, centre neutral; visible
-  carets too. Exact tap-zone split to test on device.
-- **Juz transitions:** forward turn from last assigned page of Juz N to first
-  page of Juz N+1 stays in Reading; Juz indicator updates and a brief
-  non-blocking banner reads `Juz 4 complete` / `Juz 5 begins`. No dialog or
-  dismiss. The ribbon resets to the new Juz's start while the banner shows.
-  Crossing in Preview never completes a Juz. Completing all **604 unique
-  pages** in the cycle produces a calm khatm-complete state with `Start a new
-  cycle` (normally on the forward turn leaving page 604 in a straight read;
-  if gaps were filled later, on whichever page completes the set). New cycle
-  resets Place to page 1, clears the completed set, keeps nightly history and
-  ends the active plan. Reaching page 604 with fewer than 604 unique pages
-  never declares khatm.
-- Page-based Juz ranges (verified against the 15-line Madani page mapping):
-  Juz 1 pages 1–21; Juz 2 22–41; Juz 3 42–61; Juz 4 62–81; Juz 5 82–101;
-  Juz 6 102–120 (19 pages); Juz 7 121–141 (21); Juz 8–9 142–181; Juz 10
-  182–200 (19); Juz 11 201–221 (21); Juz 12–29 222–581 (20 each); Juz 30
-  582–604 (23). Four pages start a new Juz partway down: p62 (3:92/3:93,
-  Juz 3→4), p121 (5:81/5:82, 6→7), p201 (9:92/9:93, 10→11) and p502
-  (45:37/46:1, 25→26). The page-based model assigns each shared page to the
-  later Juz; the Juz indicator follows that page label and the transition
-  banner fires on the forward turn across the boundary.
+- **Continuous vertical scrolling** in one scroll container with native
+  Android drag/fling. No horizontal swipe page turns, hidden tap zones, caret
+  buttons or forced page-flip animation.
+- Text flows naturally at the actual screen width, font and text size; stored
+  pre-broken line breaks are metadata only and not displayed as fixed lines
+  (fixes orphan single-word lines and half-empty screens).
+- **One saved reading position** = last scroll position. Continue opens it;
+  Choose Juz moves to that Juz start without crediting skipped pages.
+- **Counting:** scrolling forward past a page end completes that page and all
+  its ayah end markers atomically toward tonight; the page enters the 604-bit
+  unique cycle set. Re-reads count toward tonight only. Scrolling backward or
+  jumping credits/removes nothing. Progress records pages moved through, not
+  inferred attention; never infer reading from scroll speed or dwell time.
+- Juz page ranges stay page-based: Juz 1 1–21; Juz 2 22–41; Juz 3 42–61; Juz 4
+  62–81; Juz 5 82–101; Juz 6 102–120 (19); Juz 7 121–141 (21); Juz 8–9
+  142–181; Juz 10 182–200 (19); Juz 11 201–221 (21); Juz 12–29 222–581 (20
+  each); Juz 30 582–604 (23). Shared pages 62, 121, 201, 502 start a Juz
+  partway down and belong to the later Juz. Reader footer updates quietly at
+  boundaries; no overlay banner.
+- **Khatm:** completing all 604 unique pages shows a calm `Khatm complete`
+  state with `Start a new cycle` once per cycle via persisted latch. Reaching
+  page 604 with gaps is a calm no-op. New cycle resets position to page 1,
+  clears the completed set and latch, keeps nightly history and ends the
+  active plan.
+- **Al-Kahf:** own position and calm end state on pages 293–304; same
+  continuous reader; 12-page tracker (`Page 3 of 12` / `9 pages left`), no Juz
+  bar; excluded from tonight/averages/plan/khatm totals (user confirmed
+  2026-12-15).
+- **Display panel:** bottom sheet opened by labeled `Display` control, scrim,
+  `Done`, tap-outside/back closes. Brightness row (`Dimmer`) is **relative to
+  the phone's current brightness**: 100% = system brightness, slider only dims
+  to ~10%, never brighter; restores on leaving reader and is not persisted.
+  Text size with visible value, applied on release/Done, persisted globally.
+  Selectable license-cleared Arabic fonts (default chosen by TECNO dark-room
+  test). No colour picker or settings screen.
+- Immersive reader stays awake; system bars restore on leaving. Reader top
+  bar: `Home` + labeled `Display`; Al-Kahf shows `Al-Kahf`. Footer: quiet Juz,
+  page X of Y, pages left and thin accent progress bar. No Preview/preview
+  banners.
+
+### Visual system (ADR 0006)
+
+- Palette: ground `#000000` (deliberate OLED black), surface `#141719`, raised
+  `#1E2224`, border subtle `#2C3134`, border strong `#5F6B70` (control outlines
+  ≥3:1), text primary `#F1EDE5` (~16:1), secondary `#B0ACA4` (~8:1), muted
+  `#8F8D87` (~5.5:1), reader ink `#ECE5D9` (~16:1 on black), accent `#8FBFAE`
+  (muted celadon, progress/selection only), accent soft `#263631`, on-accent
+  `#0B1210`.
+- Type: Literata for screen titles/large numerals; Source Sans 3 for UI.
+  Scale: 32/28, 20/26, 16/24, 14/20, 13/18; weights 400/600 only; sentence
+  case. Arabic face selectable from licence-cleared options.
+- 4/8/12/16/24/32 spacing; 24dp margins (reader text 16–24dp); 12dp radius;
+  48dp minimum targets; 8dp minimum gaps; visible pressed states, accessible
+  names/roles; one card/row/sheet/selection style. No gradients, glass,
+  neumorphism, shadows, emoji, decorative dots, card grids, religious
+  clichés, violet, or gold foil.
+- Motion: native scroll physics, 120–150ms press, ~200ms sheet, reduced motion
+  respected.
+- **Icon undecided.** Direction: real Urdu calligraphy of شب گاہ with minimal
+  open-book base, flat night palette, readable at 48px; no medallion/pseudo-
+  Arabic. Parked until user approval.
 
 ### Progress, counting and plan
 
-- One quiet Progress screen, never in the reader. Tonight: pages, ayat, Juz
-  status. Completed Juz. Last 7 nights (rolling window including zero nights;
-  total divided by 7; zero rows look like any other row). Optional 30-night
-  or 60-night khatm plan; `No plan` is default. Projected finish at current
-  7-night pace. Plain nightly history.
-- Khatm progress counts **unique completed pages in the current cycle** out
-  of 604, so jumping and re-reading do not inflate or deflate progress.
-  Tonight counts every forward Reading turn (re-reads count for tonight, but
-  never duplicate a page in the cycle set). History rows use relative labels
-  (`Tonight`, `Last night`, `2 nights ago`) rather than dates, so they cannot
-  contradict the Friday Home card.
-- Last 7 nights includes tonight as the newest row; average = total ÷ 7 with
-  zero nights included. Juz `pages left` excludes the current in-progress
-  page; khatm remaining = 604 − unique completed pages (includes the current
-  page). Plan nights are calendar-anchored from the plan-start night; switching
-  plan restarts the night count at the switch night.
-- Plan copy: `Night 12 of 30`, `About 30 pages a night to finish on plan`,
-  `At your recent pace: around mid-March 2027`. Canonical math: 69 unique
-  pages completed, 535 remaining; plan Night 12 of 30 has 18 nights after
-  tonight → 535 / 18 ≈ 30 pages/night; pace 535 / 6 ≈ 89 more nights. Zero
-  recent pace shows plain "no recent pace" (no date, no shaming). No shaming
-  when behind.
-- Canonical sample data (use in fixtures/mockups): Place Juz 4 page 9 of 20;
-  tonight 8 pages, **62 ayat** (pages 62–69, verse end markers), Juz 4 in
-  progress; Juz 1–3 completed; last 7 nights 8, 6, 7, 0, 9, 5, 7 = 42, average
-  6; plan Night 12 of 30, about 30 pages/night to finish on plan; current pace
-  about 89 more nights, around mid-March 2027. Full table in `docs/design.md`.
-  (Earlier fixture said 54; corrected 2026-12-15.)
-- Night boundary: reconciled as local noon to next local noon, keyed by the
-  `LocalDate` of the evening on which the night begins, so after-midnight
-  Tahajjud counts with the previous evening. Compute from device `ZoneId` at
-  each forward turn; accept reassignment if zone changes. Friday uses current
-  device `LocalDate` at render time (accept midnight seam; no Maghrib-based
-  rule). No location/prayer-time machinery. Inject clock + zone into domain.
-- End-of-session summary: `Tonight` with pages, ayat, Juz status, `Close` and
-  optional `Progress`; calm, no chart or celebration. It is shown after
-  leaving the reader (exact trigger to confirm during UX build). This remains
-  in scope.
-- Progress ends with one quiet `Sources & credits` plain-text entry, opening
-  the source/licence credits (Tanzil attribution, tanzil.net link, data/font
-  notices). User approved this addition 2026-12-15. No settings screen.
+- **Progress screen:** section headings for Tonight (pages, ayat, current
+  place), completed Juz, last 7 nights, khatm plan, quiet history and
+  `Sources & credits` row. No charts/badges/shaming.
+- Last 7 nights includes tonight and zero rows styled like any other; average
+  = total ÷ 7. Plan nights calendar-anchored from plan-start night; switching
+  plan restarts night count. Copy: `Night 12 of 30`, `About 30 pages a night to
+  finish on plan`, `At your recent pace: around mid-March 2027`; zero pace
+  shows plain "no recent pace".
+- Night boundary: local noon to next local noon, keyed by the `LocalDate` of
+  the evening the night begins; after-midnight Tahajjud counts with previous
+  evening. Compute from device `ZoneId`; accept zone change; Friday uses
+  device local `LocalDate` at render. Inject clock/zone into domain.
+- Canonical sample data: position Juz 4 page 9 of 20 (pages 62–81; 11 left);
+  tonight 8 pages / **62 ayat** (pages 62–69 end markers); Juz 1–3 completed;
+  last 7 nights 8,6,7,0,9,5,7 = 42 average 6; plan 30 nights Night 12 of 30,
+  69 unique done / 535 left → ~30 pages/night, pace ~89 more nights around
+  mid-March 2027. Al-Kahf sample Page 3 of 12 / 9 left. Full table in
+  `docs/design.md`.
+- End-of-session summary retired (ADR 0006); stats in Progress.
 
 ### Duas
 
-- Witr screen: title `Witr Qunoot`, Arabic only, back. **No translation,
-  transliteration, source line, hadith heading, description or essay.** All
-  such lines in Stitch screens are removed.
-- Exact Witr wording is the user's image: the Hasan ibn Ali narration,
-  `Allahumma ihdini fiman hadayta ... tabarakta Rabbana wa ta'alayt.` Do not
-  substitute the other qunut narration. Verify the Arabic against a trusted
-  text before shipping.
-- Duas index: `Witr Qunoot` pinned first with ribbon line and `Pinned`;
-  candidate occasion duas (not yet confirmed by user): `Laylatul Qadr`,
-  `Beginning of night prayer`, `Waking for Tahajjud`, `After-Witr dhikr`.
-  Rows are title only; no subtitles or descriptions.
-- Witr is one tap from the reader via a small `Witr` text control in the top
-  band; returning restores the exact page, mode and dimmed state without
-  lighting system bars. The Duas action on Home opens the index.
+- Witr screen: title `Witr Qunoot`, Arabic only, back. Exact wording from the
+  user's image (Hasan ibn Ali narration, `Allahumma ihdini fiman hadayta...`
+  to `...tabarakta Rabbana wa ta'alayt.`). No other narration, no translation/
+  transliteration/source lines/hadith headings. Pending verified Arabic.
+- Duas index: `Witr Qunoot` pinned first; candidate occasion duas pending
+  confirmation (`Laylatul Qadr`, beginning of night prayer, waking for
+  Tahajjud, after-Witr dhikr). Rows title only.
 
-### Al-Kahf
+### Stack (built to ADR 0006)
 
-- Separate reading track for 18:1–18:110 on 12 fitted mushaf pages (293–304),
-  own saved position, no Juz state or ribbon, never touches Place or khatm
-  progress. Note: page 293 opens with 17:105–111 (end of Al-Isra) followed by
-  18:1–4; p302 begins Juz 16; p304 ends 18:110. The track shows full fitted
-  pages 293–304 (text never edited) and a plain end-of-track state after 304.
-  Same Reading/Preview rules apply within the track. Top band: Home,
-  `Al-Kahf`, dimmer; no Witr shortcut. Bottom: carets, `Page 3 of 12`,
-  `9 pages left`.
-- Friday-only quiet card on Home, below Continue; always reachable from the
-  `Al-Kahf` action. Friday uses device local calendar day. Al-Kahf pages/ayat
-  are **excluded** from tonight, averages and Progress totals (user confirmed
-  2026-12-15); the track keeps only its own `Page 3 of 12` / `9 pages left`.
+- Kotlin 2.2.20, Jetpack Compose BOM 2026.01.01, AGP 8.13.2, Gradle 8.14.7,
+  compile/target SDK 36, minSdk 26 locked, JDK 21 runs Gradle with Java/Kotlin
+  target 17, single `:app` module + pure-Kotlin `domain`.
+- Preferences DataStore single versioned JSON state blob; schema v2 stores
+the single reading position (page + character offset), Al-Kahf position,
+font choice and progress. Schema v1 blobs migrate (page kept, offset 0); unknown
+newer versions are never overwritten; corrupt blobs are backed up before a
+fresh fallback.
+- Offline assets: Tanzil Uthmani v1.1 (CC BY 3.0) + quran-meta Hafs lists
+  (MIT) + Noto Naskh Arabic 2.004, Amiri Quran 1.000 and Scheherazade New
+  4.500 (all OFL), 604 page assets, manifest, licences and
+  `tools/validate_quran_assets.py` (passes). This build is **Uthmani only**;
+  the 2026-12-16 decision to default to Indo-Pak with both scripts is not yet
+  implemented. Line breaks in assets are metadata only per ADR 0006 and are
+  never displayed as fixed lines. No network permission; gate with aapt2
+  permissions check (passing).
+- Prereqs: JDK 21, `~/Android/Sdk` platform 36 + build-tools 36,
+  `local.properties` with sdk.dir. Green command:
+  `./gradlew --no-daemon testDebugUnitTest assembleDebug`. APK:
+  `app/build/outputs/apk/debug/app-debug.apk`.
+- Test device: TECNO Spark 20 Pro, Android 13 (API 33), 1080×2460 @480dpi;
+  wireless adb flaky — retry if `adb devices` drops.
+- Signing: `~/.android/shabgah.jks` + `~/.android/shabgah-signing.properties`
+  (chmod 600), never values in repo; no key exists yet. Do not generate/replace
+  without asking. Release files to bump: versionCode, versionName, changelog.
+  Tag format plain `vX.Y.Z`, push one tag by name; never `--tags`; tag is
+  immutable once pushed. Distribution TBD.
 
-### Reader and dimmer
+## Redesign rationale (2026-12-15)
 
-- Immersive 15-line mushaf page, Uthmani Arabic, RTL, fitted, no free scroll.
-  Top band: `Home` left; sun/brightness icon and `Witr` right. Bottom band:
-  2px ribbon progress filled from right, carets, and quiet `Juz 4` /
-  `Page 9 of 20` / `11 pages left` (no middle dots). Controls never overlay
-  the page. The Stitch split-circle dimmer icon is replaced by a normal sun
-  icon. Screen stays awake while reading.
-- Dimmer: compact raised control in the reader (label `Dimmer`, dim sun icon,
-  warm slider around 40%, bright sun icon, `Done`), never a sheet, white
-  overlay or blue light. Leaving reader restores normal brightness. Use
-  window-level brightness (no system permission); confirm on device.
+User rejected the first build as a maze and palette as awful. Skills
+(`ui-ux-pro-max`, `ui-styling`, `design-taste-frontend`) audit found:
 
-### Visual system and icon
+- No swipe handler; only hidden tap zones/carets and instant jumps.
+- Preview mode/Place split, Choose Juz -> Preview, Home -> Tonight summary;
+  unpredictable back paths; too many states.
+- Page assets were pre-wrapped at ~25em while 30sp column was ~11em; Compose
+  re-wrapped into orphan words and slot-based splits left half-empty screens.
+- Dimmer set absolute brightness, ignoring system brightness.
+- Sections used ad-hoc type sizes, unlabeled icon-only controls, missing
+  pressed/accessibility semantics.
+- Brown monochrome palette had muddy separation; border contrast 2.83:1 on
+  raised surface; hairlines 1.2–1.35:1.
 
-- Base: Claude's Stitch design system (`docs/design/stitch/claude/`), with
-  Qwen's Continue block on Home. Tokens: ground `#000000`, raised `#15110C`,
-  primary text `#C4B08A`, secondary `#94836A`, page ink `#BFA982`, ribbon
-  `#A8714F`, hairline `#2A2318`, button border `#6B5A3E`. Literata (Juz
-  numerals/titles) + Source Sans 3 (UI) + a verified Quranic mushaf face.
-  12px radius, 4px spacing base, 24px margins (16px page margins), 48dp
-  targets, dark bordered primary button (no bright filled brass). True black
-  is deliberate.
-- No gradients, glass, neon, blue/purple, white slabs, shadows, emoji, card
-  grids, eyebrow labels, tracked caps, middle-dot meta strings, religious
-  clichés. The Ribbon is the only accent and marks Place/progress only.
-  Details in `docs/design.md`.
-- **Icon undecided.** The user rejected Claude's page-and-ribbon primary and
-  "Slot" alternate, Gemini's four geometric marks (Sanctuary Threshold,
-  Stationary Pillar, Station Marker, Open Ring) and an AI-rendered gold
-  medallion with pseudo-Arabic. Current direction: the app name as real Urdu
-  calligraphy with an open book adjusted at the bottom into one composition;
-  flat, night palette, no medallion copy, no Quranic text, no ® mark,
-  readable at 48px. Image generators cannot be trusted to spell Urdu; draw
-  with real letterforms once the name is chosen.
-
-### Stack (reconciled, not built)
-
-- Kotlin, Jetpack Compose, single activity, compile/target SDK 36, **minSdk 26
-  locked** (native `java.time`). Offline JSON Quran/layout assets; **Preferences
-  DataStore** with one versioned JSON state blob and single transactional write
-  per forward turn (no SharedPreferences, no Room unless earned). Persist Place,
-  cycle/completed-page set (604-bit bitset), tonight/nightly history, plan and
-  Al-Kahf place; Reading/Preview mode is transient; Continue always opens
-  Reading. No network permission; add a merged-manifest check for INTERNET and
-  an airplane-mode device smoke test.
-- Single Gradle module `:app` with a pure-Kotlin `domain` package/source set
-  (no multi-module yet; split only when a second consumer exists) so Place/
-  Preview, counting, Juz boundaries, khatm, averages, plan math and time rules
-  run as JVM tests with injected clock + `ZoneId`. Keep `tools/` validation
-  script outside the app module. Test layers: JVM domain tests; small
-  instrumented suite for DataStore persistence and merged-manifest
-  permissions; manual device checklist for rendering, bars, dimmer and
-  dark-room readability.
-- Workspace tooling: JDK 21 installed; run Gradle on JDK 21 with Java/Kotlin
-  bytecode target 17 (no second JDK needed). Android SDK platforms android-36
-  and build-tools 35/36 are installed; cached Gradle 8.14.7, AGP 8.13.2,
-  Kotlin 2.2.20. Pin one tested matrix in `AGENTS.md` at scaffold and verify
-  with a real build before locking; DeepSeek's AGP 8.9.3/JDK 17 specifics are
-  not current for this machine.
-- Asset-size budget target ≤ 10 MB for text/layout/font assets; validation
-  script reports compressed/uncompressed sizes and checksums. Domain uses
-  `java.time` with injected clock/zone; no wall-clock calls in domain.
-  Final stack commands and the single green command go in `AGENTS.md` when the
-  project is scaffolded.
-
-## Design process and artifacts (history)
-
-- Four models were prompted with a shared brief: DeepSeek (state model),
-  Qwen (restraint/domain), Claude (art direction), ChatGPT (interaction and
-  copy). Outputs were reconciled: keep Claude's visual system + Qwen's Home
-  Continue block + DeepSeek's Place/Preview model + ChatGPT's microcopy.
-- Stitch runs: Claude (6 screens + 4 follow-up = 10 screens) and Qwen
-  (5 screens). Rendered and reviewed; Claude chosen as visual base, Qwen's
-  Home hero adopted. HTML exports preserved in `docs/design/stitch/claude/`
-  and `docs/design/stitch/qwen/`; generated under the earlier title
-  "Tahajjud". The four follow-up Claude screens cover Preview, Choose Juz,
-  Al-Kahf and Dimmer.
-- Superseded Stitch details are listed in `docs/design.md`: Friday card moved
-  below Continue; Qwen Continue block merged into Claude tokens; Witr source
-  lines removed; Progress weekday dates replaced by relative labels and 74
-  ayat corrected to 54, then reconciled to **62** on 2026-12-15 (end-marker
-  count on pages 62–69); Juz transition ribbon reset; sharper dimmer icon.
-- Icon explorations all rejected; see above. Name candidates explored:
-  Shabgah chosen and locked; see open item 1.
-
-## Foundation grill reconciliation (2026-12-15)
-
-Grills run on the Phase 1 foundation slice (Qwen domain + DeepSeek build).
-Verified facts and settled build defaults; open user choices stay in Open items.
-
-- **Data licence blocker (verified):** Quran Foundation Developer Terms
-  (updated 2026-11-20) prohibit redistributing raw API data / build-time
-  bundles; offline copies require Content Sync refreshed at least every 7 days
-  when online — impossible under our no-network permission. Quran.com API data
-  is out. Tanzil Quran text is CC BY 3.0, verbatim only (no text changes),
-  requires source indication, link to tanzil.net and copyright notice; it
-  provides Uthmani text only, no page/line mapping and no Indo-Pak text. A
-  licence-cleared line-level Madani layout mapping is still needed; `quran-meta`
-  (MIT) has ayah/page/juz metadata lists but not line-level text.
-- **Verified page/Juz corrections:** Juz page ranges corrected (Juz 6 and 10
-  are 19 pages; Juz 7 and 11 are 21; Juz 1 21 and Juz 30 23); four shared
-  mid-page Juz starts: p62, p121, p201, p502 (Qwen found three, missed p502).
-  Full ranges and page 62 rule are in Reading model above. Canonical sample is
-  62 ayat (pages 62–69), not 54. Madani pages 1 and 2 have 8 line entries, so
-  validation must check ≤15 line slots/exceptions, not exactly 15 text lines.
-- **Al-Kahf:** page 293 contains 17:105–111 plus 18:1–4; p304 ends 18:110;
-  p302 starts Juz 16 inside the track. Track shows pages 293–304 unedited.
-- **Qwen overruled/corrected:** (1) end-of-session summary is in the locked
-  model (state lines 126–128), keep it; "none in V1" is wrong. (2) Preview
-  system back returns to source screen or Home (locked), not always Home.
-  (3) Exactly 15 lines/page is false for pages 1–2; use ≤15 line slots.
-  (4) Shared pages are four, not three. (5) App licence/F-Droid decision is a
-  release-time open item, not a Phase 1 blocker.
-- **DeepSeek overruled/corrected:** (1) Do not pin AGP 8.9.3/JDK 17 from stale
-  release notes; local environment has JDK 21, platform 36, cached Gradle
-  8.14.7, AGP 8.13.2, Kotlin 2.2.20 — verify and pin this matrix at scaffold.
-  (2) Use JDK 21 to run Gradle with bytecode target 17; a second JDK is not
-  required. (3) App licence/F-Droid target is not required for this local-only
-  Phase 1; record constraints before release. (4) Single module + domain
-  package is accepted (cheaper than :app/:domain).
-- **Accepted from both:** Preferences DataStore single transaction; no
-  persisted Reading/Preview mode; merged-manifest no-INTERNET gate + airplane
-  mode device test; ≤10 MB asset budget with script-reported sizes; split
-  JVM/instrumented/manual tests; Phase 1 device smoke checklist (cold start,
-  sample page from assets, no permission prompt, force-stop during write,
-  airplane mode); source attribution surface required if Tanzil text is used
-  (confirmed 2026-12-15: quiet `Sources & credits` at the bottom of Progress,
-  with tanzil.net link); Amiri Quran (OFL, plain
-  monochrome, never Colored/tajweed variant) provisional until user's
-  dark-room device test; **font face and colour stay fixed; one in-reader
-  text-size control is required** (product is both personal and general;
-  user decision 2026-12-15). No font picker or settings screen.
-- **Data/asset gate:** no Quran/layout asset or font is committed until its
-  licence/attribution is cleared and recorded here + an ADR; font and script
-  family choices remain provisional until the user's comfort test on his
-  phone.
+ADR 0006 replaces those decisions. The old code and tests for Preview/Place/
+multi-screen splits are to be removed rather than patched.
 
 ## Open items
 
-1. **App name.** Locked 2026-12-15: **Shabgah** (Urdu/Persian: place of the
-   night; Urdu **شب گاہ**). Launcher label and wordmark `Shabgah`; slug
-   `shabgah`; package id and namespace `io.github.hammer1900.shabgah`; repo
-   name `shabgah` once a remote exists. Do not use `app.shabgah`. Quick search
-   found no app-store or GitHub collision, not exhaustive; do a final
-   availability check before release. Local folder renamed from
-   `~/apps/night-quran` to `~/apps/shabgah`.
-2. **Launcher icon.** Direction above; the name is now locked. Draw real Urdu
-   Nastaliq letterforms for **شب گاہ** (e.g. with a verified OFL Nastaliq face
-   or commissioned calligraphy) + minimal open-book base, flat palette; test
-   at 48px, as adaptive foreground in the central safe zone with solid
-   `#000000` background, and a single-colour monochrome layer. No final asset
-   exists yet; needs user approval. **Parked 2026-12-15** while the foundation
-   grills/build proceed. User generated Gemini concepts and likes Concept 2
-   (crescent cradling calligraphy, teal/gold, ornate frame); it conflicts with
-   the locked no-crescent/no-gold/no-arabesque rules and palette, and is
-   raster only. No rule change or asset is locked.
-3. **Repo remote, licence, release channels, signing.** No remote, no
-   licence file, no store channel, no signing material. Decide before
-   release; never generate or replace a key without asking. Convention:
-   `~/.android/<slug>.jks` + `~/.android/<slug>-signing.properties` (chmod
-   600), not in repo. Plain `vX.Y.Z` tags once a remote exists.
-4. **Mushaf/script confirmation and data source.** Working assumption:
-   Uthmani Madani, 15 line slots, 604 pages, 30 Juz, 114 surahs, 6236 ayat.
-   User confirmed (2026-12-15) that his current app, Ahsanul Bayan, has **no
-   line or page system**; its font is selectable (default Al-Qalam; also
-   Muhammadi, PDMS Saleem, Noorehuda, etc.), with adjustable size and colour.
-   So the fitted 15-line Madani page is a new choice, not matching an existing
-   Ahsanul Bayan page layout. User's stated goal (2026-12-15): the app opens
-   and he reads; the font must not pain his eyes. He is a normal reader, not a
-   hafiz, and has no interest in the line system — treat the fitted page as
-   invisible plumbing, not something he must choose. The product is both a
-   personal reader and something others may use, so **text size must be
-   adjustable** via one in-reader control; the font face and colour stay fixed.
-   No settings screen or font/colour picker.
-   **Device inspection 2026-12-15:** current app settings show Arabic Font
-   `AlQalam`, size `30`, text colour `Default`, theme Dark, layout Horizontal
-   Pages, auto-scroll shown; other available faces: Muhammadi, PDMS Saleem,
-   NooreHuda, NooreHira. Use this as the eye-comfort reference. User has no
-   stated page/script preference; retain the 604-page Madani layout unless the
-   font test forces a change.
-   **Licence findings (resolved data path 2026-12-15):** Quran Foundation
-   developer terms forbid bundling raw API data/offline copies without Content
-   Sync (7-day online refresh), so Quran.com API data cannot ship in our
-   no-network app. Tanzil text is CC BY 3.0, verbatim (no text changes),
-   attribution + link to tanzil.net + copyright notice; Uthmani only, no
-   page/line map and no Indo-Pak. `quran-meta` (MIT) supplies the standard
-   604-page Madani ayah/page and Juz metadata. We generate our own ≤15-line
-   page layout from Tanzil text + those page boundaries; line breaks are ours,
-   not a claim of exact printed KFGQPC line positions. Page numbers/Juz/ayat
-   stay standard. No QF API data, no unlicensed line dataset. See ADR 0004.
-   **Pending user choice:** keep 604-page Madani pagination (recommended;
-   matches all locked numbers) vs switch to Indo-Pak 15-line print (611 pages,
-   Al-Kahf 294–306 — reopens every page/Juz/sample number); choose script/font
-   for eye comfort and test on his phone. Attribution surface confirmed:
-   quiet `Sources & credits` at bottom of Progress. Each asset gets a source
-   URL/version, licence text and checksum before commit.
-5. **Arabic font and 15-line rendering.** Candidate: Amiri Quran (OFL, local
-   `/usr/share/fonts/opentype/fonts-hosny-amiri/AmiriQuran.ttf`), plain
-   monochrome only (never Colored/tajweed variant), provisional until tested.
-   User's current reference: AlQalam at size 30 on his phone. The APK embeds
-   AlQalam, Muhammadi, PDMS, NooreHuda and NooreHira, but their redistribution
-   terms are unverified; do not copy or ship them without permission. Need
-   dark-room device test on the TECNO phone that all 604 pages fit at readable
-   size without eye pain, glyph shaping/waqf marks render, and line
-   justification looks right; compare against AlQalam look. Data check is ≤15
-   line slots (pages 1–2 have 8 line entries), not exactly 15 text lines.
-   Mushaf text must never be edited to fit.
-6. **Non-Witr duas.** Confirm the list, exact Arabic texts and source
-   references: Laylatul Qadr (`Allahumma innaka 'afuwwun...`), beginning of
-   night prayer, waking for Tahajjud, after-Witr dhikr are candidates only.
-   User's Witr image wording must be transcribed and checked by him. UI
-   stays Arabic-only with no source lines.
-7. **Time boundaries.** Reconciled default: local noon-to-next-noon night,
-   keyed by `LocalDate` of the evening the night begins; Friday = device local
-   `LocalDate` at render time; accept midnight/DST/travel seams; no location or
-   prayer-time machinery. Confirm user has no objection.
-8. **Al-Kahf counting.** **Resolved 2026-12-15:** Al-Kahf is excluded from
-   tonight, averages and Progress totals entirely; it never affects Tahajjud
-   Place or khatm progress. Locked page span is 293–304 (p293 includes
-   17:105–111, p304 ends 18:110); track keeps its own `Page 3 of 12` tracker.
-   No extra Progress row.
-9. **Mid-page Juz boundary.** Four shared pages: p62 (Juz 3→4 at 3:92/3:93),
-   p121 (6→7 at 5:81/5:82), p201 (10→11 at 9:92/9:93), p502 (25→26 at
-   45:37/46:1). Reconciled default: page-based model assigns each shared page
-   to the later Juz; indicator follows page label; banner fires on forward turn
-   across boundary; ribbon resets; document that previous Juz tail ayat sit on
-   the shared page. No ayah-level trigger change unless user asks.
-10. **Plan and cycle edge cases.** Page-completion timing is already locked
-    (forward turn only; closing leaves page in progress) and is not open.
-    Reconciled defaults: plan nights calendar-anchored from plan-start night;
-    mid-cycle start uses remaining unique pages / remaining nights after
-    tonight; new cycle resets Place 1, clears completed set, keeps nightly
-    history, ends active plan; last 7 nights includes tonight, zeros included;
-    average total ÷ 7; projection remaining unique pages ÷ 7-night average,
-    ceil nights, "about" month-year, plain no-pace copy; switching plan
-    restarts night count. Confirm user accepts copy.
-11. **minSdk/test phone.** **Resolved 2026-12-15:** minSdk 26 locked; test
-    phone is a TECNO Spark 20 Pro (`TECNO KJ6`), Android 13 (API 33),
-    1080×2460 at 480 dpi. USB debugging works. Use this device for the
-    dark-room font/readability test and real-device checks (immersive bars,
-    dimmer window flag, themed/monochrome icon, haptics).
-12. **UX details to validate in build.** Tap-zone split and one-handed reach;
-    end-of-session summary trigger; auto-dismiss timing of Juz banner;
-    handling screen-off/app-kill with Place saved; Friday card position on
-    small screens; Arabic line fitting under large font scaling; RTL/LTR
-    mixing in Compose.
-13. **Reading-comfort test (open, before font/size lock).** User's current app
-    is AlQalam at 30 in a busy all-in-one app; that is a reference, not proof
-    that font is the problem. Do a controlled dark-room comparison on the
-    TECNO: same verified Arabic sample and same brightness, varying only one
-    thing at a time — typeface (AlQalam reference vs Amiri Quran vs a
-    licensed Indo-Pak alternative), size (30/28/26), line height, margins/line
-    length, warm ink contrast, and a fitted 15-line page at its maximum
-    readable size vs a larger-type screen. Decide face, size, leading and
-    whether the 15-line page is comfortable enough; if not, revisit the
-    page-per-screen model before building it. No app code needed for the
-    samples.
-    **Size-control decision (resolved 2026-12-15): product is both personal
-    and general.** A single fixed size cannot claim universal comfort. Keep
-    one locked font face and fixed night colour, but allow an in-reader
-    **text-size only** control (no font/colour picker, no settings screen),
-    persisted, probably folded into the dimmer/Display panel. The real
-    comfort test happens in the actual app on the TECNO, not a static mockup;
-    do not lock size/leading before that. The old "no font-size controls in
-    V1" lock is dropped. **Measured 2026-12-15 (provisional):** at 30 sp on
-    the TECNO screen width, page 62 needs about 22–24 wrapped lines with
-    AlQalam/Amiri; across 604 pages the average is about 22–23 lines, maximum
-    about 28–30. One page per screen would force roughly 18–20 sp — much
-    smaller than the user reads now. So the working model is 1–3 fitted
-    screens per standard page (page/Juz counting page-based), not one screen
-    per page; confirm in the real app before locking. Split-page resume
-    semantics: persist page + segment; page completes only on final screen.
+1. **App name:** locked Shabgah (شب گاہ); do final availability check before
+   release.
+2. **Launcher icon:** still undecided/parked; needs user approval; no final
+   asset.
+3. **Repo remote, licence, release channels, signing:** none yet; decide
+   before release; never invent/replace keys; no store submission without
+   asking.
+4. **Dual script / encoding — DECIDED 2026-12-16, NOT YET IMPLEMENTED.** User
+   wants the app to default to **Indo-Pak encoding** for the first user, and to
+   offer **both Uthmani and Indo-Pak** scripts selectable like quran.com (switch
+   in Display panel; exact wording/placement next thread). Keep the standard
+   604-page Madani mapping and page-based Juz/khatm counting. Current build
+   ships Tanzil Uthmani only. Next thread must add a licence-cleared Indo-Pak
+   Quran text source + matching Indo-Pak font, make it the fresh default,
+   keep Uthmani selectable, persist script choice in schema v3 (with safe
+   migration), and handle ayah markers/position/counting across both scripts.
+   Indo-Pak text licences/sources and font (AlQalam in Ahsanul Bayan vs
+   quran.com's IndoPak Nastaleeq) still need verification.
+5. **Arabic fonts / licences (updated 2026-12-16):**
+   - Bundled faces Noto Naskh Arabic 2.004, Amiri Quran 1.000 and Scheherazade
+     New 4.500 are OFL and verified shaping on AOSP API30/API35; user finds
+     them not like Ahsan ul Bayan/quran.com because of Uthmani text +
+     generic Naskh look (not a shaping bug).
+   - **KFGQPC HAFS Uthmanic Script** `UthmanicHafs1Ver18.ttf` (242 KB,
+     downloaded from QF CDN) has an embedded KFGQPC EULA granting free
+     use/copy/distribute of the **unmodified** font (no selling, modifying,
+     reverse engineering). Can bundle with KFGQPC EULA + KFGQPC credit; QF
+     CDN sourcing also asks for active Developer Console account + QF credit.
+     Promising route to crisp Uthmani Unicode without QPC V2 page fonts.
+   - **Quran Foundation Developer Console:** user created account
+     (https://dev-console.quran.foundation/projects); no app created yet.
+     QF Terms allow bundling/caching font files and Mushaf images from
+     documented QF URLs if account stays active and app credits Quran
+     Foundation; files must be integrated, not separately distributed. I did
+     not create an app or accept Terms for the user.
+   - **QPC V2 per-page glyph fonts:** quran.com's Crisp Uthmani look uses
+     `pNNN-v2` fonts with one precomposed glyph per word + fixed justified
+     Madani lines. QUL currently lists QPC V2 Font licence as `Not yet
+     confirmed`; glyph code data (`code_v2`) is QF Content subject to
+     Content Sync/7-day offline refresh (incompatible with our offline
+     no-network app) and the 604 fonts are ~93–130 MB (far over 10 MB asset
+     budget). Do not ship until explicit permission/cleared glyph source and
+     budget decision exist.
+   - **Indo-Pak for default script:** need a licence-cleared Indo-Pak text
+     source + font. Ahsanul Bayan AlQalam/Muhammadi/PDMS/NooreHuda/NooreHira
+     cannot be bundled without permission/licensed files. quran.com's IndoPak
+     text uses `text_indopak_nastaleeq` + `indopak-nastaleeq-waqf-lazim-v4.2.1`
+     font (third-party/CDN terms still to verify; QUL QPC Hafs Unicode font
+     licence also `not yet confirmed`).
+6. **Non-Witr duas:** confirm list/texts/sources; Witr exact Arabic from user's
+   image still pending verification. UI remains Arabic-only title + text +
+   back.
+7. **Time boundaries:** noon-to-noon night, local date Friday; confirm no
+   objection.
+8. **Al-Kahf counting:** resolved excluded from totals (2026-12-15).
+9. **Mid-page Juz boundaries:** page-based assignment to later Juz (62, 121,
+   201, 502); footer updates quietly; confirm no objection.
+10. **Plan/cycle edges:** calendar-anchored nights; last 7 nights zeros
+    included; average ÷7; projection remaining ÷ pace; confirm copy.
+11. **minSdk/test phone:** resolved minSdk 26; TECNO Spark 20 Pro.
+12. **UX validation to do in rebuilt app:** scroll physics; reader text
+    reflow at min/max size and system font scale; bottom footer readability;
+    relative dimmer behavior across system brightness; Display sheet focus/
+    back; 48dp targets/8dp gaps; TalkBack labels/roles; small/landscape
+    screens; Friday card; picker/progress layouts.
+13. **Reading-comfort test (open):** on TECNO compare candidate Arabic faces
+    and sizes in the actual continuous reader under dark-room brightness;
+    decide default size range and font options, then lock constants. User's
+    AlQalam 30 is a reference, not proof. Colour palette test in dark room
+    too (new celadon/ivory/graphite tokens).
 
-## Next
+## Next (resume in new thread)
 
-1. Before reader code, run a targeted second dual grill (Qwen domain +
-   DeepSeek build) on the changed reader model: adjustable text size,
-   1–3 fitted screens per standard page, page + segment Place, final-screen
-   page completion. It changes the previously grilled one-page-per-screen
-   model, so it is a new non-trivial change. If the user explicitly waives the
-   grill, record that in state. Icon remains parked.
-2. Build the licensed data path from ADR 0004: Tanzil Uthmani text + quran-meta
-   page/Juz metadata + Amiri Quran, generate our own ≤15-line page layout; no
-   QF API or unlicensed line dataset. Add source/version/licence/checksum,
-   validation (114 surahs, 6236 ayat, 604 pages, corrected Juz table, Al-Kahf
-   p293/304, canonical 62 ayat, ≤15 line slots) and measure asset budget
-   ≤10 MB.
-3. Build the reader shell with DataStore, adjustable text size, sample page,
-   Place + segment, Reading/Preview; run the dark-room comfort test on the
-   TECNO and lock font face/leading/size range. Then the screens in the locked
-   order: Home → Reader → Preview → Juz transition → Dimmer → Witr → Duas →
-   Choose Juz → Al-Kahf → Progress.
-4. Real-device checks (including dark-room font comfort) before any release.
-   No push, tag or store submission without the user's explicit ask in that
-   conversation.
+Completed in this thread (2026-12-15/16):
+- 2026-12-15: full ADR 0006 rebuild (details below), green build/tests and
+  asset validation; user tested on TECNO and found it thousands of times
+  better than the old build, with the feedback items logged above.
+- 2026-12-16: diagnosed Arabic typography difference (Indo-Pak vs Uthmani +
+  generic Naskh vs AlQalam/QPC V2); verified shaping on API30/API35 emulators;
+  researched KFGQPC/Quran Foundation font licences; confirmed QF Developer
+  Console account exists (no app created); recorded dual-script decision and
+  updated handoff docs. Temporary diagnostic logging/capture was removed; no
+  app code changes remain from this session (build still green).
+
+Implementation completed (2026-12-15, ADR 0006):
+- Rebuilt theme/tokens to the graphite/ivory/celadon palette and readable
+type scale; added shared accessible components, icons, labels and pressed
+states.
+- Rebuilt navigation: Home Continue card + bordered rows + Friday card;
+Choose Juz opens directly in the reader; Progress sections and plan options;
+Credits back to Progress; deleted Summary and Preview flow. Reader Home and
+system back return directly Home.
+- Rebuilt reader as continuous vertical `LazyColumn` with natural text reflow
+(no pre-broken display lines), saved character-offset restore, scroll-based
+page completion/ayat counting, Juz/page footer, Khatm complete + new cycle,
+Al-Kahf track reuse and calm end state. No taps zones/carets/Preview.
+- Rebuilt Display bottom sheet: relative brightness (reads system brightness,
+100% = system, slider 10-100%, never brighter, restores on exit), text size
+stepper + slider, selectable Noto Naskh / Amiri Quran / Scheherazade New,
+Done/back/scrim close. Position anchor preserved across size/font changes.
+- Updated domain (ReadingEngine, simplified AlKahfEngine, natural PageText,
+schema v2 codec with v1 migration), rewrote JVM tests (24 passing), added
+font licences/checksums/manifest entries, updated tools and validation.
+- `./gradlew --no-daemon testDebugUnitTest assembleDebug` green; APK at
+`app/build/outputs/apk/debug/app-debug.apk`; aapt2 permissions show no
+INTERNET; `python3 tools/validate_quran_assets.py` passes.
+
+Open for next session — priority order:
+1. **Dual-script support + Indo-Pak default (user decision 2026-12-16):** find
+   and licence-verify an Indo-Pak Quran text dataset + readable Indo-Pak font
+   (AlQalam/Ahsan ul Bayan permission or a cleared source; compare quran.com
+   IndoPak). Add script choice in Display panel: `Indo-Pak` default and
+   `Uthmani` option, with matching fonts, schema v3 migration, safe position/
+   counting/ayah markers across scripts, and update licences/checksums/docs
+   (new ADR or ADR 0004/0006 amendment).
+2. **Uthmani crispness:** add `UthmanicHafs1Ver18.ttf` (KFGQPC EULA + KFGQPC
+   credit; QF credit if from QF CDN), test with Tanzil Uthmani, and tune
+   Uthmani typography (justified/fitted lines, tighter leading, brighter ink)
+   toward quran.com. Do not ship QPC V2 page glyphs offline yet.
+3. **Home life pass:** keep uncluttered/calm, add character/life per user
+   feedback; no clutter/dashboard.
+4. **Long-swipe protection while reading mode is on:** keep short swipes
+   perfect; reject sudden long swipes/flings with a brief notice; no rejection
+   or nagging when reading mode is off. Threshold/copy TBD.
+5. **Device pass:** install rebuilt app on TECNO when connected; verify scroll/
+   fling, Arabic shaping both scripts/fonts, restore after process death/
+   rotation/size/font/script change, counting/footer, Juz/khatm edges, relative
+   dimmer, Display sheet/back, dark-room comfort; lock defaults.
+6. Witr/Duas stay blocked on verified Arabic text. Icon remains undecided/
+   parked. Repo remote/licence/release channels/signing remain open; no
+   commits, push, tag, release key or store submission made.
+
+## User feedback log — 2026-12-16 (logged only, not implemented)
+
+User feedback after trying the rebuilt app. No code changes were made for
+these items yet:
+
+- **Arabic font rendering feedback — DIAGNOSED 2026-12-16.** User reported
+  Arabic looking disconnected/weird across all three fonts. Diagnosis: not a
+  shaping/asset/composition bug; emulator captures on API30/API35 confirmed
+  correct connected shaping, valid word-boundary wrapping and intact Quranic
+  marks. User then compared screenshots with Ahsan ul Bayan: Ahsan ul Bayan
+  uses Indo-Pak encoding + AlQalam-style font, while ours used Tanzil Uthmani
+  encoding (`ٱ`, `ـٰ`, extra marks) + Noto/Amiri/Scheherazade. User also
+  pointed to quran.com Uthmani, which is crisp because it uses QPC V2
+  precomposed per-page glyph fonts + fixed justified lines + UthmanicHafs.
+  Decision: default to Indo-Pak and also offer Uthmani, like quran.com; improve
+  Uthmani with KFGQPC Uthmanic Hafs Unicode font and tighter styling; defer
+  QPC V2 offline glyphs due licence/data/size blockers.
+- **Home screen feels soulless/miserable.** The uncluttered layout is good, but
+  it needs more life/character. Keep it calm and uncluttered; direction TBD.
+- **Accidental long-swipe protection.** Short swipes feel perfect and must
+  keep working. Sudden long swipes/flings should be rejected while "reading
+  mode" is on, with a brief reminder/notice (e.g. accidental long swipe
+  detected and rejected). When reading mode is off, the user must be able to
+  do whatever he wants with no rejection and no nagging. Exact threshold and
+  notice wording/copy TBD.

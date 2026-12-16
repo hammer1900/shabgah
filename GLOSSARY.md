@@ -1,201 +1,158 @@
 # Shabgah — glossary
 
 An offline Android Quran reader for Tahajjud, used in a dark room. Arabic
-only, one dominant Continue action, a saved Place that browsing cannot move,
-continuous Juz reading, Witr Qunoot, a small Duas index, Al-Kahf on Fridays,
-and quiet progress. App name: Shabgah.
+only, one clear Continue action, continuous vertical reading, one saved
+position, quiet progress, Al-Kahf on Fridays, and Witr/duas pending verified
+text. App name: Shabgah.
 
 ## Language
 
-### Reading and place
+### Reading and navigation
 
-**Place** (capital P):
-The saved reading position: page plus the screen segment within that page when
-the page is split across screens. Continue always opens Place in Reading mode.
-Only a forward page turn in Reading mode or the explicit action "Start reading
-here" moves Place.
-_Avoid_: bookmark, resume point, scroll position, last page
-
-**View** (or **viewing**):
-Whatever page is currently on screen. View can differ from Place in Preview
-mode.
-_Avoid_: current page (ambiguous with Place)
-
-**Reading mode**:
-The state in which View is Place and forward page turns complete pages, move
-Place forward and count pages and passed ayat toward tonight.
-_Avoid_: normal mode, reading view
-
-**Preview mode**:
-The explicit state opened by any jump outside the normal forward flow
-(Choose Juz, Progress map, Look ahead, or a backward look). A persistent banner
-shows what is being previewed and where Place is, with two actions: Return to
-my place, Start reading here. Page turns in Preview never move Place, never
-count and never complete a Juz. Closing from Preview leaves Place untouched.
-_Avoid_: browse mode, scroll mode, look mode
-
-**Start reading here**:
-The explicit action that moves Place to the viewed page and enters Reading
-mode. The only way to relocate Place, including re-reading from an earlier
-page.
-_Avoid_: jump, set bookmark, resume here
-
-**Return to my place**:
-Leaves Preview and returns to Place in Reading mode.
-
-**Completed page**:
-A page left by a forward page turn from its final screen in Reading mode. It
-is counted. A page closed on before its final screen is turned is still in
-progress. Pages turned in Preview or viewed backwards are never completed.
-_Avoid_: page read, pages turned
+**Place** (or **saved position**):
+The single reading position persisted by the app: the last scroll position
+(expressed as page plus content offset, derived from the current layout). The
+Continue card opens it. Choosing a Juz from Choose Juz moves the position to
+that Juz's start but credits no skipped pages. Changing text size, font or
+rotation preserves the position and never completes a page.
+_Avoid_: Preview, second place, bookmark that the user must manage
 
 **Reader**:
-The full-screen mushaf view. A standard 15-line Madani page may occupy one to
-three fitted screens depending on the user's text size; turns are discrete, no
-free scrolling. While reading it is immersive: status and navigation bars are
-hidden and return on leaving; the screen stays awake.
-_Avoid_: mushaf mode, reading view, scroll view
+The immersive continuous-scroll view for the Quran or Al-Kahf. Native vertical
+scrolling with drag/fling; one scroll container. Top bar has `Home` and a
+labeled `Display` control. Bottom footer shows quiet `Juz N`, `Page X of Y`,
+pages left and a thin accent progress bar. No tap zones, carets, horizontal
+page turns, Preview mode or overlay banners. Stays awake; system bars restore
+on leaving.
+_Avoid_: mushaf page mode, pager, reading view with hidden gestures
 
-**Chrome**:
-The reader's only controls: a top band with Home, the dimmer icon and Witr;
-a bottom band with the ribbon progress, carets and Juz/page indicators. In
-Preview the banner sits above the page. Chrome never overlays the page text.
-_Avoid_: toolbar, HUD, overlay
+**Display panel**:
+The bottom sheet opened by the labeled `Display` control: scrim, `Done`,
+back/tap-outside closes. Contains the relative `Dimmer` brightness row, text
+size control (visible value, applies on release/Done), licensed Arabic font
+choice, and no colour picker or settings screen. Brightness is relative to
+system brightness and restores on leaving; font/size persist.
+_Avoid_: settings screen, hidden sun button, absolute brightness override
 
 **Dimmer**:
-The in-reader low-light control: a compact dark control with a warm slider
-and Done, never a white sheet or bright system UI. Normal brightness returns
-on leaving the reader.
-_Avoid_: brightness sheet, night mode
+The brightness row label in the Display panel. 100% equals the phone's current
+system brightness; the slider only dims down (about 10% minimum) and never
+makes the screen brighter than the system setting. Session-transient.
+
+**Completed page**:
+A page the reader has scrolled past sequentially in the continuous forward
+read. All its ayah end markers count atomically with page completion. Jumping
+directly to a Juz from Choose Juz credits no skipped pages; scrolling backward
+or re-reading counts toward tonight but never removes or duplicates unique
+pages in the cycle set. Progress records pages moved through, not inferred
+attention; never use scroll-speed or dwell-time heuristics.
+_Avoid_: page "verified read", page turned by tap
 
 ### Quran navigation
 
-**Juz** (plural **Juz**):
+**Juz**:
 One of the 30 divisions of the 604-page Madani mushaf. UI word is Juz, never
-Para. Page ranges used for the picker: Juz 1 pages 1–21; Juz 2 pages 22–41;
-Juz 3 pages 42–61; Juz 4 pages 62–81; Juz 5 pages 82–101; Juz 6 pages 102–120;
-Juz 7 pages 121–141; Juz 8–9 pages 142–181; Juz 10 pages 182–200; Juz 11 pages
-201–221; Juz 12–29 pages 222–581 (20 each); Juz 30 pages 582–604. Four shared
-pages start a Juz partway down (62, 121, 201, 502); the page-based model
-assigns each to the later Juz. Juz 4→5 (p.81→82) is a clean boundary.
-_Avoid_: Para, part, section, "Juz 2–29 are all 20 pages"
-
-**Juz transition**:
-Crossing from the last assigned page of one Juz to the next by a forward turn
-in Reading mode. The page changes with no menu; the Juz indicator updates and
-a brief non-blocking banner reads "Juz N complete" / "Juz N+1 begins". No
-dialog to dismiss. Crossing in Preview never completes a Juz.
-_Avoid_: Juz modal, Juz popup
+Para. Page ranges: Juz 1 1–21; Juz 2 22–41; Juz 3 42–61; Juz 4 62–81; Juz 5
+82–101; Juz 6 102–120; Juz 7 121–141; Juz 8–9 142–181; Juz 10 182–200; Juz 11
+201–221; Juz 12–29 222–581; Juz 30 582–604. Four shared pages start a Juz
+partway down (62, 121, 201, 502) and are assigned to the later Juz.
+_Avoid_: Para, part, section
 
 **Juz picker / Choose Juz**:
-The 30-row screen reached from Home. Selecting a Juz opens its first page in
-Preview mode, never Reading mode. Current Juz is marked with the ribbon line
-and the word Current; no badges or checkmarks.
-_Avoid_: Juz grid, Juz tab
+The 30-row screen reached from Home. Rows show `Juz N` and page range, 56–64dp
+with dividers. Current Juz is marked by accent plus the word `Current`. Tapping
+a row opens that Juz directly in the reader (no Preview). No grid/badges.
+_Avoid_: Juz tab, Juz preview
 
 **Juz page**:
-Page number within the current Juz, shown as "Page 9 of 20", plus "11 pages
-left". All reader/preview copy uses Juz-relative page numbers; the picker
-shows overall 604-page ranges.
+Page number within the current Juz (`Page 9 of 20`) plus pages left. Reader
+copy uses Juz-relative page numbers; Choose Juz shows overall page ranges.
 _Avoid_: overall page number in reader copy
 
 **Khatm cycle**:
-One complete reading of the Quran: all 604 unique pages completed since the
-cycle began. Completing the 604th unique page in Reading mode (normally page
-604 in a straight read; whichever missing page completes the set otherwise)
-shows a calm khatm-complete state and offers starting a new cycle. A new cycle
-resets Place to page 1, clears the completed set, keeps nightly history and
-ends the active plan. Reaching page 604 with fewer than 604 unique pages does
-not declare khatm. Home and Progress count unique completed pages in the
-current cycle.
-_Avoid_: Quran finish, completion, "page 604 alone completes khatm"
+One complete reading of all 604 unique pages since the cycle began. Completing
+the 604th unique page shows a calm `Khatm complete` state with `Start a new
+cycle`. A new cycle resets position to page 1, clears the completed set and
+latch, keeps nightly history and ends the active plan. Reaching page 604 with
+gaps is a calm no-op.
+_Avoid_: Quran finish, score, page 604 alone completes khatm
 
 **Khatm plan**:
-Optional 30-night (Ramadan pace, about 20 pages or 1 Juz a night) or 60-night
-(about 10 pages a night) target. No plan is the default. Progress shows nights
-elapsed, pages per night needed to finish on plan, and a projected finish at
-current pace. Being behind is a plain fact, never shaming.
-_Avoid_: challenge, goal streak
+Optional 30-night (about 20 pages or 1 Juz a night) or 60-night (about 10 pages
+a night) target. No plan is the default. Progress shows nights elapsed, pages
+needed per night and projected finish at current pace. Plain facts, no shame.
+_Avoid_: challenge, streak
 
 **Al-Kahf track**:
-The separate reading track for Surah Al-Kahf (18:1–18:110, 12 fitted pages,
-mushaf pages 293–304; page 293 opens with 17:105–111 then 18:1–4, page 302
-begins Juz 16, page 304 ends 18:110). It keeps its own position, never touches
-Place or khatm progress and has no Juz banner. A quiet card appears on Home on
-Fridays only; the Al-Kahf action always opens it. Its pages/ayat are excluded
-from tonight, averages and Progress totals; it keeps its own `Page 3 of 12`
-tracker (user confirmed 2026-12-15).
+Separate reading track for 18:1–18:110 on pages 293–304 (p293 opens with
+17:105–111; p304 ends 18:110; p302 begins Juz 16). Own saved position; same
+continuous reader; excluded from tonight, averages, plan and Quran khatm
+totals; shows `Page 3 of 12` / `9 pages left`; calm end-of-track state, no
+wrap. Friday-only Home card plus always-available row.
 _Avoid_: Friday mode, Al-Kahf Juz
 
 ### Counting, night and progress
 
 **Night** (reading night):
-The grouping used for "tonight" and for nightly averages. Local noon to next
-local noon, keyed by the `LocalDate` of the evening on which the night begins,
-so Tahajjud after midnight belongs to the night that began the evening before.
-Computed from device `ZoneId` at each forward turn. (Reconciled default; confirm
-user has no objection.)
-_Avoid_: day (for reading stats)
+Grouping for tonight/averages: local noon to next local noon, keyed by the
+`LocalDate` of the evening the night begins, so after-midnight Tahajjud counts
+with the previous evening. Computed from device `ZoneId` at each completion.
+Friday uses current local `LocalDate` at render.
 
 **Tonight**:
-The summary of pages and ayat completed in the current night and the Juz
-status. Shown after leaving the reader and at the top of Progress.
-_Avoid_: session (one night can hold several sittings)
-
-**Ayat**:
-Verses, counted when their end marker is passed on a completed page. UI uses
-"ayat", never "verses".
-_Avoid_: verses (in UI), lines
+Pages and ayat completed in the current night; shown at the top of Progress
+(no separate exit summary screen). UI uses "ayat", never "verses".
+_Avoid_: session
 
 **Last 7 nights**:
-A rolling seven-night window including tonight and nights with zero pages. The
-average is total pages divided by seven, never only active nights. Zero nights
-are plain rows in the same style, never red and never a broken streak. Juz
-"pages left" excludes the current in-progress page; khatm remaining is
-604 − unique completed pages (includes the current page).
-_Avoid_: streak, active-night average
+Rolling seven-night window including tonight and zero nights. Average = total
+÷ 7. Zero rows look like any other row. Never streaks or red marks.
 
 **Projected finish**:
-Where the current khatm cycle will end if the reader keeps the last-7-night
-average. Shown with its basis ("At your recent pace: around mid-March 2027"),
-never as a promise.
-_Avoid_: prediction, forecast
+Where the current cycle ends at the last-7-night pace; shown with its basis
+("At your recent pace: ..."), never as a promise.
 
 **Progress**:
-The single quiet screen reached from Home: tonight's summary, completed Juz,
-last-7-night average, khatm plan state, projected finish, plain nightly
-history and one quiet `Sources & credits` entry at the bottom. Never shown
-inside the reader; no charts, badges or shaming, no settings screen.
-_Avoid_: dashboard, stats page, analytics
+Single quiet screen from Home: Tonight, completed Juz, khatm plan, last 7
+nights and quiet `Sources & credits` entry. No charts, badges, shaming or
+settings screen.
+_Avoid_: dashboard, stats page
+
+**Khatm complete**:
+Calm centered state after completing all 604 unique pages, with `Start a new
+cycle`; no celebration/confetti/score.
+
+**End-of-session summary**:
+Retired by ADR 0006. The reader's `Home`/back returns straight to Home;
+tonight's facts live in Progress.
 
 ### Duas
 
 **Witr Qunoot**:
-The pinned dua read in Witr, in the exact wording of the user's image:
-"Allahumma ihdini fiman hadayta..." through "...tabarakta Rabbana wa
-ta'alayt." The other qunut narration is not used. The screen is title +
-Arabic + back; no translation, transliteration, source line or hadith
-heading.
-_Avoid_: Qunut dua image, other qunut version
+Pinned dua in the exact wording of the user's image, beginning "Allahumma
+ihdini fiman hadayta..." and ending "...tabarakta Rabbana wa ta'alayt." No
+translation, transliteration, source line or hadith heading. Pending user
+verification of Arabic text.
 
 **Duas index**:
-The short Arabic-only list reached from Home. Witr Qunoot is pinned first;
-other occasion duas (Laylatul Qadr, beginning of night prayer, waking for
-Tahajjud, after-Witr dhikr are candidates pending confirmation) are listed by
-occasion only. No essays, descriptions or icons.
-_Avoid_: dua library, dua collection, prayer book
+Short Arabic-only list reached from Home once texts are verified. Witr Qunoot
+pinned first; candidate occasion duas pending confirmation. Title only.
 
 ### Design and brand
 
-**Ribbon**:
-The single madder accent (#A8714F) used as a 2px line that marks Place and
-progress only: beside the Juz numeral/Continue block on Home, as reader
-progress, and as the current/pinned marker in lists. It is never decoration.
-_Avoid_: red line, accent bar
+**Accent**:
+The single muted celadon accent `#8FBFAE` used for the progress bar and
+selected/current markers. Never decoration, never the only state indicator.
+Replaces the retired "Ribbon" madder accent.
+
+**Place vs View / Preview mode / Start reading here / Return to my place / Content anchor / Reading mode / Screen segment**: retired terms
+from ADR 0002 / ADR 0005, superseded by ADR 0006. Do not use them in UI or new
+docs.
 
 **Shabgah**:
-The app name, launcher label and wordmark. Urdu/Persian "place of the night"
-(shab = night, gah = place), written **شب گاہ**. Slug `shabgah`; package id
-`io.github.hammer1900.shabgah`. The icon direction is real Urdu calligraphy of
-شب گاہ with a minimal open-book base, not image-generated pseudo-Arabic.
-_Avoid_: Night Quran, Tahajjud, app.shabgah, "Shab Gah" as two words.
+App name, launcher label and wordmark. Urdu/Persian "place of the night",
+written **شب گاہ**. Package `io.github.hammer1900.shabgah`; slug `shabgah`.
+Icon direction: real Urdu calligraphy of شب گاہ with minimal open-book base,
+flat night palette, readable at 48px; no AI pseudo-Arabic; final asset pending
+approval.
+_Avoid_: Night Quran, Tahajjud, app.shabgah, "Shab Gah" as two words

@@ -25,6 +25,7 @@ google-services.json
 
 # Misc
 *.bck
+__pycache__/
 /app/release/baselineProfiles/
 
 # Android Studio inspection exports

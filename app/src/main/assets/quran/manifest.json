@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "layoutVersion": 1,
+  "maxLineSlots": 15,
+  "pageCount": 604,
+  "juzCount": 30,
+  "surahCount": 114,
+  "ayahCount": 6236,
+  "tanzil": {
+    "name": "Tanzil Quran Text (Uthmani)",
+    "version": "1.1",
+    "source": "https://tanzil.net/",
+    "license": "CC BY 3.0",
+    "sha256": "6933e133dd56db778c801bf738848454e43648105a151e8d84d86a7cae39ec5f"
+  },
+  "quranMeta": {
+    "name": "quran-meta Hafs lists",
+    "version": "7.1.0",
+    "commit": "a7b9fd09792aa290b8c706c1310ff5a02c528842",
+    "source": "https://github.com/quran-center/quran-meta",
+    "license": "MIT",
+    "sha256": "12f33df1060dfa4a6f458898cfa180ebab66a6eefa83ae98da6eb160fbe6f0a4"
+  },
+  "font": {
+    "name": "Amiri Quran",
+    "version": "1.000",
+    "source": "https://www.amirifont.org",
+    "license": "SIL OFL 1.1",
+    "sha256": "ed4be0345b66d092294140096e10296ba829e6de4f12dbeb1d882c2acc4571cc"
+  },
+  "mushafFonts": [
+    {
+      "name": "Noto Naskh Arabic",
+      "version": "2.004",
+      "source": "https://github.com/notofonts/arabic",
+      "license": "SIL OFL 1.1",
+      "sha256": "8c67eaa2f0086872628fc3f7f760386f83c8be5c5e9a1ba3a38891237b2ac7cb"
+    },
+    {
+      "name": "Amiri Quran",
+      "version": "1.000",
+      "source": "https://www.amirifont.org",
+      "license": "SIL OFL 1.1",
+      "sha256": "ed4be0345b66d092294140096e10296ba829e6de4f12dbeb1d882c2acc4571cc"
+    },
+    {
+      "name": "Scheherazade New",
+      "version": "4.500",
+      "source": "https://github.com/silnrsi/font-scheherazade",
+      "license": "SIL OFL 1.1",
+      "sha256": "794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3"
+    }
+  ],
+  "uiFonts": [
+    {
+      "name": "Literata",
+      "version": "3.103",
+      "source": "https://github.com/googlefonts/literata",
+      "license": "SIL OFL 1.1",
+      "sha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440"
+    },
+    {
+      "name": "Source Sans 3",
+      "version": "3.052",
+      "source": "https://github.com/adobe-fonts/source-sans",
+      "license": "SIL OFL 1.1",
+      "sha256": "042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9"
+    }
+  ],
+  "layout": {
+    "lineBreaks": "generated from Tanzil + quran-meta; not printed KFGQPC positions",
+    "maxLineSlots": 15,
+    "measuredWith": "AmiriQuran.ttf via Pillow/LibRaqm at 100px reference"
+  }
+}
