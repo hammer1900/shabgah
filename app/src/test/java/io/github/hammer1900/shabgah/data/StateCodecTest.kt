@@ -6,14 +6,16 @@ import io.github.hammer1900.shabgah.domain.MushafFont
 import io.github.hammer1900.shabgah.domain.NightCounts
 import io.github.hammer1900.shabgah.domain.PageBitset
 import io.github.hammer1900.shabgah.domain.Place
+import io.github.hammer1900.shabgah.domain.QuranScript
 import io.github.hammer1900.shabgah.domain.TextSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StateCodecTest {
     @Test
-    fun `state codec round trips schema v2 state`() {
+    fun `state codec round trips schema v3 state for both scripts`() {
         val state = AppState(
             place = Place(70, 1234),
             alKahfPlace = Place(295, 42),
@@ -21,6 +23,7 @@ class StateCodecTest {
             khatmLatched = false,
             textSizeSp = 28,
             font = MushafFont.SCHEHERAZADE,
+            script = QuranScript.UTHMANI,
             nights = mapOf(
                 "2026-12-15" to NightCounts(8, 62),
                 "2026-12-14" to NightCounts(0, 0),
@@ -31,6 +34,60 @@ class StateCodecTest {
         val raw = StateCodec.encode(state)
         val decoded = StateCodec.decode(raw)
         assertEquals(state, decoded)
+        assertEquals(QuranScript.UTHMANI, decoded.script)
+
+        val indopak = state.copy(script = QuranScript.INDOPAK)
+        assertEquals(indopak, StateCodec.decode(StateCodec.encode(indopak)))
+        assertEquals(QuranScript.INDOPAK, AppState().script)
+    }
+
+    @Test
+    fun `legacy schema v2 migrates to indopak with offsets reset and history kept`() {
+        val legacy = """
+            {
+              "schemaVersion": 2,
+              "placePage": 70,
+              "placeOffset": 1234,
+              "alKahfPage": 295,
+              "alKahfOffset": 42,
+              "completedPagesHex": "${PageBitset.ofPages(listOf(1, 62, 70)).toHex()}",
+              "khatmLatched": true,
+              "textSizeSp": 28,
+              "font": "SCHEHERAZADE",
+              "plan": "SIXTY_NIGHTS",
+              "planStartNight": "2026-12-01",
+              "nights": {"2026-12-15": {"pages": 2, "ayat": 12}}
+            }
+        """.trimIndent()
+        val decoded = StateCodec.decode(legacy)
+        assertEquals(AppState.SCHEMA_VERSION, decoded.schemaVersion)
+        assertEquals(QuranScript.INDOPAK, decoded.script)
+        assertEquals(Place(70, 0), decoded.place)
+        assertEquals(Place(295, 0), decoded.alKahfPlace)
+        assertEquals(MushafFont.SCHEHERAZADE, decoded.font)
+        assertEquals(3, decoded.completedPages.count)
+        assertTrue(decoded.khatmLatched)
+        assertEquals(28, decoded.textSizeSp)
+        assertEquals(KhatmPlan.SIXTY_NIGHTS, decoded.plan)
+        assertEquals("2026-12-01", decoded.planStartNight)
+        assertEquals(NightCounts(2, 12), decoded.nights["2026-12-15"])
+    }
+
+    @Test
+    fun `schema v3 requires a valid script but unknown font still falls back`() {
+        val missing = StateCodec.encode(AppState())
+            .replace(Regex(",\"script\":\"[A-Z_]+\""), "")
+        assertThrows(CorruptStateException::class.java) {
+            StateCodec.decode(missing)
+        }
+        val unknown = StateCodec.encode(AppState())
+            .replace("\"script\":\"INDOPAK\"", "\"script\":\"FUTURE_SCRIPT\"")
+        assertThrows(CorruptStateException::class.java) {
+            StateCodec.decode(unknown)
+        }
+        val badFont = StateCodec.encode(AppState())
+            .replace("\"font\":\"NOTO_NASKH\"", "\"font\":\"FUTURE_FONT\"")
+        assertEquals(MushafFont.DEFAULT, StateCodec.decode(badFont).font)
     }
 
     @Test
@@ -52,6 +109,7 @@ class StateCodecTest {
         """.trimIndent()
         val decoded = StateCodec.decode(legacy)
         assertEquals(AppState.SCHEMA_VERSION, decoded.schemaVersion)
+        assertEquals(QuranScript.INDOPAK, decoded.script)
         assertEquals(Place(70, 0), decoded.place)
         assertEquals(Place(295, 0), decoded.alKahfPlace)
         assertEquals(MushafFont.DEFAULT, decoded.font)
@@ -100,5 +158,23 @@ class StateCodecTest {
     @Test
     fun `page asset marker uses arabic digits and ornate parentheses`() {
         assertEquals("\uFD3F١٢٣\uFD3E", PageAsset.ayahMarker(123))
+    }
+
+    @Test
+    fun `indopak marker is digits only and page asset validates script`() {
+        assertEquals("١٢٣", PageAsset.indopakAyahMarker(123))
+        val raw = """
+            {"schema":2,"script":"indopak","page":2,"juz":1,"lines":["a b"],
+             "ayahEnds":[{"surah":2,"ayah":1,"line":0,"offset":3}]}
+        """.trimIndent()
+        val asset = PageAsset.parse(raw, QuranScript.INDOPAK)
+        assertEquals(QuranScript.INDOPAK, asset.script)
+        assertEquals("a b ١", asset.compose().text)
+        assertThrows(IllegalArgumentException::class.java) {
+            PageAsset.parse(raw, QuranScript.UTHMANI)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            PageAsset.parse(raw.replace("\"schema\":2", "\"schema\":1"), QuranScript.INDOPAK)
+        }
     }
 }

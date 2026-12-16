@@ -72,3 +72,15 @@ Quran.com-derived line datasets such as mushaf-layout (data licence not
 cleared); KFGQPC/QPC font+data bundles without confirmed redistribution terms;
 third-party line-level data with no licence; generating or editing Quran text
 to make it fit.
+
+**Amended 2026-12-16 (ADR 0007, dual script).** Adds a second, pinned text
+source: Quranpedia.net Hafs Nastaliq dump (version 2026-12-16, sha256
+`b9d9ed60…`, free in apps / credit + version if redistributed as a dataset)
+with the unmodified KFGQPC Nastaleeq Regular v0.10 OTF (embedded EULA allows
+free use/copy/distribute unmodified; full EULA + credit shipped). Indo-Pak is
+the default script; both scripts share the same quran-meta 604-page mapping
+and generate per-script page assets (`assets/quran/{uthmani,indopak}/pages`)
+under manifest/page schema 2. The old pre-ADR-0006 multi-screen note above is
+historical. The hard 10 MB asset-size cap is retired at the user's request:
+total size is reported by the validator but not a failure gate; keep assets
+lightweight without blocking useful features over a few MB.

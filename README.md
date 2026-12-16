@@ -4,7 +4,7 @@ An offline Android Quran reader for Tahajjud: open it, continue from where you l
 
 **Shabgah** (Urdu/Persian: place of the night; Urdu **شب گاہ**) is the locked app name, launcher label and wordmark. Package id is `io.github.hammer1900.shabgah`. The launcher icon is still undecided: icon direction and the other open items are in [`docs/state.md`](docs/state.md). The local folder is `~/apps/shabgah`; final icon and repo remote are still pending.
 
-**Status:** Kotlin/Compose build is green and rebuilt to **ADR 0006**: continuous vertical-scroll reader with natural text reflow, one saved position, visible labelled controls, direct Choose-Juz-to-reader, Display sheet with relative brightness/text size/three licensed Arabic fonts, and the graphite/ivory/celadon palette. 24 JVM tests pass; asset validation passes; APK has no INTERNET. The offline ADR 0004 pipeline (Tanzil Uthmani v1.1, quran-meta Hafs lists, 604 page assets, licences/checksums) is in place. TECNO device pass and dark-room typography comfort test remain. Current state, decisions and next steps: [`docs/state.md`](docs/state.md).
+**Status:** Kotlin/Compose build is green on **ADR 0006 + ADR 0007**: continuous vertical-scroll reader with natural text reflow, one saved position, visible labelled controls, direct Choose-Juz-to-reader, Display sheet with relative brightness/text size/Script selector (Indo-Pak default, Uthmani selectable) with script-filtered Arabic fonts, and the graphite/ivory/celadon palette. The offline pipeline (Quranpedia Hafs Nastaliq + KFGQPC Nastaleeq for Indo-Pak; Tanzil Uthmani v1.1 + quran-meta Hafs lists + Noto/Amiri/Scheherazade for Uthmani, 604 page assets per script, licences/checksums/validation) is in place. 29 JVM tests pass; asset validation passes; APK has no INTERNET. TECNO device pass and dark-room typography comfort test remain. Current state, decisions and next steps: [`docs/state.md`](docs/state.md).
 
 ## What it will do (V1)
 
@@ -14,7 +14,7 @@ An offline Android Quran reader for Tahajjud: open it, continue from where you l
 - **Witr Qunoot** one tap from the reader, plus a small Arabic-only Duas index once texts are verified.
 - **Surah Al-Kahf** as a separate reading track, surfaced on Fridays.
 - Tonight's pages and ayat, completed Juz, a 7-night average including zero nights, and an optional 30- or 60-night khatm plan with a projected finish.
-- A Display sheet with brightness relative to the phone's own brightness, adjustable text size, and selectable licensed Arabic fonts.
+- A Display sheet with brightness relative to the phone's own brightness, adjustable text size, and a Script selector (Indo-Pak default / Uthmani) with licensed Arabic fonts.
 
 ## What it will not do (V1)
 
@@ -44,5 +44,6 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 - [`docs/adr/0001-single-purpose-night-quran-reader.md`](docs/adr/0001-single-purpose-night-quran-reader.md)
 - [`docs/adr/0004-offline-mushaf-data-and-generated-layout.md`](docs/adr/0004-offline-mushaf-data-and-generated-layout.md)
 - [`docs/adr/0006-continuous-reader-and-revised-visual-system.md`](docs/adr/0006-continuous-reader-and-revised-visual-system.md)
+- [`docs/adr/0007-dual-script-indo-pak-default.md`](docs/adr/0007-dual-script-indo-pak-default.md)
 
 Licence: TBD.

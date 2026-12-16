@@ -1,19 +1,25 @@
 # Shabgah — state
 
-Last updated 2026-12-16. The first on-device reader build (paged fitted
-screens, Preview/Place split, hidden tap zones, brown palette) was rejected in
-use: it was a maze and visually muddy. [ADR 0006](adr/0006-continuous-reader-and-revised-visual-system.md)
-is now the governing decision and the app has been rebuilt to it on 2026-12-15:
-continuous vertical scrolling, one saved position, visible labelled controls,
-direct Choose-Juz-to-reader flow, bottom Display sheet with relative
-brightness and selectable licensed Arabic fonts (Noto Naskh Arabic, Amiri
-Quran, Scheherazade New), and the neutral graphite / warm ivory / muted celadon
-palette. `testDebugUnitTest assembleDebug` is green, asset validation passes,
-and the APK has no INTERNET permission. The user has since run the rebuilt app
-on the TECNO (feedback and the dual-script decision are logged below). No code
-changes were made on 2026-12-16; this session only diagnosed typography,
-researched font licences and updated the handoff. Device pass on the TECNO is
-still pending.
+Last updated 2026-12-16. The app implements **ADR 0006 + ADR 0007**: the
+continuous vertical-scroll reader (one saved position, natural reflow,
+visible labelled controls, direct Choose-Juz-to-reader, Display sheet with
+relative brightness, text size and fonts, graphite/ivory/celadon palette) now
+has a **dual-script Quran text with Indo-Pak as the default**. Fresh installs
+and v1/v2 state migration open in Indo-Pak using the pinned Quranpedia Hafs
+Nastaliq dump (version 2026-12-16) and unmodified KFGQPC Nastaleeq OTF; Uthmani
+stays selectable with Tanzil Uthmani + Noto/Amiri/Scheherazade. Both scripts
+share the 604-page Madani mapping, Juz, counting, khatm, plan and Al-Kahf
+tracks. State schema is v3; page assets are schema 2 under
+`assets/quran/{uthmani,indopak}/pages`; manifest is schema 2. Build and tests
+are green (29 JVM tests), asset validation passes (both scripts, licences,
+checksums; asset size reported with no hard cap per user request), APK has no
+INTERNET and the packaged KFGQPC OTF hash matches the pinned source. Emulator
+smoke checks ran on API 30/35; the TECNO (Android 13) on-device pass checked
+Indo-Pak default and v2->v3 migration in use, script switch/persistence,
+scrolling/counting, Al-Kahf page opening, 30sp and 44sp rendering, and Display
+sheet portrait/landscape (a pinned Display/Done header fix followed). Dimmer
+extremes/dark-room comfort, 20sp, long-session fling/process-death checks and
+locking final defaults remain.
 
 ## What it is
 
@@ -99,12 +105,16 @@ superseded. Design rules: [`design.md`](design.md). Terms:
   bar; excluded from tonight/averages/plan/khatm totals (user confirmed
   2026-12-15).
 - **Display panel:** bottom sheet opened by labeled `Display` control, scrim,
-  `Done`, tap-outside/back closes. Brightness row (`Dimmer`) is **relative to
-  the phone's current brightness**: 100% = system brightness, slider only dims
-  to ~10%, never brighter; restores on leaving reader and is not persisted.
-  Text size with visible value, applied on release/Done, persisted globally.
-  Selectable license-cleared Arabic fonts (default chosen by TECNO dark-room
-  test). No colour picker or settings screen.
+  `Done`, tap-outside/back closes; content scrolls below a pinned Display/Done header on small/landscape screens.
+  Brightness row (`Dimmer`) is **relative to the phone's current brightness**:
+  100% = system brightness, slider only dims to ~10%, never brighter; restores
+  on leaving reader and is not persisted. Text size with visible value, applied
+  on release/Done, persisted globally. **Script** selector (`Indo-Pak` default /
+  `Uthmani`) above **Arabic font**; applies immediately, persisted, keeps page
+  and resets character offsets to 0 (both tracks), changes no counts. Font
+  list filters by active script: Indo-Pak lone non-interactive selected row
+  `KFGQPC Nastaleeq`; Uthmani selectable Noto Naskh / Amiri Quran / Scheherazade
+  New. No colour picker or settings screen.
 - Immersive reader stays awake; system bars restore on leaving. Reader top
   bar: `Home` + labeled `Display`; Al-Kahf shows `Al-Kahf`. Footer: quiet Juz,
   page X of Y, pages left and thin accent progress bar. No Preview/preview
@@ -164,30 +174,50 @@ superseded. Design rules: [`design.md`](design.md). Terms:
   confirmation (`Laylatul Qadr`, beginning of night prayer, waking for
   Tahajjud, after-Witr dhikr). Rows title only.
 
-### Stack (built to ADR 0006)
+### Stack (built to ADR 0006 / ADR 0007)
 
 - Kotlin 2.2.20, Jetpack Compose BOM 2026.01.01, AGP 8.13.2, Gradle 8.14.7,
   compile/target SDK 36, minSdk 26 locked, JDK 21 runs Gradle with Java/Kotlin
   target 17, single `:app` module + pure-Kotlin `domain`.
-- Preferences DataStore single versioned JSON state blob; schema v2 stores
-the single reading position (page + character offset), Al-Kahf position,
-font choice and progress. Schema v1 blobs migrate (page kept, offset 0); unknown
-newer versions are never overwritten; corrupt blobs are backed up before a
-fresh fallback.
-- Offline assets: Tanzil Uthmani v1.1 (CC BY 3.0) + quran-meta Hafs lists
-  (MIT) + Noto Naskh Arabic 2.004, Amiri Quran 1.000 and Scheherazade New
-  4.500 (all OFL), 604 page assets, manifest, licences and
-  `tools/validate_quran_assets.py` (passes). This build is **Uthmani only**;
-  the 2026-12-16 decision to default to Indo-Pak with both scripts is not yet
-  implemented. Line breaks in assets are metadata only per ADR 0006 and are
-  never displayed as fixed lines. No network permission; gate with aapt2
-  permissions check (passing).
+- Preferences DataStore single versioned JSON state blob; schema **v3** adds
+  `script` (`QuranScript`: INDOPAK default / UTHMANI) alongside the single
+  reading position (page + character offset per active script), Al-Kahf
+  position, Uthmani font preference and progress. v1/v2 migrate to v3 as
+  **INDOPAK**, keep page numbers, zero both offsets, preserve text size, font
+  preference, counts, latch, nights and plan. v3 requires a valid script
+  (missing/unknown -> corrupt path: backup raw blob then fresh v3); unknown
+  font still falls back to Noto Naskh; newer versions are never overwritten and
+  run on in-memory fresh defaults.
+- Offline assets: **Indo-Pak** = pinned Quranpedia Hafs Nastaliq dump (version
+  2026-12-16, sha256 `b9d9ed60…`, 114/6236, free in apps, credit + version
+  recorded) + unmodified **KFGQPC Nastaleeq Regular v0.10** OTF (sha256
+  `166b6dd8…`, embedded EULA free use/copy/distribute, no selling/modifying;
+  full EULA + credit shipped). **Uthmani** = Tanzil Uthmani v1.1 (CC BY 3.0) +
+  quran-meta Hafs lists (MIT) + Noto Naskh Arabic 2.004, Amiri Quran 1.000 and
+  Scheherazade New 4.500 (OFL). Both scripts: 604 page assets each under
+  `assets/quran/{uthmani,indopak}/pages/` (page schema 2 with `script`; line
+  slots metadata only, ≤15), manifest schema 2, licences + checksums, 6236 ayah
+  ends per script. Indo-Pak basmalah prepended verbatim from 1:1 before ayah 1
+  of exactly 112 surahs (not 1 or 9; 27:30 untouched). Markers: Uthmani
+  `U+FD3F digits U+FD3E`; Indo-Pak Arabic-Indic digits alone (KFGQPC medallion;
+  all 1–286 verified single medallions in Raqm; font lacks FD3E/FD3F; source has
+  no digits/06DD/PUA). Uthmani `lines`/`ayahEnds` verified semantic-identical
+  to the previous build (saved offsets valid). Tool validation checks both
+  scripts, font cmap coverage, licences/checksums incl. `.otf`; asset size is
+  reported (~5.8 MB uncompressed / ~2.4 MB gzip) with **no hard 10 MB cap**
+  (user retired the gate 2026-12-16). No network permission; gate with aapt2
+  permissions check (passing); packaged OTF APK entry sha256 equals pinned file.
 - Prereqs: JDK 21, `~/Android/Sdk` platform 36 + build-tools 36,
-  `local.properties` with sdk.dir. Green command:
-  `./gradlew --no-daemon testDebugUnitTest assembleDebug`. APK:
-  `app/build/outputs/apk/debug/app-debug.apk`.
+  `local.properties` with sdk.dir; tools build/validate need Python 3 +
+  Pillow/Raqm + fontTools (offline).
+- Green command:
+  `./gradlew --no-daemon testDebugUnitTest assembleDebug` (29 JVM tests).
+  APK: `app/build/outputs/apk/debug/app-debug.apk`.
 - Test device: TECNO Spark 20 Pro, Android 13 (API 33), 1080×2460 @480dpi;
-  wireless adb flaky — retry if `adb devices` drops.
+  wireless adb flaky — retry if `adb devices` drops. Emulator AVDs cs30 (API 30)
+  and cs35 (API 35, 320×640 ATD) exist for smoke/UI-tree checks; screenshots
+  on the ATD images come out black, so visual typography acceptance stays on
+  the TECNO.
 - Signing: `~/.android/shabgah.jks` + `~/.android/shabgah-signing.properties`
   (chmod 600), never values in repo; no key exists yet. Do not generate/replace
   without asking. Release files to bump: versionCode, versionName, changelog.
@@ -213,6 +243,45 @@ User rejected the first build as a maze and palette as awful. Skills
 ADR 0006 replaces those decisions. The old code and tests for Preview/Place/
 multi-screen splits are to be removed rather than patched.
 
+## Decision log — 2026-12-16 (dual script, grilled, building)
+
+The two web grills (Qwen domain, DeepSeek build) attacked the dual-script
+brief. Reconciled and recorded in [ADR 0007](adr/0007-dual-script-indo-pak-default.md);
+decisions before code:
+
+- **Build now:** Indo-Pak default (`QuranScript.INDOPAK`) with Uthmani
+  selectable; pinned Quranpedia Hafs Nastaliq dump (version 2026-12-16,
+  sha256 `b9d9ed60…`) + unmodified KFGQPC Nastaleeq Regular v0.10 OTF
+  (sha256 `166b6dd8…`); 604-page Madani mapping for both scripts; basmalah
+  prefixed before ayah 1 of exactly 112 surahs (not 1, not 9; 27:30 untouched);
+  script-specific ayah markers (Uthmani FD3F…FD3E unchanged; Indo-Pak
+  Arabic-Indic digits alone, rendered as KFGQPC medallions — all 1–286 verified
+  single medallions in Raqm, source has no digits/06DD/PUA); page JSON
+  schema 2 with `script`, folders `quran/uthmani/pages/` and
+  `quran/indopak/pages/`; manifest schema 2; asset-size report counts .otf and
+  both sets (no hard cap); schema v3 adds `script`.
+- **Changed after grills:** v1/v2 migration goes to **INDOPAK** (not Uthmani),
+  keeps the page and zeroes both offsets, preserves text size, dormant Uthmani
+  font preference, counts, latch, nights and plan; v3 requires a valid script
+  (unknown/missing → corrupt + backup + fresh), unknown font still falls back.
+  Script switch keeps pages, zeroes both offsets (Al-Kahf inline offset also
+  resets, documented cost), pre-loads the target page and aborts on missing
+  asset, uses script+generation guards and cancels stale saves. Indo-Pak line
+  height is 2.05× (not 1.7×) in this change. Display sheet scrolls; Indo-Pak's
+  lone font row is selected non-interactive info; Script rows are radio
+  semantics. Validator compares page/Juz/surah:ayah identity across scripts,
+  **not** character offsets; validates each script's own ayahEnds and composed
+  text with markers. Uthmani lines/ayahEnds stay semantic-identical (offsets
+  valid). Credits adds Quranpedia + version + KFGQPC/EULA; existing outbound
+  Credits links stay (app itself has no INTERNET); no licence viewer screen.
+- **Overruled / deferred:** Qwen's "Credits opens bundled local texts only" —
+  no new licence viewer screen; full licence texts stay bundled and linked, app
+  has no INTERNET permission. Qwen's "confirm 604 pagination" — already
+  user-locked in the 2026-12-16 decision (keep standard 604-page mapping);
+  recorded in GLOSSARY/ADR 0007. Uthmani crispness (KFGQPC Uthmanic Hafs +
+  typography) stays a separate next pass; Home, long-swipe, Witr/duas, icon and
+  release remain parked. On-device TECNO acceptance still required for "done".
+
 ## Open items
 
 1. **App name:** locked Shabgah (شب گاہ); do final availability check before
@@ -222,28 +291,35 @@ multi-screen splits are to be removed rather than patched.
 3. **Repo remote, licence, release channels, signing:** none yet; decide
    before release; never invent/replace keys; no store submission without
    asking.
-4. **Dual script / encoding — DECIDED 2026-12-16, NOT YET IMPLEMENTED.** User
-   wants the app to default to **Indo-Pak encoding** for the first user, and to
-   offer **both Uthmani and Indo-Pak** scripts selectable like quran.com (switch
-   in Display panel; exact wording/placement next thread). Keep the standard
-   604-page Madani mapping and page-based Juz/khatm counting. Current build
-   ships Tanzil Uthmani only. Next thread must add a licence-cleared Indo-Pak
-   Quran text source + matching Indo-Pak font, make it the fresh default,
-   keep Uthmani selectable, persist script choice in schema v3 (with safe
-   migration), and handle ayah markers/position/counting across both scripts.
-   Indo-Pak text licences/sources and font (AlQalam in Ahsanul Bayan vs
-   quran.com's IndoPak Nastaleeq) still need verification.
+4. **Dual script / encoding — IMPLEMENTED 2026-12-16 (ADR 0007).** Default
+   **Indo-Pak** (fresh state and v1/v2 migration, which keeps page and zeroes
+   both offsets); **Uthmani** selectable in the Display sheet's `Script`
+   section above `Arabic font` (font list filters by script). Both scripts use
+   the standard 604-page Madani mapping/Juz/khatm/Al-Kahf pages. Sources:
+   Quranpedia Hafs Nastaliq dump (version 2026-12-16, sha256 `b9d9ed60…`, free
+   in apps; credit + version recorded) + unmodified KFGQPC Nastaleeq v0.10 OTF
+   (sha256 `166b6dd8…`, embedded EULA free use/copy/distribute unmodified).
+   Markers script-specific (Indo-Pak Arabic-Indic digits alone -> KFGQPC
+   medallion; Uthmani FD3F…FD3E unchanged). State schema v3, page schema 2,
+   manifest schema 2; validators/checksums/licences/credits updated. TECNO
+   dark-room acceptance still pending (see item 13/item 12).
 5. **Arabic fonts / licences (updated 2026-12-16):**
-   - Bundled faces Noto Naskh Arabic 2.004, Amiri Quran 1.000 and Scheherazade
-     New 4.500 are OFL and verified shaping on AOSP API30/API35; user finds
-     them not like Ahsan ul Bayan/quran.com because of Uthmani text +
-     generic Naskh look (not a shaping bug).
+   - Uthmani faces Noto Naskh Arabic 2.004, Amiri Quran 1.000 and Scheherazade
+     New 4.500 are OFL and verified shaping on AOSP API30/API35.
+   - **Indo-Pak bundled:** KFGQPC Nastaleeq Regular v0.10
+     (`kfgqpc_nastaleeq.otf`, 254,020 bytes) from KFGQPC via Quranpedia assets;
+     embedded EULA permits free use/copy/distribute of the unmodified font (no
+     selling/modifying/reverse engineering); EULA + credit shipped, no
+     subsetting. Covers all 58 source chars + Arabic-Indic digits; digits map
+     to ayah medallions (1–286 verified single medallions in Raqm); lacks
+     FD3E/FD3F. Verified APK font entry sha256 equals source.
    - **KFGQPC HAFS Uthmanic Script** `UthmanicHafs1Ver18.ttf` (242 KB,
      downloaded from QF CDN) has an embedded KFGQPC EULA granting free
      use/copy/distribute of the **unmodified** font (no selling, modifying,
      reverse engineering). Can bundle with KFGQPC EULA + KFGQPC credit; QF
      CDN sourcing also asks for active Developer Console account + QF credit.
-     Promising route to crisp Uthmani Unicode without QPC V2 page fonts.
+     Promising route to crisp Uthmani Unicode without QPC V2 page fonts —
+     **next pass, not yet bundled** (Uthmani crispness deferred separate).
    - **Quran Foundation Developer Console:** user created account
      (https://dev-console.quran.foundation/projects); no app created yet.
      QF Terms allow bundling/caching font files and Mushaf images from
@@ -255,15 +331,14 @@ multi-screen splits are to be removed rather than patched.
      Madani lines. QUL currently lists QPC V2 Font licence as `Not yet
      confirmed`; glyph code data (`code_v2`) is QF Content subject to
      Content Sync/7-day offline refresh (incompatible with our offline
-     no-network app) and the 604 fonts are ~93–130 MB (far over 10 MB asset
-     budget). Do not ship until explicit permission/cleared glyph source and
-     budget decision exist.
-   - **Indo-Pak for default script:** need a licence-cleared Indo-Pak text
-     source + font. Ahsanul Bayan AlQalam/Muhammadi/PDMS/NooreHuda/NooreHira
-     cannot be bundled without permission/licensed files. quran.com's IndoPak
-     text uses `text_indopak_nastaleeq` + `indopak-nastaleeq-waqf-lazim-v4.2.1`
-     font (third-party/CDN terms still to verify; QUL QPC Hafs Unicode font
-     licence also `not yet confirmed`).
+     no-network app) and the 604 fonts are ~93–130 MB. Do not ship until
+     explicit permission/cleared glyph source and a size decision exist.
+   - **Rejected for Indo-Pak:** DigitalKhatt `indopak` (MIT code but
+     custom-encoded/PUA text + WASM renderer, not plain Compose Unicode); QUL
+     IndoPak text/font (licence `not yet confirmed`); quran.com/marwan nastaleeq
+     rewrite (no clear redistribution grant). Ahsanul Bayan AlQalam/Muhammadi/
+     PDMS/NooreHuda/NooreHira cannot be bundled without permission/licensed
+     files.
 6. **Non-Witr duas:** confirm list/texts/sources; Witr exact Arabic from user's
    image still pending verification. UI remains Arabic-only title + text +
    back.
@@ -284,7 +359,10 @@ multi-screen splits are to be removed rather than patched.
     and sizes in the actual continuous reader under dark-room brightness;
     decide default size range and font options, then lock constants. User's
     AlQalam 30 is a reference, not proof. Colour palette test in dark room
-    too (new celadon/ivory/graphite tokens).
+    too (new celadon/ivory/graphite tokens). Dual-script checks: Indo-Pak
+    joining/medallions, line spacing at 20/30/44sp (current 2.05×), no
+    clipping/tofu, script switch/restart, v2->v3 migration showing Indo-Pak at
+    the same page, Uthmani still one Display tap away.
 
 ## Next (resume in new thread)
 
@@ -297,7 +375,53 @@ Completed in this thread (2026-12-15/16):
   researched KFGQPC/Quran Foundation font licences; confirmed QF Developer
   Console account exists (no app created); recorded dual-script decision and
   updated handoff docs. Temporary diagnostic logging/capture was removed; no
-  app code changes remain from this session (build still green).
+  app code changes remain from that session (build still green).
+- 2026-12-16 (later): ran two web grills (Qwen domain, DeepSeek build) on the
+  dual-script brief, reconciled hits against repo/files, wrote ADR 0007 +
+  decision log, and implemented the change: pinned Quranpedia dump + KFGQPC
+  Nastaleeq font and licences; built 604 Uthmani (semantic-identical to prior)
+  + 604 Indo-Pak page assets (schema 2, ≤15 slots each, 6,236 ayah ends each);
+  manifest/checksums/validator rewritten for both scripts (basmalah rule,
+  markers composed-text check, cross-script page/Juz/surah:ayah check, font
+  cmap check, licence/checksum checks incl. .otf, size reported with no hard
+  cap); domain/data updates (QuranScript, `setScript`, PageAsset script/markers,
+  schema v3 codec/migration, script-aware PageRepository); Display Script
+  selector + filtered fonts + scrollable sheet + accessible selected rows;
+  script-switch preload + script/generation guards + stale-save cancellation;
+  Indo-Pak line-height 2.05×; Credits updates incl. Arabic-free UI strings.
+  Verified: `testDebugUnitTest` (29 tests) + `assembleDebug` green; no INTERNET
+  permission; APK `res/font/kfgqpc_nastaleeq.otf` sha256 equals pinned source;
+  `python3 tools/validate_quran_assets.py` passes (5,809.9 KiB uncompressed /
+  2,394.2 KiB gzip reported, no cap). Emulator API30 smoke via uiautomator:
+  fresh launch opens Indo-Pak page 1 (`بِسْمِ اللّٰهِ… ١ اَلْحَمْدُ… ٢`), Display
+  sheet shows selected Indo-Pak radio + lone selected `KFGQPC Nastaleeq` row,
+  switching to Uthmani swaps text (`﴿١﴾`) and shows the 3 Uthmani font rows;
+  ATD emulator screenshots are black, so visual acceptance stays on TECNO.
+- 2026-12-16 on-device TECNO check (phone live over wireless adb, build
+  installed over existing v2 state):
+  * Migration check: stored v2 state (`placePage 3`, `alKahfPage 297 offset
+    501`, plan/nights/completed set) opened Home as `Juz 1, page 3 of 21`;
+    Continue opened Indo-Pak page 3. Switching to Uthmani (Display) persisted
+    schema v3 with `script:UTHMANI`, `placePage 3 offset 0`,
+    `alKahfPage 297 offset 0`, preserving `font:NOTO_NASKH`, plan, nights,
+    completed set and text size. Switched back to Indo-Pak; layout swapped
+    text/markers and font rows correctly.
+  * Scroll check: three swipes advanced from page 3 to page 5 (footer Page 5
+    of 21), saved v3 state `script:INDOPAK`, `placePage 5`, `placeOffset 915`,
+    added today's night counts (2 pages/19 ayat), completed-set/plan untouched.
+  * Al-Kahf: opened `Page 5 of 12` / `7 pages left` (page 297 top, offset reset
+    from 501 to 0), Indo-Pak text/medallions rendered.
+  * Screen check: 30sp Indo-Pak (page 3 and Al-Kahf) and 44sp Al-Kahf rendered
+    with correct joining, medallions and no visible clipping/overlap; Display
+    sheet portrait shows Script + lone KFGQPC font row, Uthmani shows 3 font
+    rows. In landscape the sheet initially scrolled Done off-screen; fixed by
+    pinning the Display/Done header above the scrollable body, rebuilt and
+    rechecked on device (Done stayed fixed while body scrolled to Arabic font
+    row). Rotated back to portrait.
+  * Phone state was restored byte-for-byte to the pre-test v2 backup after
+    checks (app reopened Home `Juz 1, page 3 of 21`), so no test counts/places
+    remain. Full dark-room visual acceptance (20sp, dimmer extremes, long fling/
+    process death, locking defaults) still open for the user/next pass.
 
 Implementation completed (2026-12-15, ADR 0006):
 - Rebuilt theme/tokens to the graphite/ivory/celadon palette and readable
@@ -323,52 +447,59 @@ font licences/checksums/manifest entries, updated tools and validation.
 INTERNET; `python3 tools/validate_quran_assets.py` passes.
 
 Open for next session — priority order:
-1. **Dual-script support + Indo-Pak default (user decision 2026-12-16):** find
-   and licence-verify an Indo-Pak Quran text dataset + readable Indo-Pak font
-   (AlQalam/Ahsan ul Bayan permission or a cleared source; compare quran.com
-   IndoPak). Add script choice in Display panel: `Indo-Pak` default and
-   `Uthmani` option, with matching fonts, schema v3 migration, safe position/
-   counting/ayah markers across scripts, and update licences/checksums/docs
-   (new ADR or ADR 0004/0006 amendment).
-2. **Uthmani crispness:** add `UthmanicHafs1Ver18.ttf` (KFGQPC EULA + KFGQPC
-   credit; QF credit if from QF CDN), test with Tanzil Uthmani, and tune
-   Uthmani typography (justified/fitted lines, tighter leading, brighter ink)
-   toward quran.com. Do not ship QPC V2 page glyphs offline yet.
-3. **Home life pass:** keep uncluttered/calm, add character/life per user
+1. **Uthmani crispness (separate pass):** add `UthmanicHafs1Ver18.ttf`
+   (KFGQPC EULA + KFGQPC credit; QF credit if from QF CDN), this time as the
+   Uthmani default/option alongside the existing 3 OFL fonts (font list for
+   Uthmani), test with Tanzil Uthmani, and tune Uthmani typography
+   (justified/fitted lines, tighter leading, brighter ink) toward quran.com.
+   Do not ship QPC V2 page glyphs offline yet. Validate new font sha/licence
+   and update Credits/docs; keep script filtering coherent.
+2. **Home life pass:** keep uncluttered/calm, add character/life per user
    feedback; no clutter/dashboard.
-4. **Long-swipe protection while reading mode is on:** keep short swipes
+3. **Long-swipe protection while reading mode is on:** keep short swipes
    perfect; reject sudden long swipes/flings with a brief notice; no rejection
    or nagging when reading mode is off. Threshold/copy TBD.
-5. **Device pass:** install rebuilt app on TECNO when connected; verify scroll/
-   fling, Arabic shaping both scripts/fonts, restore after process death/
-   rotation/size/font/script change, counting/footer, Juz/khatm edges, relative
-   dimmer, Display sheet/back, dark-room comfort; lock defaults.
-6. Witr/Duas stay blocked on verified Arabic text. Icon remains undecided/
+4. **Device pass (TECNO) — partially done 2026-12-16; remaining dark-room
+   checks open:** verified on the TECNO: v2->v3 upgrade opened Indo-Pak page 3
+   preserving plan/nights/completed set; script switch to Uthmani persisted v3
+   with offsets reset and back; scrolling credited pages 3-4 and saved page 5;
+   Al-Kahf opened page 297 top at Page 5 of 12; 30sp/44sp rendered cleanly with
+   medallions; Display sheet portrait/landscape (pinned Display/Done header
+   after landscape fix). Still to check in real dark-room use: 20sp minimum,
+   Dimmer at ~10% and restore across system brightness, long fling/scroll and
+   process-death restore, TalkBack/48dp if desired, and locking final defaults
+   (2.05 line-height/30sp/KFGQPC) after user comfort feedback. Emulators
+   cs30/cs35 only give black screenshots.
+5. Witr/Duas stay blocked on verified Arabic text. Icon remains undecided/
    parked. Repo remote/licence/release channels/signing remain open; no
-   commits, push, tag, release key or store submission made.
+   commits (beyond the local checkpoint), push, tag, release key or store
+   submission made.
 
-## User feedback log — 2026-12-16 (logged only, not implemented)
+## User feedback log — 2026-12-16 (partially implemented)
 
-User feedback after trying the rebuilt app. No code changes were made for
-these items yet:
+User feedback after trying the rebuilt ADR 0006 app:
 
-- **Arabic font rendering feedback — DIAGNOSED 2026-12-16.** User reported
-  Arabic looking disconnected/weird across all three fonts. Diagnosis: not a
-  shaping/asset/composition bug; emulator captures on API30/API35 confirmed
-  correct connected shaping, valid word-boundary wrapping and intact Quranic
-  marks. User then compared screenshots with Ahsan ul Bayan: Ahsan ul Bayan
-  uses Indo-Pak encoding + AlQalam-style font, while ours used Tanzil Uthmani
-  encoding (`ٱ`, `ـٰ`, extra marks) + Noto/Amiri/Scheherazade. User also
-  pointed to quran.com Uthmani, which is crisp because it uses QPC V2
+- **Arabic font rendering feedback — IMPLEMENTED 2026-12-16 (ADR 0007).**
+  User reported Arabic looking disconnected/weird across all three fonts.
+  Diagnosis: not a shaping/asset/composition bug; emulator captures on
+  API30/API35 confirmed correct connected shaping, valid word-boundary wrapping
+  and intact Quranic marks. User compared screenshots with Ahsan ul Bayan,
+  which uses Indo-Pak encoding + AlQalam-style font, while ours used Tanzil
+  Uthmani encoding (`ٱ`, `ـٰ`, extra marks) + Noto/Amiri/Scheherazade. User
+  also pointed to quran.com Uthmani, which is crisp because it uses QPC V2
   precomposed per-page glyph fonts + fixed justified lines + UthmanicHafs.
   Decision: default to Indo-Pak and also offer Uthmani, like quran.com; improve
   Uthmani with KFGQPC Uthmanic Hafs Unicode font and tighter styling; defer
-  QPC V2 offline glyphs due licence/data/size blockers.
-- **Home screen feels soulless/miserable.** The uncluttered layout is good, but
-  it needs more life/character. Keep it calm and uncluttered; direction TBD.
-- **Accidental long-swipe protection.** Short swipes feel perfect and must
-  keep working. Sudden long swipes/flings should be rejected while "reading
-  mode" is on, with a brief reminder/notice (e.g. accidental long swipe
-  detected and rejected). When reading mode is off, the user must be able to
-  do whatever he wants with no rejection and no nagging. Exact threshold and
-  notice wording/copy TBD.
+  QPC V2 offline glyphs due licence/data/size blockers. **Done:** Indo-Pak
+  default + script switch + Quranpedia/KFGQPC Nastaleeq sources/schema v3
+  per ADR 0007; Uthmani crispness remains next pass; TECNO visual acceptance
+  pending.
+- **Home screen feels soulless/miserable — PENDING.** The uncluttered layout
+  is good, but it needs more life/character. Keep it calm and uncluttered;
+  direction TBD.
+- **Accidental long-swipe protection — PENDING.** Short swipes feel perfect
+  and must keep working. Sudden long swipes/flings should be rejected while
+  "reading mode" is on, with a brief reminder/notice (e.g. accidental long
+  swipe detected and rejected). When reading mode is off, the user must be
+  able to do whatever he wants with no rejection and no nagging. Exact
+  threshold and notice wording/copy TBD.

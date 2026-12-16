@@ -1,6 +1,6 @@
 {
-  "schema": 1,
-  "layoutVersion": 1,
+  "schema": 2,
+  "layoutVersion": 2,
   "maxLineSlots": 15,
   "pageCount": 604,
   "juzCount": 30,
@@ -12,6 +12,13 @@
     "source": "https://tanzil.net/",
     "license": "CC BY 3.0",
     "sha256": "6933e133dd56db778c801bf738848454e43648105a151e8d84d86a7cae39ec5f"
+  },
+  "quranpedia": {
+    "name": "Quranpedia — Hafs Nastaliq (Indo-Pak)",
+    "version": "2026-12-16",
+    "source": "https://quranpedia.net/ (dump https://api.quranpedia.net/dumps/mushafs-3.json.gz)",
+    "license": "Quranpedia.net data licence (free in apps; credit + version for dataset redistribution)",
+    "sha256": "b9d9ed60f4c8a75056cfd8c5e4d57ec16ee82d1956ce6ee500a17d977227445a"
   },
   "quranMeta": {
     "name": "quran-meta Hafs lists",
@@ -27,6 +34,13 @@
     "source": "https://www.amirifont.org",
     "license": "SIL OFL 1.1",
     "sha256": "ed4be0345b66d092294140096e10296ba829e6de4f12dbeb1d882c2acc4571cc"
+  },
+  "kfgqpcFont": {
+    "name": "KFGQPC Nastaleeq",
+    "version": "0.10",
+    "source": "https://quranpedia.net/assets/fonts/arabic/HafsNastaleeqVer10.otf (KFGQPC http://fonts.qurancomplex.gov.sa/)",
+    "license": "KFGQPC embedded EULA (free use/copy/distribute unmodified)",
+    "sha256": "166b6dd86d76832ccef684a42ec6b0645ad6cc9b78f6041772ea3412138d2a69"
   },
   "mushafFonts": [
     {
@@ -67,9 +81,30 @@
       "sha256": "042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9"
     }
   ],
+  "scripts": {
+    "uthmani": {
+      "label": "Uthmani",
+      "pagesDir": "quran/uthmani/pages",
+      "source": "tanzil",
+      "font": "Amiri Quran",
+      "marker": "U+FD3F + Arabic-Indic digits + U+FD3E",
+      "basmalah": "Tanzil Uthmani convention: included in ayah 1 text for surahs 2..114 except 9"
+    },
+    "indopak": {
+      "label": "Indo-Pak",
+      "pagesDir": "quran/indopak/pages",
+      "source": "quranpedia",
+      "font": "KFGQPC Nastaleeq",
+      "marker": "Arabic-Indic digits alone; KFGQPC Nastaleeq draws the medallion",
+      "basmalah": "Prepended verbatim from 1:1 before ayah 1 of exactly 112 surahs (2..114 except 9); 27:30 untouched; no own marker or count"
+    }
+  },
   "layout": {
-    "lineBreaks": "generated from Tanzil + quran-meta; not printed KFGQPC positions",
+    "lineBreaks": "generated from each script's pinned source + quran-meta 604-page mapping; not printed KFGQPC positions",
     "maxLineSlots": 15,
-    "measuredWith": "AmiriQuran.ttf via Pillow/LibRaqm at 100px reference"
+    "measuredWith": {
+      "uthmani": "AmiriQuran.ttf via Pillow/LibRaqm at 100px reference",
+      "indopak": "kfgqpc_nastaleeq.otf via Pillow/LibRaqm at 100px reference"
+    }
   }
 }

@@ -2,13 +2,23 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
+import json
 import re
 from bisect import bisect_right
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TANZIL_SOURCE = REPO_ROOT / "tools" / "sources" / "tanzil" / "tanzil-uthmani-v1.1.txt"
+QURANPEDIA_SOURCE = (
+    REPO_ROOT
+    / "tools"
+    / "sources"
+    / "quranpedia"
+    / "hafs-nastaliq-2026-12-16.json.gz"
+)
+QURANPEDIA_VERSION = "2026-12-16"
 QURAN_META_SOURCE = REPO_ROOT / "tools" / "sources" / "quran-meta" / "HafsLists.ts"
 QURAN_META_LICENSE = REPO_ROOT / "tools" / "sources" / "quran-meta" / "LICENSE"
 JUZ_PAGES_KT = (
@@ -25,6 +35,9 @@ JUZ_PAGES_KT = (
     / "JuzPages.kt"
 )
 FONT_SOURCE = REPO_ROOT / "app" / "src" / "main" / "res" / "font" / "amiri_quran.ttf"
+KFGQPC_FONT_SOURCE = (
+    REPO_ROOT / "app" / "src" / "main" / "res" / "font" / "kfgqpc_nastaleeq.otf"
+)
 MUSHAF_FONT_SOURCES = {
     "Noto Naskh Arabic": REPO_ROOT
     / "app"
@@ -53,10 +66,17 @@ UI_FONT_SOURCES = {
     / "source_sans_3.ttf",
 }
 ASSETS_ROOT = REPO_ROOT / "app" / "src" / "main" / "assets"
-PAGES_DIR = ASSETS_ROOT / "quran" / "pages"
+QURAN_DIR = ASSETS_ROOT / "quran"
+SCRIPT_PAGES_DIRS = {
+    "uthmani": QURAN_DIR / "uthmani" / "pages",
+    "indopak": QURAN_DIR / "indopak" / "pages",
+}
+SCRIPTS = ("uthmani", "indopak")
+PAGES_DIR = SCRIPT_PAGES_DIRS["uthmani"]  # legacy alias; prefer SCRIPT_PAGES_DIRS
 LICENSES_DIR = ASSETS_ROOT / "licenses"
-MANIFEST_PATH = ASSETS_ROOT / "quran" / "manifest.json"
+MANIFEST_PATH = QURAN_DIR / "manifest.json"
 CHECKSUMS_PATH = REPO_ROOT / "tools" / "sources" / "CHECKSUMS.sha256"
+FONTS_DIR = REPO_ROOT / "app" / "src" / "main" / "res" / "font"
 
 ARABIC_INDIC_DIGITS = "٠١٢٣٤٥٦٧٨٩"
 MAX_LINE_SLOTS = 15
@@ -94,6 +114,30 @@ def arabic_digits(number: int) -> str:
 def ayah_marker_text(ayah: int) -> str:
     # Typographic end marker, not part of the verbatim Tanzil text.
     return "\uFD3F" + arabic_digits(ayah) + "\uFD3E"
+
+
+def indopak_marker_text(ayah: int) -> str:
+    # KFGQPC Nastaleeq renders Arabic-Indic digits as ayah medallions; the
+    # font does not contain U+FD3E/U+FD3F, and the source text contains no digits.
+    return arabic_digits(ayah)
+
+
+def script_marker_text(script: str, ayah: int) -> str:
+    if script == "uthmani":
+        return ayah_marker_text(ayah)
+    if script == "indopak":
+        return indopak_marker_text(ayah)
+    raise ValidationError(f"Unknown script: {script}")
+
+
+def _is_forbidden_indopak_char(ch: str) -> bool:
+    cp = ord(ch)
+    return (
+        0x0660 <= cp <= 0x0669  # Arabic-Indic digits (reserved for markers)
+        or cp == 0x06DD  # Arabic end of ayah rosette
+        or cp in (0xFD3E, 0xFD3F)  # ornate parentheses (absent from KFGQPC font)
+        or 0xE000 <= cp <= 0xF8FF  # private use
+    )
 
 
 def parse_tanzil(path: Path = TANZIL_SOURCE) -> dict[tuple[int, int], str]:
@@ -141,6 +185,93 @@ def parse_tanzil(path: Path = TANZIL_SOURCE) -> dict[tuple[int, int], str]:
     if sum(surah_counts.values()) != AYAH_COUNT:
         raise ValidationError("Surah ayah counts do not sum to 6236")
     return ayat
+
+
+def parse_quranpedia(path: Path = QURANPEDIA_SOURCE) -> dict[str, object]:
+    """Parse the pinned Quranpedia Hafs Nastaliq dump (Indo-Pak script)."""
+    try:
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            dump = json.load(handle)
+    except Exception as exc:
+        raise ValidationError(f"Could not read Quranpedia dump: {exc}") from exc
+    license_info = dump.get("license")
+    if not isinstance(license_info, dict):
+        raise ValidationError("Quranpedia licence block is missing")
+    if license_info.get("version") != QURANPEDIA_VERSION:
+        raise ValidationError(
+            f"Quranpedia dump version {license_info.get('version')!r} "
+            f"does not match pinned {QURANPEDIA_VERSION!r}"
+        )
+    data = dump.get("data")
+    if not isinstance(data, dict):
+        raise ValidationError("Quranpedia data block is missing")
+    surahs = data.get("surahs")
+    if not isinstance(surahs, list) or len(surahs) != SURAH_COUNT:
+        raise ValidationError(f"Expected {SURAH_COUNT} surahs in Quranpedia dump")
+
+    ayat: dict[tuple[int, int], str] = {}
+    for surah_index, surah in enumerate(surahs, start=1):
+        if surah.get("id") != surah_index:
+            raise ValidationError(f"Quranpedia surah id mismatch at {surah_index}")
+        ayah_rows = surah.get("ayahs")
+        if not isinstance(ayah_rows, list) or not ayah_rows:
+            raise ValidationError(f"Quranpedia surah {surah_index} has no ayat")
+        for expected_number, row in enumerate(ayah_rows, start=1):
+            if row.get("number") != expected_number:
+                raise ValidationError(
+                    f"Quranpedia numbering mismatch at {surah_index}:{expected_number}"
+                )
+            if str(row.get("surah")) != str(surah_index):
+                raise ValidationError(
+                    f"Quranpedia surah field mismatch at {surah_index}:{expected_number}"
+                )
+            text = row.get("text")
+            if not isinstance(text, str) or not text or text != " ".join(text.split()):
+                raise ValidationError(
+                    f"Quranpedia text is empty or has irregular whitespace at "
+                    f"{surah_index}:{expected_number}"
+                )
+            for ch in text:
+                if _is_forbidden_indopak_char(ch):
+                    raise ValidationError(
+                        f"Forbidden character U+{ord(ch):04X} in Quranpedia source at "
+                        f"{surah_index}:{expected_number}"
+                    )
+            ayat[(surah_index, expected_number)] = text
+
+    if len(ayat) != AYAH_COUNT:
+        raise ValidationError(f"Expected {AYAH_COUNT} ayat in Quranpedia dump, found {len(ayat)}")
+    basmalah = ayat[(1, 1)]
+    if not basmalah or any(_is_forbidden_indopak_char(c) for c in basmalah):
+        raise ValidationError("Invalid basmalah in Quranpedia 1:1")
+    # Source ayah 1 of surahs 2..114 must not already contain the basmalah
+    # (would double-prefix), except 1:1 itself and 27:30 which is not ayah 1.
+    for surah in range(2, SURAH_COUNT + 1):
+        first = ayat[(surah, 1)]
+        if first.startswith(basmalah):
+            raise ValidationError(f"Quranpedia {surah}:1 already starts with basmalah")
+    if basmalah not in ayat[(27, 30)]:
+        raise ValidationError("Quranpedia 27:30 is missing its in-text basmalah")
+    return {
+        "ayat": ayat,
+        "basmalah": basmalah,
+        "version": QURANPEDIA_VERSION,
+    }
+
+
+def effective_quranpedia_ayat(
+    parsed: dict[str, object],
+) -> dict[tuple[int, int], str]:
+    """Source ayat with the documented basmalah prefix for surahs 2..114 except 9."""
+    source = parsed["ayat"]
+    assert isinstance(source, dict)
+    basmalah = str(parsed["basmalah"])
+    effective: dict[tuple[int, int], str] = {}
+    for (surah, ayah), text in source.items():
+        if ayah == 1 and surah not in (1, 9):
+            text = basmalah + " " + text
+        effective[(surah, ayah)] = text
+    return effective
 
 
 def _ts_array_body(source: str, name: str) -> str:

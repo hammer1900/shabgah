@@ -11,6 +11,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +26,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -52,6 +56,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -68,12 +73,14 @@ import io.github.hammer1900.shabgah.domain.AlKahfEngine
 import io.github.hammer1900.shabgah.domain.AppState
 import io.github.hammer1900.shabgah.domain.JuzPages
 import io.github.hammer1900.shabgah.domain.MushafFont
+import io.github.hammer1900.shabgah.domain.QuranScript
 import io.github.hammer1900.shabgah.domain.ReadingEngine
 import io.github.hammer1900.shabgah.domain.TextSize
 import io.github.hammer1900.shabgah.ui.BackArrowIcon
 import io.github.hammer1900.shabgah.ui.CardShape
 import io.github.hammer1900.shabgah.ui.CheckIcon
 import io.github.hammer1900.shabgah.ui.IconLabelButton
+import io.github.hammer1900.shabgah.ui.KfgqpcNastaleeqFamily
 import io.github.hammer1900.shabgah.ui.MushafFamilies
 import io.github.hammer1900.shabgah.ui.PrimaryButton
 import io.github.hammer1900.shabgah.ui.SerifFontFamily
@@ -89,8 +96,19 @@ import kotlinx.coroutines.launch
 
 enum class ReaderTrack { MAIN, AL_KAHF }
 
-private const val LINE_HEIGHT_MULTIPLIER = 1.7f
+private const val UTHMANI_LINE_HEIGHT_MULTIPLIER = 1.7f
+private const val INDOPAK_LINE_HEIGHT_MULTIPLIER = 2.05f
 private const val BRIGHTNESS_MIN_FRACTION = 0.1f
+
+private fun lineHeightMultiplier(script: QuranScript): Float =
+    if (script == QuranScript.INDOPAK) INDOPAK_LINE_HEIGHT_MULTIPLIER else UTHMANI_LINE_HEIGHT_MULTIPLIER
+
+private fun quranFontFamily(script: QuranScript, uthmaniFont: MushafFont) =
+    if (script == QuranScript.INDOPAK) {
+        KfgqpcNastaleeqFamily
+    } else {
+        MushafFamilies[uthmaniFont] ?: MushafFamilies.getValue(MushafFont.DEFAULT)
+    }
 
 @Composable
 fun ReaderRoute(
@@ -121,6 +139,7 @@ fun ReaderRoute(
         initialFirstVisibleItemScrollOffset = 0,
     )
     val layoutMap = remember { mutableMapOf<Int, TextLayoutResult>() }
+    val scriptGeneration = remember { mutableIntStateOf(0) }
     var initialLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var restored by remember { mutableStateOf(false) }
     var trackingActive by remember { mutableStateOf(false) }
@@ -248,11 +267,16 @@ fun ReaderRoute(
     }
 
     // Page boundaries: forward scroll past a page end completes it (main track).
-    LaunchedEffect(track, trackingActive, restored) {
+    LaunchedEffect(track, trackingActive, restored, state.script) {
         if (!trackingActive) return@LaunchedEffect
+        val activeScript = state.script
+        val activeGeneration = scriptGeneration.intValue
         snapshotFlow { listState.firstVisibleItemIndex }
             .distinctUntilChanged()
             .collect { index ->
+                if (stateRef.value.script != activeScript || scriptGeneration.intValue != activeGeneration) {
+                    return@collect
+                }
                 val atFooter = index >= pageCount
                 val page = (firstPage + index.coerceIn(0, pageCount - 1)).coerceIn(firstPage, lastPage)
                 visiblePage = page
@@ -275,9 +299,10 @@ fun ReaderRoute(
                     val completed = ArrayList<Pair<Int, Int>>()
                     val lastCompleted = minOf(topPage - 1, lastPage)
                     for (p in baselinePage..lastCompleted) {
-                        val asset = pageRepository.peek(p) ?: pageRepository.load(p)
+                        val asset = pageRepository.peek(activeScript, p) ?: pageRepository.load(activeScript, p)
                         if (asset != null) completed.add(p to asset.ayahCount)
                     }
+                    if (stateRef.value.script != activeScript) return@collect
                     val next = ReadingEngine.advanceReading(
                         app = stateRef.value,
                         completed = completed,
@@ -297,12 +322,17 @@ fun ReaderRoute(
     }
 
     // Within-page reading position is saved when scrolling settles.
-    LaunchedEffect(track, trackingActive, restored) {
+    LaunchedEffect(track, trackingActive, restored, state.script) {
         if (!trackingActive) return@LaunchedEffect
+        val activeScript = state.script
+        val activeGeneration = scriptGeneration.intValue
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
             .distinctUntilChanged()
             .collectLatest { (index, scrollOffset) ->
                 delay(200)
+                if (stateRef.value.script != activeScript || scriptGeneration.intValue != activeGeneration) {
+                    return@collectLatest
+                }
                 val atFooter = index >= pageCount
                 val page = (firstPage + index.coerceIn(0, pageCount - 1)).coerceIn(firstPage, lastPage)
                 val offset = if (atFooter) {
@@ -322,6 +352,8 @@ fun ReaderRoute(
 
     fun startNewCycle() {
         trackingActive = false
+        scriptGeneration.intValue += 1
+        pendingAnchor = null
         val next = ReadingEngine.startNewCycle(stateRef.value)
         persist(next)
         baselinePage = 1
@@ -347,6 +379,34 @@ fun ReaderRoute(
             pendingAnchor = currentTopAnchor()
         }
         persist(ReadingEngine.setFont(stateRef.value, font))
+    }
+
+    fun applyScript(newScript: QuranScript) {
+        if (newScript == stateRef.value.script) return
+        val index = listState.firstVisibleItemIndex
+        val atFooter = index >= pageCount
+        val pageNow = if (atFooter) lastPage else firstPage + index.coerceIn(0, pageCount - 1)
+        scope.launch {
+            val asset = pageRepository.peek(newScript, pageNow)
+                ?: pageRepository.load(newScript, pageNow)
+            if (asset == null) return@launch
+            if (stateRef.value.script == newScript) return@launch
+            val latestIndex = listState.firstVisibleItemIndex
+            val latestAtFooter = latestIndex >= pageCount
+            val targetPage = if (latestAtFooter) lastPage else firstPage + latestIndex.coerceIn(0, pageCount - 1)
+            if (pageRepository.peek(newScript, targetPage) == null &&
+                pageRepository.load(newScript, targetPage) == null
+            ) {
+                return@launch
+            }
+            // Invalidate old-page layout callbacks and position saves before writing.
+            scriptGeneration.intValue += 1
+            layoutMap.clear()
+            pendingAnchor = targetPage to 0
+            baselinePage = targetPage
+            visiblePage = targetPage
+            persist(ReadingEngine.setScript(stateRef.value, newScript))
+        }
     }
 
     BackHandler {
@@ -379,6 +439,8 @@ fun ReaderRoute(
                     KhatmComplete(onStartNewCycle = ::startNewCycle)
                 }
             } else {
+                val activeScript = state.script
+                val activeGeneration = scriptGeneration.intValue
                 LazyColumn(
                     state = listState,
                     modifier = Modifier
@@ -389,17 +451,26 @@ fun ReaderRoute(
                     items(pageCount, key = { it }) { index ->
                         val page = firstPage + index
                         val asset by produceState<PageAsset?>(
-                            initialValue = pageRepository.peek(page),
+                            initialValue = pageRepository.peek(activeScript, page),
+                            activeScript,
                             page,
                         ) {
-                            value = pageRepository.peek(page) ?: pageRepository.load(page)
+                            value = pageRepository.peek(activeScript, page)
+                                ?: pageRepository.load(activeScript, page)
                         }
                         PageTextItem(
                             page = page,
                             asset = asset,
                             textSizeSp = state.textSizeSp,
+                            script = activeScript,
                             font = state.font,
-                            onLayout = { p, layout ->
+                            generation = activeGeneration,
+                            onLayout = onLayout@{ p, gen, layout ->
+                                if (gen != scriptGeneration.intValue ||
+                                    stateRef.value.script != activeScript
+                                ) {
+                                    return@onLayout
+                                }
                                 layoutMap[p] = layout
                                 if (p == startPage && initialLayout == null) {
                                     initialLayout = layout
@@ -441,6 +512,8 @@ fun ReaderRoute(
                 textSizeSp = pendingTextSize,
                 onTextSizeChange = { pendingTextSize = TextSize.clamp(it) },
                 onTextSizeCommit = ::applyTextSize,
+                script = state.script,
+                onScriptChange = ::applyScript,
                 font = state.font,
                 onFontChange = ::applyFont,
                 onDone = { closePanel() },
@@ -493,14 +566,16 @@ private fun PageTextItem(
     page: Int,
     asset: PageAsset?,
     textSizeSp: Int,
+    script: QuranScript,
     font: MushafFont,
-    onLayout: (Int, TextLayoutResult) -> Unit,
+    generation: Int,
+    onLayout: (Int, Int, TextLayoutResult) -> Unit,
 ) {
     val text = remember(asset) { asset?.compose()?.text }
     val style = TextStyle(
-        fontFamily = MushafFamilies[font] ?: MushafFamilies.getValue(MushafFont.DEFAULT),
+        fontFamily = quranFontFamily(script, font),
         fontSize = textSizeSp.sp,
-        lineHeight = (textSizeSp * LINE_HEIGHT_MULTIPLIER).sp,
+        lineHeight = (textSizeSp * lineHeightMultiplier(script)).sp,
         color = Tokens.ReaderInk,
         textAlign = TextAlign.Start,
         textDirection = TextDirection.Rtl,
@@ -518,7 +593,7 @@ private fun PageTextItem(
                 style = style,
                 softWrap = true,
                 modifier = Modifier.fillMaxWidth(),
-                onTextLayout = { result -> onLayout(page, result) },
+                onTextLayout = { result -> onLayout(page, generation, result) },
             )
         }
     }
@@ -674,6 +749,8 @@ private fun DisplaySheet(
     textSizeSp: Int,
     onTextSizeChange: (Int) -> Unit,
     onTextSizeCommit: (Int) -> Unit,
+    script: QuranScript,
+    onScriptChange: (QuranScript) -> Unit,
     font: MushafFont,
     onFontChange: (MushafFont) -> Unit,
     onDone: () -> Unit,
@@ -705,11 +782,12 @@ private fun DisplaySheet(
                 .background(Tokens.SurfaceRaised, sheetShape)
                 .border(1.dp, Tokens.BorderSubtle, sheetShape)
                 .pointerInput(Unit) { detectTapGestures { } }
-                .padding(horizontal = 20.dp, vertical = 14.dp)
                 .semantics { contentDescription = "Display settings" },
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -734,144 +812,229 @@ private fun DisplaySheet(
                     )
                 }
             }
-
-            Spacer(Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+            Column(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 14.dp),
             ) {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = "Dimmer",
+                        color = Tokens.TextPrimary,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                    )
+                    Text(
+                        text = "${(dimmer * 100).roundToInt()}%",
+                        color = Tokens.TextSecondary,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SunIcon(tint = Tokens.TextSecondary)
+                    Slider(
+                        value = dimmer,
+                        onValueChange = { onDimmerChange(it.coerceIn(BRIGHTNESS_MIN_FRACTION, 1f)) },
+                        valueRange = BRIGHTNESS_MIN_FRACTION..1f,
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics { contentDescription = "Dimmer brightness" },
+                        colors = sliderColors,
+                    )
+                    SunIcon(tint = Tokens.TextPrimary)
+                }
+
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = "Text size",
+                        color = Tokens.TextPrimary,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                    )
+                    Text(
+                        text = "${textSizeSp}sp",
+                        color = Tokens.TextSecondary,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    StepButton(
+                        label = "\u2212",
+                        description = "Decrease text size",
+                        enabled = textSizeSp > TextSize.MIN_SP,
+                        onClick = {
+                            val next = TextSize.clamp(textSizeSp - TextSize.STEP_SP)
+                            onTextSizeChange(next)
+                            onTextSizeCommit(next)
+                        },
+                    )
+                    Slider(
+                        value = textSizeSp.toFloat(),
+                        onValueChange = { onTextSizeChange(TextSize.clamp(it.roundToInt())) },
+                        onValueChangeFinished = { onTextSizeCommit(textSizeSp) },
+                        valueRange = TextSize.MIN_SP.toFloat()..TextSize.MAX_SP.toFloat(),
+                        steps = ((TextSize.MAX_SP - TextSize.MIN_SP) / TextSize.STEP_SP) - 1,
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics { contentDescription = "Text size" },
+                        colors = sliderColors,
+                    )
+                    StepButton(
+                        label = "+",
+                        description = "Increase text size",
+                        enabled = textSizeSp < TextSize.MAX_SP,
+                        onClick = {
+                            val next = TextSize.clamp(textSizeSp + TextSize.STEP_SP)
+                            onTextSizeChange(next)
+                            onTextSizeCommit(next)
+                        },
+                    )
+                }
+
+                Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "Dimmer",
+                    text = "Script",
                     color = Tokens.TextPrimary,
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
                 )
-                Text(
-                    text = "${(dimmer * 100).roundToInt()}%",
-                    color = Tokens.TextSecondary,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                )
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                SunIcon(tint = Tokens.TextSecondary)
-                Slider(
-                    value = dimmer,
-                    onValueChange = { onDimmerChange(it.coerceIn(BRIGHTNESS_MIN_FRACTION, 1f)) },
-                    valueRange = BRIGHTNESS_MIN_FRACTION..1f,
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics { contentDescription = "Dimmer brightness" },
-                    colors = sliderColors,
-                )
-                SunIcon(tint = Tokens.TextPrimary)
-            }
+                Spacer(Modifier.height(8.dp))
+                Column(
+                    modifier = Modifier.selectableGroup(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    QuranScript.entries.forEach { option ->
+                        val selected = option == script
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .background(if (selected) Tokens.AccentSoft else Tokens.Surface, CardShape)
+                                .border(
+                                    1.dp,
+                                    if (selected) Tokens.Accent else Tokens.BorderStrong,
+                                    CardShape,
+                                )
+                                .selectable(
+                                    selected = selected,
+                                    role = Role.RadioButton,
+                                    onClick = { onScriptChange(option) },
+                                )
+                                .padding(horizontal = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = option.label,
+                                color = Tokens.TextPrimary,
+                                fontSize = 15.sp,
+                                lineHeight = 20.sp,
+                            )
+                            if (selected) {
+                                CheckIcon(tint = Tokens.Accent)
+                            }
+                        }
+                    }
+                }
 
-            Spacer(Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
+                Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "Text size",
+                    text = "Arabic font",
                     color = Tokens.TextPrimary,
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
                 )
-                Text(
-                    text = "${textSizeSp}sp",
-                    color = Tokens.TextSecondary,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                )
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                StepButton(
-                    label = "\u2212",
-                    description = "Decrease text size",
-                    enabled = textSizeSp > TextSize.MIN_SP,
-                    onClick = {
-                        val next = TextSize.clamp(textSizeSp - TextSize.STEP_SP)
-                        onTextSizeChange(next)
-                        onTextSizeCommit(next)
-                    },
-                )
-                Slider(
-                    value = textSizeSp.toFloat(),
-                    onValueChange = { onTextSizeChange(TextSize.clamp(it.roundToInt())) },
-                    onValueChangeFinished = { onTextSizeCommit(textSizeSp) },
-                    valueRange = TextSize.MIN_SP.toFloat()..TextSize.MAX_SP.toFloat(),
-                    steps = ((TextSize.MAX_SP - TextSize.MIN_SP) / TextSize.STEP_SP) - 1,
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics { contentDescription = "Text size" },
-                    colors = sliderColors,
-                )
-                StepButton(
-                    label = "+",
-                    description = "Increase text size",
-                    enabled = textSizeSp < TextSize.MAX_SP,
-                    onClick = {
-                        val next = TextSize.clamp(textSizeSp + TextSize.STEP_SP)
-                        onTextSizeChange(next)
-                        onTextSizeCommit(next)
-                    },
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = "Arabic font",
-                color = Tokens.TextPrimary,
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
-            )
-            Spacer(Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MushafFont.entries.forEach { option ->
-                    val selected = option == font
+                Spacer(Modifier.height(8.dp))
+                if (script == QuranScript.INDOPAK) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
-                            .background(if (selected) Tokens.AccentSoft else Tokens.Surface, CardShape)
-                            .border(
-                                1.dp,
-                                if (selected) Tokens.Accent else Tokens.BorderStrong,
-                                CardShape,
-                            )
-                            .clickable(role = Role.Button) { onFontChange(option) }
-                            .padding(horizontal = 14.dp),
+                            .background(Tokens.AccentSoft, CardShape)
+                            .border(1.dp, Tokens.Accent, CardShape)
+                            .padding(horizontal = 14.dp)
+                            .semantics(mergeDescendants = true) {
+                                contentDescription = "KFGQPC Nastaleeq, selected, only Indo-Pak font"
+                                selected = true
+                            },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                            text = option.label,
+                            text = "KFGQPC Nastaleeq",
                             color = Tokens.TextPrimary,
                             fontSize = 15.sp,
                             lineHeight = 20.sp,
                         )
-                        if (selected) {
-                            CheckIcon(tint = Tokens.Accent)
+                        CheckIcon(tint = Tokens.Accent)
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.selectableGroup(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        MushafFont.entries.forEach { option ->
+                            val selected = option == font
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .background(if (selected) Tokens.AccentSoft else Tokens.Surface, CardShape)
+                                    .border(
+                                        1.dp,
+                                        if (selected) Tokens.Accent else Tokens.BorderStrong,
+                                        CardShape,
+                                    )
+                                    .selectable(
+                                        selected = selected,
+                                        role = Role.RadioButton,
+                                        onClick = { onFontChange(option) },
+                                    )
+                                    .padding(horizontal = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = option.label,
+                                    color = Tokens.TextPrimary,
+                                    fontSize = 15.sp,
+                                    lineHeight = 20.sp,
+                                )
+                                if (selected) {
+                                    CheckIcon(tint = Tokens.Accent)
+                                }
+                            }
                         }
                     }
                 }
+                Spacer(Modifier.height(16.dp))
             }
-            Spacer(Modifier.height(16.dp))
         }
     }
 }

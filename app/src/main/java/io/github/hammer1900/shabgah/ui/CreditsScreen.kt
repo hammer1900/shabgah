@@ -57,6 +57,18 @@ fun CreditsScreen(
 
                 Spacer(Modifier.height(22.dp))
                 CreditSection(
+                    title = "Quranpedia — Hafs Nastaliq text",
+                    lines = listOf(
+                        "Indo-Pak Quran text (KFGQPC Hafs Nastaliq), 114 surahs, 6,236 ayat. Dump version 2026-12-16.",
+                        "Used verbatim. Shabgah adds only the documented basmalah prefix at surah openings and its own ayah markers.",
+                        "Licence: free to use in apps; Quranpedia.net is credited with its link and dump version. Data is provided as-is and is continuously corrected upstream.",
+                    ),
+                )
+                Spacer(Modifier.height(6.dp))
+                LinkText("https://quranpedia.net/") { uriHandler.openUri("https://quranpedia.net/") }
+
+                Spacer(Modifier.height(22.dp))
+                CreditSection(
                     title = "quran-meta",
                     lines = listOf(
                         "Page and Juz boundaries for the 604-page Madani mushaf.",
@@ -72,12 +84,17 @@ fun CreditsScreen(
                 CreditSection(
                     title = "Arabic fonts",
                     lines = listOf(
-                        "Noto Naskh Arabic — Copyright 2019-2020 Google LLC. License: SIL Open Font License 1.1.",
-                        "Amiri Quran — Copyright 2010-2022 The Amiri Project Authors. License: SIL Open Font License 1.1.",
-                        "Scheherazade New — Copyright 1994-2026 SIL Global. License: SIL Open Font License 1.1.",
+                        "KFGQPC Nastaleeq (Indo-Pak default) — Copyright (c) 2010 King Fahd Glorious Quran Printing Complex (KFGQPC). Embedded EULA permits free use, copying and distribution of the unmodified font; shipped unmodified and unsubsetted.",
+                        "Noto Naskh Arabic (Uthmani) — Copyright 2019-2020 Google LLC. License: SIL Open Font License 1.1.",
+                        "Amiri Quran (Uthmani) — Copyright 2010-2022 The Amiri Project Authors. License: SIL Open Font License 1.1.",
+                        "Scheherazade New (Uthmani) — Copyright 1994-2026 SIL Global. License: SIL Open Font License 1.1.",
                     ),
                 )
                 Spacer(Modifier.height(6.dp))
+                LinkText("http://fonts.qurancomplex.gov.sa/") {
+                    uriHandler.openUri("http://fonts.qurancomplex.gov.sa/")
+                }
+                Spacer(Modifier.height(4.dp))
                 LinkText("https://www.amirifont.org/") {
                     uriHandler.openUri("https://www.amirifont.org/")
                 }
@@ -86,7 +103,7 @@ fun CreditsScreen(
                 CreditSection(
                     title = "Page layout",
                     lines = listOf(
-                        "Page, Juz and ayah boundaries follow the standard 604-page Madani mushaf. Text is flowed naturally on your device; stored line breaks are layout metadata only and are not a claim of exact printed KFGQPC line positions.",
+                        "Page, Juz and ayah boundaries follow the standard 604-page Madani mushaf for both Indo-Pak and Uthmani scripts. Text is flowed naturally on your device; stored line breaks are layout metadata only and are not a claim of exact printed KFGQPC line positions.",
                         "Full licence texts are included with this app.",
                     ),
                 )

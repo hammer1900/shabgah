@@ -176,3 +176,14 @@ fills and never the only indicator of state.
   screen-split code and tests are replaced rather than patched.
 - Font comfort and any additional Arabic face remain subject to the TECNO
   dark-room test and licence verification.
+
+**Amended 2026-12-16 (ADR 0007, dual script).** The Display panel adds a
+`Script` selector (Indo-Pak default / Uthmani) above `Arabic font`; the font
+list is filtered by active script (Indo-Pak lone selected row `KFGQPC
+Nastaleeq`; Uthmani keeps the three OFL faces) and sheet content scrolls on
+small/landscape screens. Reader Arabic uses the active script's text asset and
+font: Indo-Pak = Quranpedia Hafs Nastaliq + KFGQPC Nastaleeq, line-height
+2.05×, Arabic-Indic digit medallion markers; Uthmani unchanged with
+line-height 1.7× and `FD3F…FD3E` markers. Everything else in ADR 0006
+(palette, navigation, continuous scroll, counting, relative dimmer, 48dp and
+accessibility rules) stays. Uthmani crispness remains for a later pass.

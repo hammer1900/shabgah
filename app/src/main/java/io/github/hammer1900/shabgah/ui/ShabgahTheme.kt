@@ -39,6 +39,8 @@ val MushafFamilies: Map<MushafFont, FontFamily> = mapOf(
     MushafFont.SCHEHERAZADE to FontFamily(Font(R.font.scheherazade_new)),
 )
 
+val KfgqpcNastaleeqFamily: FontFamily = FontFamily(Font(R.font.kfgqpc_nastaleeq))
+
 val SansFontFamily: FontFamily = FontFamily(
     Font(
         R.font.source_sans_3,

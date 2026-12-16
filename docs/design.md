@@ -55,17 +55,19 @@ Do not put "Tahajjud" or a package name in product UI.
   tracked caps.
 - **Scale:** screen title 32/28sp; card title 20/26sp; body 16/24sp; controls
   14/20sp; meta 13/18sp. No ad-hoc sizes.
-- **Arabic scripts and fonts:** user decision 2026-12-16 — the app defaults to
-  **Indo-Pak encoding** for the first user and offers **both Indo-Pak and
-  Uthmani** scripts selectable in the Display panel, like quran.com. Current
-  code still ships Uthmani-only Tanzil text + Noto/Amiri/Scheherazade
-  (provisional); next thread adds the licence-cleared Indo-Pak text/font and
-  the script switch. Uthmani should move toward KFGQPC Uthmanic Hafs
-  typography (embedded EULA permits unmodified redistribution with credit) and
-  tighter/justified layout; QPC V2 page-glyph fonts are not ship-ready
-  (licence/data/size). Ahsanul Bayan fonts need permission. Text size persists
-  globally; text is never edited, dropped or shrunk to fit; no pre-broken
-  display lines.
+- **Arabic scripts and fonts:** ADR 0007 — default **Indo-Pak** (`QuranScript.
+  INDOPAK`) for fresh installs and migrated v1/v2 state, with **Uthmani**
+  selectable. Both scripts share the standard 604-page Madani page/Juz/ayah
+  mapping (script/look only, not the source's 610-page print pagination).
+  Indo-Pak: pinned Quranpedia KFGQPC Hafs Nastaliq text (dump 2026-12-16) with
+  unmodified KFGQPC Nastaleeq font, ligature medallion ayah markers (Arabic-Indic
+  digits), line-height 2.05×; Uthmani: Tanzil Uthmani + Noto Naskh / Amiri
+  Quran / Scheherazade New, line-height 1.7×, unchanged FD3F…FD3E markers.
+  Text size persists globally (20–44sp, default 30); text is never edited,
+  dropped or shrunk to fit; no pre-broken display lines (stored line slots are
+  metadata only). Uthmani crispness (KFGQPC Uthmanic Hafs + typography tuning)
+  remains a separate later pass; QPC V2 page-glyph fonts are not ship-ready.
+  Ahsanul Bayan fonts need permission.
 
 ## Layout and components
 
@@ -136,10 +138,20 @@ Do not put "Tahajjud" or a package name in product UI.
   persisted.
 - **Text size:** labeled slider or decrease/increase with visible value,
   applied on release/Done, persisted globally.
-- **Arabic font:** a short list of license-cleared options, selected state
-  shown by accent + check/label. Default set after the TECNO dark-room test.
-  No colour picker, no settings screen.
-- All controls ≥48dp with visible labels and values.
+- **Script:** `Script` section above `Arabic font` with two 48dp selectable rows
+  `Indo-Pak` and `Uthmani` (radio/selected semantics, accent-soft fill + accent
+  border + check; not colour alone). Applies immediately and persists; keeps
+  the current page, resets character offsets to 0 (both tracks), changes no
+  counts. Target page asset loaded before commit; abort if missing.
+- **Arabic font:** script-filtered list of license-cleared options, selected
+  state shown by accent + check/label. Indo-Pak has one font, shown as a lone
+  non-interactive selected row `KFGQPC Nastaleeq` (accessible selected label);
+  Uthmani shows Noto Naskh / Amiri Quran / Scheherazade New as radio rows.
+  Sheet scrolls below a pinned Display/Done header on small/landscape screens
+  so Done/back/scrim stay always available. No colour picker, no settings
+  screen.
+- All controls ≥48dp with visible labels and values, 8dp minimum gaps; closing
+  by Done/back/scrim keeps the immediately applied Script/font choice.
 
 ### Choose Juz
 
@@ -167,8 +179,11 @@ Do not put "Tahajjud" or a package name in product UI.
 
 ### Credits / Duas / Witr
 
-- Credits detail lists Tanzil attribution + tanzil.net link, quran-meta MIT
-  notice, font notices and checksums; back returns to Progress.
+- Credits detail lists Tanzil attribution + tanzil.net link, Quranpedia
+  Hafs Nastaliq credit (dump version 2026-12-16) + quranpedia.net link,
+  quran-meta MIT notice, KFGQPC Nastaleeq/EULA credit + qurancomplex link and
+  Uthmani font notices; offline app, no network permission; full licence
+  texts are bundled under `assets/licenses/`; back returns to Progress.
 - Duas/Witr remain pending confirmed Arabic text; Witr screen stays title +
   Arabic + back, no translation/transliteration/source lines. The global text
   size applies; dua overflow scrolls vertically.

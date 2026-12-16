@@ -6,6 +6,7 @@ import io.github.hammer1900.shabgah.domain.MushafFont
 import io.github.hammer1900.shabgah.domain.NightCounts
 import io.github.hammer1900.shabgah.domain.PageBitset
 import io.github.hammer1900.shabgah.domain.Place
+import io.github.hammer1900.shabgah.domain.QuranScript
 import io.github.hammer1900.shabgah.domain.TextSize
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -38,6 +39,7 @@ object StateCodec {
             put("khatmLatched", state.khatmLatched)
             put("textSizeSp", state.textSizeSp)
             put("font", state.font.name)
+            put("script", state.script.name)
             put("plan", state.plan.name)
             put(
                 "planStartNight",
@@ -60,30 +62,43 @@ object StateCodec {
             val root = Json.parseToJsonElement(raw).jsonObject
             val version = root.getValue("schemaVersion").jsonPrimitive.int
             if (version > AppState.SCHEMA_VERSION) throw UnsupportedSchemaException(version)
-            if (version != AppState.SCHEMA_VERSION && version != LEGACY_SCHEMA) {
+            if (version !in LEGACY_SCHEMA..AppState.SCHEMA_VERSION) {
                 throw CorruptStateException("Unsupported state version $version")
             }
+            val legacy = version < 2
             val place = Place(
                 page = root.getValue("placePage").jsonPrimitive.int,
-                offset = when {
-                    version >= 2 -> root.getValue("placeOffset").jsonPrimitive.int
-                    else -> 0
+                // v1 had no offsets; v2 offsets are into Uthmani text and the
+                // v2 -> v3 migration switches to Indo-Pak, so both offsets reset.
+                offset = if (version >= AppState.SCHEMA_VERSION) {
+                    root.getValue("placeOffset").jsonPrimitive.int
+                } else {
+                    0
                 },
             )
             val alKahf = Place(
                 page = root.getValue("alKahfPage").jsonPrimitive.int,
-                offset = when {
-                    version >= 2 -> root.getValue("alKahfOffset").jsonPrimitive.int
-                    else -> 0
+                offset = if (version >= AppState.SCHEMA_VERSION) {
+                    root.getValue("alKahfOffset").jsonPrimitive.int
+                } else {
+                    0
                 },
             )
             val bits = PageBitset.fromHex(root.getValue("completedPagesHex").jsonPrimitive.content)
             val latched = root.getValue("khatmLatched").jsonPrimitive.content.toBooleanStrict()
             val textSize = TextSize.clamp(root.getValue("textSizeSp").jsonPrimitive.int)
-            val font = if (version >= 2) {
+            val font = if (!legacy) {
                 MushafFont.fromName(root["font"]?.jsonPrimitive?.contentOrNullSafe())
             } else {
                 MushafFont.DEFAULT
+            }
+            val script = if (version >= 3) {
+                val name = root["script"]?.jsonPrimitive?.contentOrNullSafe()
+                QuranScript.fromName(name)
+                    ?: throw CorruptStateException("Missing or unknown state script: $name")
+            } else {
+                // v1/v2 only had Uthmani text; the migration opens the default Indo-Pak script.
+                QuranScript.INDOPAK
             }
             val plan = KhatmPlan.valueOf(root.getValue("plan").jsonPrimitive.content)
             val planStartNight = root["planStartNight"]?.takeUnless { it is JsonNull }?.jsonPrimitive?.content
@@ -102,6 +117,7 @@ object StateCodec {
                 khatmLatched = latched,
                 textSizeSp = textSize,
                 font = font,
+                script = script,
                 nights = nights,
                 plan = plan,
                 planStartNight = planStartNight,

@@ -11,11 +11,39 @@ text. App name: Shabgah.
 
 **Place** (or **saved position**):
 The single reading position persisted by the app: the last scroll position
-(expressed as page plus content offset, derived from the current layout). The
-Continue card opens it. Choosing a Juz from Choose Juz moves the position to
-that Juz's start but credits no skipped pages. Changing text size, font or
-rotation preserves the position and never completes a page.
+(expressed as page plus character offset into the active script's composed page
+text). The Continue card opens it. Choosing a Juz from Choose Juz moves the
+position to that Juz's start but credits no skipped pages. Changing text size,
+font or rotation preserves the position and never completes a page. Switching
+script keeps the page in both tracks but resets the character offsets to 0
+(offsets are script-specific) and never changes counts.
 _Avoid_: Preview, second place, bookmark that the user must manage
+
+**Script**:
+The Quran text encoding/orthography selected in Display: **Indo-Pak** (default)
+or **Uthmani**. Both use the same standard 604-page Madani page, Juz, ayah and
+Al-Kahf boundaries; this is script/look only, not the printed Indo-Pak 610-page
+pagination. Indo-Pak uses the pinned Quranpedia KFGQPC Hafs Nastaliq text and
+the unmodified KFGQPC Nastaleeq font; Uthmani uses pinned Tanzil Uthmani text
+with its three OFL fonts. Script choice is global and persisted (schema v3).
+_Avoid_: translation, riwayat, changing page/Juz mapping per script
+
+**Ayah marker**:
+Typographic end-of-ayah marker inserted by the reader at stored ayah-end
+offsets (never part of the source text and never a separate ayat count).
+Uthmani keeps U+FD3F + Arabic-Indic digits + U+FD3E. Indo-Pak uses Arabic-Indic
+digits alone, which KFGQPC Nastaleeq draws as ornamented number medallions.
+
+**Display panel**:
+The bottom sheet opened by the labeled `Display` control: scrim, `Done`,
+back/tap-outside closes. Contains the relative `Dimmer` brightness row, text
+size control (visible value, applies on release/Done), `Script` selector
+(Indo-Pak / Uthmani) and a script-filtered `Arabic font` list (Uthmani: Noto
+Naskh, Amiri Quran, Scheherazade New; Indo-Pak: KFGQPC Nastaleeq shown as lone
+selected info), and no colour picker or settings screen. Content scrolls on
+small/landscape screens. Brightness is relative to system brightness and
+restores on leaving; script/font/size persist.
+_Avoid_: settings screen, hidden sun button, absolute brightness override
 
 **Reader**:
 The immersive continuous-scroll view for the Quran or Al-Kahf. Native vertical
@@ -25,14 +53,6 @@ pages left and a thin accent progress bar. No tap zones, carets, horizontal
 page turns, Preview mode or overlay banners. Stays awake; system bars restore
 on leaving.
 _Avoid_: mushaf page mode, pager, reading view with hidden gestures
-
-**Display panel**:
-The bottom sheet opened by the labeled `Display` control: scrim, `Done`,
-back/tap-outside closes. Contains the relative `Dimmer` brightness row, text
-size control (visible value, applies on release/Done), licensed Arabic font
-choice, and no colour picker or settings screen. Brightness is relative to
-system brightness and restores on leaving; font/size persist.
-_Avoid_: settings screen, hidden sun button, absolute brightness override
 
 **Dimmer**:
 The brightness row label in the Display panel. 100% equals the phone's current
@@ -51,8 +71,8 @@ _Avoid_: page "verified read", page turned by tap
 ### Quran navigation
 
 **Juz**:
-One of the 30 divisions of the 604-page Madani mushaf. UI word is Juz, never
-Para. Page ranges: Juz 1 1–21; Juz 2 22–41; Juz 3 42–61; Juz 4 62–81; Juz 5
+One of the 30 divisions of the 604-page Madani mushaf (shared by both scripts).
+UI word is Juz, never Para. Page ranges: Juz 1 1–21; Juz 2 22–41; Juz 3 42–61; Juz 4 62–81; Juz 5
 82–101; Juz 6 102–120; Juz 7 121–141; Juz 8–9 142–181; Juz 10 182–200; Juz 11
 201–221; Juz 12–29 222–581; Juz 30 582–604. Four shared pages start a Juz
 partway down (62, 121, 201, 502) and are assigned to the later Juz.

@@ -1,18 +1,28 @@
 #!/usr/bin/env python3
 """Validate the generated Shabgah Quran assets and their source/licence gates.
 
-Checks:
+ADR 0007 (dual script) checks:
 - pinned Tanzil Uthmani v1.1 text: 114 surahs, 6236 ayat, copyright block
+- pinned Quranpedia Hafs Nastaliq dump (version 2026-12-16): 114 surahs,
+  6236 ayat, contiguous numbering, no forbidden marker chars (U+0660-0669,
+  U+06DD, U+FD3E/FD3F, PUA), basmalah rules (112 prepends; not surah 1 or 9;
+  27:30 in-text basmalah untouched), KFGQPC cmap covers every source char plus
+  all Arabic-Indic digits used by markers
 - quran-meta Hafs lists: 604 pages, 30 Juz, Surah boundaries
-- corrected page-based Juz table in domain/JuzPages.kt (all 30 ranges/counts,
-  shared pages 62/121/201/502 assigned to later Juz, shared boundaries)
+- corrected page-based Juz table in domain/JuzPages.kt
 - Al-Kahf track pages 293-304 and p293/p304 boundaries
 - canonical pages 62-69 = 62 ayat
-- every generated page: 1..604, <=15 logical line slots, ayah end offsets,
-  exact verbatim reconstruction of the page's Tanzil text tokens
-- manifest and source checksums match pinned files
-- licence notices are present
-- total text/layout/font/licence asset size <=10 MB (uncompressed and gzip)
+- for each script (uthmani, indopak): 604 page files, schema 2 + script field,
+  page/juz fields, <=15 logical line slots, ayahEnds exact line/offset match,
+  verbatim token reconstruction against that script's source, composed text
+  with inserted script-specific markers, 6236 ayah ends
+- cross-script: same page/Juz mapping and same ordered (surah, ayah) per page
+  (character offsets are per script)
+- manifest schema 2 and source checksums match pinned files (incl. .otf)
+- licence notices are present and complete
+- total text/layout/font/licence asset size is reported (no hard cap; keep
+  the app lightweight but do not block useful features over a few MB),
+  including both page sets and the .otf font; unexpected files fail
 """
 
 from __future__ import annotations
@@ -23,6 +33,8 @@ import json
 import sys
 from pathlib import Path
 
+from fontTools.ttLib import TTFont
+
 from quran_common import (
     AL_KAHF_END_PAGE,
     AL_KAHF_START_PAGE,
@@ -30,21 +42,33 @@ from quran_common import (
     CANONICAL_TOTAL_PAGES,
     CHECKSUMS_PATH,
     FONT_SOURCE,
+    FONTS_DIR,
+    KFGQPC_FONT_SOURCE,
     LICENSES_DIR,
     MANIFEST_PATH,
     MAX_LINE_SLOTS,
     MUSHAF_FONT_SOURCES,
-    PAGES_DIR,
+    QURAN_DIR,
+    QURAN_META_SOURCE,
+    QURANPEDIA_SOURCE,
+    QURANPEDIA_VERSION,
     REPO_ROOT,
+    SCRIPT_PAGES_DIRS,
+    SCRIPTS,
+    TANZIL_SOURCE,
     UI_FONT_SOURCES,
     ValidationError,
+    effective_quranpedia_ayat,
     juz_of_page,
     page_ayat,
+    parse_quranpedia,
+    script_marker_text,
     sha256_file,
     validate_source_invariants,
 )
 
-ASSET_BUDGET_BYTES = 10 * 1024 * 1024
+PAGE_SCHEMA_VERSION = 2
+MANIFEST_SCHEMA_VERSION = 2
 
 
 def check(condition: bool, message: str) -> None:
@@ -52,44 +76,139 @@ def check(condition: bool, message: str) -> None:
         raise ValidationError(message)
 
 
-def validate_pages(
+def compose_page_text(
+    lines: list[str],
+    ayah_ends: list[dict[str, object]],
+    script: str,
+) -> str:
+    """Mirror of Kotlin domain/PageText.kt composePageText for validation."""
+    by_line: dict[int, list[dict[str, object]]] = {}
+    for end in ayah_ends:
+        by_line.setdefault(int(end["line"]), []).append(end)
+    builder = ""
+    for line_index, line in enumerate(lines):
+        line_ends = sorted(by_line.get(line_index, []), key=lambda e: int(e["offset"]))
+        cursor = 0
+        for end in line_ends:
+            offset = max(cursor, min(int(end["offset"]), len(line)))
+            builder += line[cursor:offset]
+            if builder and builder[-1] != " ":
+                builder += " "
+            builder += script_marker_text(script, int(end["ayah"]))
+            cursor = offset
+        if cursor < len(line):
+            builder += line[cursor:]
+        if line_index != len(lines) - 1:
+            builder += " "
+    return builder
+
+
+def expected_composed_text(
+    ayahs: list[tuple[int, int]],
     ayat: dict[tuple[int, int], str],
-    meta: dict[str, object],
+    script: str,
+) -> str:
+    tokens: list[str] = []
+    for surah, ayah in ayahs:
+        words = ayat[(surah, ayah)].split(" ")
+        tokens.extend(words)
+        tokens.append(script_marker_text(script, ayah))
+    return " ".join(tokens)
+
+
+def validate_indopak_source(parsed: dict[str, object]) -> tuple[dict[tuple[int, int], str], int]:
+    source = parsed["ayat"]
+    assert isinstance(source, dict)
+    basmalah = str(parsed["basmalah"])
+    basmalah_tokens = basmalah.split(" ")
+    prepends = [
+        key for key, text in source.items()
+        if key[1] == 1 and key[0] not in (1, 9)
+    ]
+    check(len(prepends) == 112, f"Expected 112 basmalah prepends, found {len(prepends)}")
+    check(source[(1, 1)] == basmalah, "Quranpedia 1:1 basmalah drifted")
+    check(not source[(9, 1)].startswith(basmalah), "Surah 9:1 must not be prefixed")
+    check(
+        source[(27, 30)].startswith("اِنَّهٗ مِنْ سُلَيْمٰنَ") and basmalah in source[(27, 30)],
+        "Quranpedia 27:30 in-text basmalah changed",
+    )
+    effective = effective_quranpedia_ayat(parsed)
+    for surah, ayah in prepends:
+        check(
+            effective[(surah, ayah)].startswith(basmalah + " "),
+            f"Missing basmalah prefix at {surah}:{ayah}",
+        )
+        check(
+            not effective[(surah, ayah)].startswith(basmalah + " " + basmalah),
+            f"Double basmalah prefix at {surah}:{ayah}",
+        )
+    check(
+        effective[(1, 1)] == basmalah and effective[(27, 30)] == source[(27, 30)],
+        "1:1 or 27:30 was modified by prefixing",
+    )
+    # 112 prefixes + 1:1 + 27:30 = 114 occurrences of the exact basmalah phrase.
+    occurrences = sum(
+        text.count(basmalah) for text in effective.values()
+    )
+    check(occurrences == 114, f"Expected 114 basmalah occurrences, found {occurrences}")
+    # Every source character must be renderable by KFGQPC; source has no
+    # forbidden marker chars/digits (parse_quranpedia already enforces that).
+    font = TTFont(str(KFGQPC_FONT_SOURCE))
+    cmap = set(font.getBestCmap())
+    needed = set("".join(source.values())) | set(" " + "٠١٢٣٤٥٦٧٨٩")
+    missing = sorted(ch for ch in needed if ord(ch) not in cmap)
+    check(not missing, f"KFGQPC font missing glyphs for: {missing}")
+    all_digits = "٠١٢٣٤٥٦٧٨٩"
+    check(all(ord(c) in cmap for c in all_digits), "KFGQPC missing Arabic-Indic digits")
+    check(len(basmalah_tokens) > 0, "Empty basmalah")
+    return effective, len(prepends)
+
+
+def validate_one_script(
+    script: str,
+    ayat: dict[tuple[int, int], str],
+    pages: dict[int, list[tuple[int, int]]],
     ranges: list[tuple[int, int, int]],
-) -> tuple[int, int]:
-    pages = page_ayat(meta)
-    files = sorted(PAGES_DIR.glob("*.json"))
-    check(len(files) == 604, f"Expected 604 page JSON files, found {len(files)}")
+) -> tuple[int, int, dict[int, dict[str, object]], str]:
+    pages_dir = SCRIPT_PAGES_DIRS[script]
+    check(pages_dir.is_dir(), f"{script} pages directory is missing")
+    files = sorted(pages_dir.glob("*.json"))
+    check(len(files) == 604, f"{script}: expected 604 page JSON files, found {len(files)}")
     expected_names = {f"{page:03d}.json" for page in range(1, 605)}
     check(
         {p.name for p in files} == expected_names,
-        "Page asset filenames are not exactly 001.json..604.json",
+        f"{script}: page asset filenames are not exactly 001.json..604.json",
     )
 
     max_lines = 0
     total_ayah_ends = 0
+    records: dict[int, dict[str, object]] = {}
     for page in range(1, 605):
-        path = PAGES_DIR / f"{page:03d}.json"
+        path = pages_dir / f"{page:03d}.json"
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
         except Exception as exc:
-            raise ValidationError(f"Page {page} JSON parse failed: {exc}") from exc
-        check(record.get("schema") == 1, f"Page {page} has wrong schema")
-        check(record.get("page") == page, f"Page {page} has mismatched page field")
+            raise ValidationError(f"{script} page {page} JSON parse failed: {exc}") from exc
+        check(
+            record.get("schema") == PAGE_SCHEMA_VERSION,
+            f"{script} page {page} has wrong schema",
+        )
+        check(record.get("script") == script, f"{script} page {page} has wrong script field")
+        check(record.get("page") == page, f"{script} page {page} has mismatched page field")
         check(
             record.get("juz") == juz_of_page(ranges, page),
-            f"Page {page} has mismatched juz field",
+            f"{script} page {page} has mismatched juz field",
         )
         lines = record.get("lines")
-        check(isinstance(lines, list) and lines, f"Page {page} has no lines")
+        check(isinstance(lines, list) and lines, f"{script} page {page} has no lines")
         check(
             len(lines) <= MAX_LINE_SLOTS,
-            f"Page {page} has {len(lines)} line slots (max {MAX_LINE_SLOTS})",
+            f"{script} page {page} has {len(lines)} line slots (max {MAX_LINE_SLOTS})",
         )
         max_lines = max(max_lines, len(lines))
         check(
             all(isinstance(line, str) and line and "\n" not in line for line in lines),
-            f"Page {page} has an invalid line string",
+            f"{script} page {page} has an invalid line string",
         )
 
         expected_words: list[str] = []
@@ -98,12 +217,16 @@ def validate_pages(
             words = ayat[(surah, ayah)].split(" ")
             expected_words.extend(words)
             expected_end_tokens.append(((surah, ayah), len(expected_words) - 1))
+        check(
+            all(expected_words) and len(expected_words) > 0,
+            f"{script} page {page} has empty ayah text",
+        )
 
         actual_words: list[str] = []
-        token_locations: list[tuple[int, int]] = []  # (line index, char offset after word)
+        token_locations: list[tuple[int, int]] = []
         for line_index, line in enumerate(lines):
             line_words = line.split(" ")
-            check(all(line_words), f"Page {page} line {line_index} has empty token")
+            check(all(line_words), f"{script} page {page} line {line_index} has empty token")
             offset = 0
             for word in line_words:
                 offset += len(word)
@@ -112,7 +235,7 @@ def validate_pages(
                 offset += 1  # separator space
         check(
             actual_words == expected_words,
-            f"Page {page} text tokens do not reconstruct Tanzil text verbatim",
+            f"{script} page {page} text tokens do not reconstruct its source verbatim",
         )
 
         expected_ends = []
@@ -128,38 +251,104 @@ def validate_pages(
             )
         check(
             record.get("ayahEnds") == expected_ends,
-            f"Page {page} ayah end positions do not match its lines/text",
+            f"{script} page {page} ayah end positions do not match its lines/text",
         )
         total_ayah_ends += len(expected_ends)
-    check(total_ayah_ends == 6236, "Page ayah ends do not total 6236")
-    return max_lines, total_ayah_ends
+
+        composed = compose_page_text(lines, expected_ends, script)
+        expected_composed = expected_composed_text(pages[page], ayat, script)
+        check(
+            composed == expected_composed,
+            f"{script} page {page} composed text with markers does not match token order",
+        )
+        check("\n" not in composed and "  " not in composed, f"{script} page {page} composed whitespace invalid")
+        for end in expected_ends:
+            line_text = lines[int(end["line"])]
+            offset = int(end["offset"])
+            check(
+                1 <= offset <= len(line_text),
+                f"{script} page {page} ayah end offset out of range",
+            )
+            marker = script_marker_text(script, int(end["ayah"]))
+            check(
+                marker in composed and composed.count(marker) >= 1,
+                f"{script} page {page} missing marker {marker}",
+            )
+        records[page] = record
+
+    check(total_ayah_ends == 6236, f"{script}: page ayah ends do not total 6236")
+    composed_all = "".join(
+        compose_page_text(
+            records[p]["lines"], records[p]["ayahEnds"], script  # type: ignore[arg-type]
+        )
+        for p in range(1, 605)
+    )
+    aggregate = hashlib.sha256(composed_all.encode("utf-8")).hexdigest()
+    return max_lines, total_ayah_ends, records, aggregate
+
+
+def validate_cross_script(
+    records_by_script: dict[str, dict[int, dict[str, object]]],
+) -> None:
+    uthmani = records_by_script["uthmani"]
+    indopak = records_by_script["indopak"]
+    for page in range(1, 605):
+        u = uthmani[page]
+        k = indopak[page]
+        check(u["juz"] == k["juz"], f"Page {page} Juz differs across scripts")
+        u_ends = [(e["surah"], e["ayah"]) for e in u["ayahEnds"]]  # type: ignore[index]
+        k_ends = [(e["surah"], e["ayah"]) for e in k["ayahEnds"]]  # type: ignore[index]
+        check(
+            u_ends == k_ends,
+            f"Page {page} surah:ayah boundary order differs across scripts",
+        )
+        check(u_ends, f"Page {page} has no ayat")
+    # 604 and 6236 are enforced per script; also check shared page count.
+    check(len(uthmani) == len(indopak) == 604, "Script page counts differ")
 
 
 def validate_manifest_and_checksums() -> None:
     check(MANIFEST_PATH.is_file(), "quran/manifest.json is missing")
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    check(manifest.get("schema") == 1, "Manifest schema is not 1")
+    check(manifest.get("schema") == MANIFEST_SCHEMA_VERSION, "Manifest schema is not 2")
     check(manifest.get("pageCount") == 604, "Manifest pageCount != 604")
     check(manifest.get("juzCount") == 30, "Manifest juzCount != 30")
     check(manifest.get("surahCount") == 114, "Manifest surahCount != 114")
     check(manifest.get("ayahCount") == 6236, "Manifest ayahCount != 6236")
-    check(manifest.get("maxLineSlots") == 15, "Manifest maxLineSlots != 15")
+    check(manifest.get("maxLineSlots") == MAX_LINE_SLOTS, "Manifest maxLineSlots != 15")
+    check(manifest.get("tanzil", {}).get("version") == "1.1", "Manifest does not pin Tanzil v1.1")
     check(
-        manifest.get("tanzil", {}).get("version") == "1.1",
-        "Manifest does not pin Tanzil v1.1",
-    )
-    check(
-        manifest.get("tanzil", {}).get("sha256") == sha256_file(REPO_ROOT / "tools/sources/tanzil/tanzil-uthmani-v1.1.txt"),
+        manifest.get("tanzil", {}).get("sha256") == sha256_file(TANZIL_SOURCE),
         "Tanzil source sha256 mismatch",
     )
     check(
-        manifest.get("quranMeta", {}).get("sha256")
-        == sha256_file(REPO_ROOT / "tools/sources/quran-meta/HafsLists.ts"),
+        manifest.get("quranpedia", {}).get("version") == QURANPEDIA_VERSION,
+        "Manifest does not pin Quranpedia version",
+    )
+    check(
+        manifest.get("quranpedia", {}).get("sha256") == sha256_file(QURANPEDIA_SOURCE),
+        "Quranpedia source sha256 mismatch",
+    )
+    check(
+        manifest.get("quranMeta", {}).get("sha256") == sha256_file(QURAN_META_SOURCE),
         "quran-meta source sha256 mismatch",
+    )
+    check(
+        manifest.get("quranMeta", {}).get("commit")
+        == "a7b9fd09792aa290b8c706c1310ff5a02c528842",
+        "quran-meta commit pin mismatch",
     )
     check(
         manifest.get("font", {}).get("sha256") == sha256_file(FONT_SOURCE),
         "Amiri Quran font sha256 mismatch",
+    )
+    check(
+        manifest.get("kfgqpcFont", {}).get("sha256") == sha256_file(KFGQPC_FONT_SOURCE),
+        "KFGQPC Nastaleeq font sha256 mismatch",
+    )
+    check(
+        manifest.get("kfgqpcFont", {}).get("version") == "0.10",
+        "KFGQPC font version pin mismatch",
     )
     mushaf_fonts = {item["name"]: item for item in manifest.get("mushafFonts", [])}
     for name, path in MUSHAF_FONT_SOURCES.items():
@@ -175,11 +364,18 @@ def validate_manifest_and_checksums() -> None:
             ui_fonts[name].get("sha256") == sha256_file(path),
             f"{name} font sha256 mismatch",
         )
-    check(
-        manifest.get("quranMeta", {}).get("commit")
-        == "a7b9fd09792aa290b8c706c1310ff5a02c528842",
-        "quran-meta commit pin mismatch",
-    )
+    scripts = manifest.get("scripts", {})
+    for script in SCRIPTS:
+        entry = scripts.get(script)
+        check(isinstance(entry, dict), f"Manifest scripts missing {script}")
+        check(
+            entry.get("pagesDir") == f"quran/{script}/pages",
+            f"Manifest pagesDir mismatch for {script}",
+        )
+        check(bool(entry.get("font")) and bool(entry.get("marker")), f"Manifest script metadata incomplete for {script}")
+    measured = manifest.get("layout", {}).get("measuredWith", {})
+    for script in SCRIPTS:
+        check(bool(measured.get(script)), f"Manifest layout.measuredWith missing {script}")
 
     check(CHECKSUMS_PATH.is_file(), "tools/sources/CHECKSUMS.sha256 is missing")
     recorded: dict[str, str] = {}
@@ -189,12 +385,10 @@ def validate_manifest_and_checksums() -> None:
         digest, rel = line.split(None, 1)
         recorded[rel.strip()] = digest
     expected_sources = {
-        "tools/sources/tanzil/tanzil-uthmani-v1.1.txt": REPO_ROOT
-        / "tools/sources/tanzil/tanzil-uthmani-v1.1.txt",
-        "tools/sources/quran-meta/HafsLists.ts": REPO_ROOT
-        / "tools/sources/quran-meta/HafsLists.ts",
-        "tools/sources/quran-meta/LICENSE": REPO_ROOT
-        / "tools/sources/quran-meta/LICENSE",
+        "tools/sources/tanzil/tanzil-uthmani-v1.1.txt": TANZIL_SOURCE,
+        "tools/sources/quranpedia/hafs-nastaliq-2026-12-16.json.gz": QURANPEDIA_SOURCE,
+        "tools/sources/quran-meta/HafsLists.ts": QURAN_META_SOURCE,
+        "tools/sources/quran-meta/LICENSE": REPO_ROOT / "tools/sources/quran-meta/LICENSE",
         "app/src/main/res/font/amiri_quran.ttf": FONT_SOURCE,
         "app/src/main/res/font/noto_naskh_arabic.ttf": MUSHAF_FONT_SOURCES[
             "Noto Naskh Arabic"
@@ -202,16 +396,21 @@ def validate_manifest_and_checksums() -> None:
         "app/src/main/res/font/scheherazade_new.ttf": MUSHAF_FONT_SOURCES[
             "Scheherazade New"
         ],
+        "app/src/main/res/font/kfgqpc_nastaleeq.otf": KFGQPC_FONT_SOURCE,
         "app/src/main/res/font/literata.ttf": UI_FONT_SOURCES["Literata"],
         "app/src/main/res/font/source_sans_3.ttf": UI_FONT_SOURCES["Source Sans 3"],
     }
     for rel, path in expected_sources.items():
         check(rel in recorded, f"Source checksum missing for {rel}")
         check(recorded[rel] == sha256_file(path), f"Source checksum drifted for {rel}")
+    for rel in recorded:
+        check(rel in expected_sources, f"Unexpected checksum entry: {rel}")
 
     for licence in (
         "Tanzil-Quran-Text.txt",
         "quran-meta-MIT.txt",
+        "Quranpedia-Hafs-Nastaliq.txt",
+        "KFGQPC-Nastaleeq-EULA.txt",
         "AmiriQuran-OFL.txt",
         "NotoNaskhArabic-OFL.txt",
         "ScheherazadeNew-OFL.txt",
@@ -243,14 +442,61 @@ def validate_manifest_and_checksums() -> None:
         "SIL OPEN FONT LICENSE" in font_notice and "Amiri" in font_notice,
         "Amiri Quran OFL notice incomplete",
     )
+    quranpedia_notice = (LICENSES_DIR / "Quranpedia-Hafs-Nastaliq.txt").read_text(encoding="utf-8")
+    for needle in (
+        "Quranpedia",
+        "https://quranpedia.net",
+        "2026-12-16",
+        "مصحف حفص نستعليق",
+        "free to use",
+        "as-is",
+        sha256_file(QURANPEDIA_SOURCE),
+    ):
+        check(needle in quranpedia_notice, f"Quranpedia notice lacks {needle!r}")
+    kfgqpc_notice = (LICENSES_DIR / "KFGQPC-Nastaleeq-EULA.txt").read_text(encoding="utf-8")
+    for needle in (
+        "King Fahd Glorious Quran Printing Complex",
+        "ELECTRONIC END-USER LICENSE AGREEMENT",
+        "Permission is hereby granted, Free of Cost",
+        "cannot be Sold",
+        "KFGQPC Nastaleeq",
+        "unmodified",
+        sha256_file(KFGQPC_FONT_SOURCE),
+    ):
+        check(needle in kfgqpc_notice, f"KFGQPC notice lacks {needle!r}")
 
 
 def asset_size_report() -> tuple[int, int]:
-    paths: list[Path] = []
-    paths.extend(sorted(PAGES_DIR.glob("*.json")))
-    paths.append(MANIFEST_PATH)
-    paths.extend(sorted(LICENSES_DIR.glob("*")))
-    paths.extend(sorted((REPO_ROOT / "app" / "src" / "main" / "res" / "font").glob("*.ttf")))
+    # Expected asset tree: manifest + two script page dirs + licences (txt) + fonts.
+    expected_quran = {MANIFEST_PATH}
+    for script in SCRIPTS:
+        for page in range(1, 605):
+            expected_quran.add(SCRIPT_PAGES_DIRS[script] / f"{page:03d}.json")
+    actual_quran = {p for p in QURAN_DIR.rglob("*") if p.is_file()}
+    unexpected = sorted(str(p.relative_to(REPO_ROOT)) for p in actual_quran - expected_quran)
+    missing = sorted(str(p.relative_to(REPO_ROOT)) for p in expected_quran - actual_quran)
+    check(not unexpected, f"Unexpected files under assets/quran: {unexpected[:5]}")
+    check(not missing, f"Missing files under assets/quran: {missing[:5]}")
+    check(not (QURAN_DIR / "pages").exists(), "Legacy single-script quran/pages directory exists")
+
+    font_files = sorted(
+        p for p in FONTS_DIR.rglob("*") if p.is_file() and p.suffix in (".ttf", ".otf")
+    )
+    expected_fonts = {
+        FONT_SOURCE,
+        MUSHAF_FONT_SOURCES["Noto Naskh Arabic"],
+        MUSHAF_FONT_SOURCES["Scheherazade New"],
+        KFGQPC_FONT_SOURCE,
+        UI_FONT_SOURCES["Literata"],
+        UI_FONT_SOURCES["Source Sans 3"],
+    }
+    check(
+        {p for p in font_files} == expected_fonts,
+        "res/font files are not exactly the expected fonts (ttf + otf)",
+    )
+
+    paths: list[Path] = sorted(actual_quran) + sorted(LICENSES_DIR.glob("*"))
+    paths.extend(font_files)
     total = 0
     compressed = 0
     for path in paths:
@@ -259,37 +505,46 @@ def asset_size_report() -> tuple[int, int]:
         data = path.read_bytes()
         total += len(data)
         compressed += len(gzip.compress(data, compresslevel=9))
-    check(total <= ASSET_BUDGET_BYTES, f"Assets exceed 10 MB: {total} bytes")
-    check(compressed <= ASSET_BUDGET_BYTES, f"Compressed assets exceed 10 MB: {compressed} bytes")
     return total, compressed
 
 
 def main() -> int:
-    ayat, meta, ranges = validate_source_invariants()
+    uthmani_ayat, meta, ranges = validate_source_invariants()
+    quranpedia = parse_quranpedia()
+    indopak_ayat, prepends = validate_indopak_source(quranpedia)
     pages = page_ayat(meta)
-    max_lines, total_ends = validate_pages(ayat, meta, ranges)
+
+    results: dict[str, tuple[int, int, dict[int, dict[str, object]], str]] = {}
+    for script, ayat in (("uthmani", uthmani_ayat), ("indopak", indopak_ayat)):
+        results[script] = validate_one_script(script, ayat, pages, ranges)
+    validate_cross_script({s: results[s][2] for s in SCRIPTS})
     validate_manifest_and_checksums()
     total, compressed = asset_size_report()
 
-    aggregate = hashlib.sha256()
-    for path in sorted(PAGES_DIR.glob("*.json")):
-        aggregate.update(path.read_bytes())
-    print("Shabgah Quran asset validation: OK")
-    print(f"  Surahs: {len(meta['surahs'])}  Ayat: {len(ayat)}  Pages: {len(pages)}  Juz: {len(ranges)}")
-    print(f"  Page ayah end markers: {total_ends}")
-    print(f"  Max logical line slots per page: {max_lines} (limit {MAX_LINE_SLOTS})")
+    print("Shabgah Quran asset validation: OK (dual script: uthmani + indopak)")
+    print(
+        f"  Surahs: {len(meta['surahs'])}  Ayat: {len(uthmani_ayat)}  "
+        f"Pages: {len(pages)} per script  Juz: {len(ranges)}"
+    )
+    print(f"  Quranpedia basmalah prepends: {prepends} (surahs 2..114 except 9)")
+    for script in SCRIPTS:
+        max_lines, total_ends, _, aggregate = results[script]
+        print(
+            f"  [{script}] page ayah ends: {total_ends}  max line slots: {max_lines} "
+            f"(limit {MAX_LINE_SLOTS})  composed sha256: {aggregate}"
+        )
     print(
         "  Al-Kahf track: pages "
-        f"{AL_KAHF_START_PAGE}-{AL_KAHF_END_PAGE} (18:1..18:110, 12 pages)"
+        f"{AL_KAHF_START_PAGE}-{AL_KAHF_END_PAGE} (18:1..18:110, 12 pages), shared by both scripts"
     )
     print(
         f"  Canonical pages {CANONICAL_TOTAL_PAGES.start}-{CANONICAL_TOTAL_PAGES.stop - 1}: "
-        f"{sum(len(pages[p]) for p in CANONICAL_TOTAL_PAGES)} ayat (expected {CANONICAL_AYAT})"
+        f"{sum(len(pages[p]) for p in CANONICAL_TOTAL_PAGES)} ayat (expected {CANONICAL_AYAT}), shared"
     )
     print("  Shared boundary pages: 62, 121, 201, 502 (assigned to later Juz)")
-    print(f"  Asset size: {total / 1024:.1f} KiB uncompressed, {compressed / 1024:.1f} KiB gzip (budget 10240 KiB)")
-    print(f"  Page assets aggregate sha256: {aggregate.hexdigest()}")
-    print(f"  Font sha256: {sha256_file(FONT_SOURCE)}")
+    print(f"  Asset size: {total / 1024:.1f} KiB uncompressed, {compressed / 1024:.1f} KiB gzip (reported, no hard cap)")
+    print(f"  Uthmani font sha256: {sha256_file(FONT_SOURCE)}")
+    print(f"  KFGQPC Nastaleeq sha256: {sha256_file(KFGQPC_FONT_SOURCE)}")
     return 0
 
 

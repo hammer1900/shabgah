@@ -2,34 +2,38 @@ package io.github.hammer1900.shabgah.data
 
 import android.content.Context
 import android.util.LruCache
+import io.github.hammer1900.shabgah.domain.QuranScript
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/** Lazy, off-main loader/cache for per-page Quran assets (fail closed -> null). */
+/** Lazy, off-main loader/cache for per-script, per-page Quran assets (fail closed -> null). */
 class PageRepository(context: Context) {
     private val assets = context.applicationContext.assets
-    private val cache = LruCache<Int, PageAsset>(16)
+    private val cache = LruCache<String, PageAsset>(32)
     private val mutex = Mutex()
 
-    fun peek(page: Int): PageAsset? = cache.get(page)
+    private fun key(script: QuranScript, page: Int): String = "${script.name}:$page"
 
-    suspend fun load(page: Int): PageAsset? {
+    fun peek(script: QuranScript, page: Int): PageAsset? = cache.get(key(script, page))
+
+    suspend fun load(script: QuranScript, page: Int): PageAsset? {
         if (page !in 1..604) return null
-        cache.get(page)?.let { return it }
+        val cacheKey = key(script, page)
+        cache.get(cacheKey)?.let { return it }
         return withContext(Dispatchers.IO) {
             mutex.withLock {
-                cache.get(page)?.let { return@withLock it }
+                cache.get(cacheKey)?.let { return@withLock it }
                 val raw = runCatching {
-                    assets.open("quran/pages/%03d.json".format(page))
+                    assets.open("quran/${script.assetDir}/pages/%03d.json".format(page))
                         .bufferedReader(Charsets.UTF_8)
                         .use { it.readText() }
                 }.getOrNull() ?: return@withLock null
-                val parsed = runCatching { PageAsset.parse(raw) }.getOrNull()
+                val parsed = runCatching { PageAsset.parse(raw, script) }.getOrNull()
                     ?: return@withLock null
-                if (parsed.page != page) return@withLock null
-                cache.put(page, parsed)
+                if (parsed.page != page || parsed.script != script) return@withLock null
+                cache.put(cacheKey, parsed)
                 parsed
             }
         }

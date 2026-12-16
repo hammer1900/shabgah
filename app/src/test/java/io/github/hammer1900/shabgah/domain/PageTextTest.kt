@@ -53,5 +53,9 @@ class PageTextTest {
         assertEquals(9, AlKahfEngine.pagesLeft(295))
         assertEquals(293, AlKahfEngine.clampPage(1))
         assertEquals(304, AlKahfEngine.clampPage(999))
+        assertEquals(QuranScript.INDOPAK, QuranScript.DEFAULT)
+        assertEquals(QuranScript.UTHMANI, QuranScript.fromName("UTHMANI"))
+        assertEquals(null, QuranScript.fromName("unknown"))
+        assertEquals("indopak", QuranScript.INDOPAK.assetDir)
     }
 }

@@ -15,6 +15,18 @@ data class Place(
     }
 }
 
+enum class QuranScript(val label: String, val assetDir: String) {
+    INDOPAK("Indo-Pak", "indopak"),
+    UTHMANI("Uthmani", "uthmani");
+
+    companion object {
+        val DEFAULT = INDOPAK
+
+        fun fromName(name: String?): QuranScript? =
+            entries.firstOrNull { it.name == name }
+    }
+}
+
 enum class MushafFont(val label: String) {
     NOTO_NASKH("Noto Naskh"),
     AMIRI_QURAN("Amiri Quran"),
@@ -117,12 +129,13 @@ data class AppState(
     val khatmLatched: Boolean = false,
     val textSizeSp: Int = TextSize.DEFAULT_SP,
     val font: MushafFont = MushafFont.DEFAULT,
+    val script: QuranScript = QuranScript.DEFAULT,
     val nights: Map<String, NightCounts> = emptyMap(),
     val plan: KhatmPlan = KhatmPlan.NONE,
     val planStartNight: String? = null,
 ) {
     companion object {
-        const val SCHEMA_VERSION = 2
+        const val SCHEMA_VERSION = 3
     }
 }
 

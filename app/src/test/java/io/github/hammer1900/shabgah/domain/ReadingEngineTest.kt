@@ -114,4 +114,48 @@ class ReadingEngineTest {
         assertTrue(next.nights.isEmpty())
         assertEquals(304, ReadingEngine.saveAlKahfPosition(start, 999, 0).alKahfPlace.page)
     }
+
+    @Test
+    fun `set script keeps both pages, resets offsets and preserves history`() {
+        val state = AppState(
+            place = Place(70, 1234),
+            alKahfPlace = Place(295, 42),
+            completedPages = PageBitset.ofPages(listOf(1, 62, 70)),
+            khatmLatched = false,
+            textSizeSp = 28,
+            font = MushafFont.SCHEHERAZADE,
+            script = QuranScript.UTHMANI,
+            nights = mapOf("2026-12-15" to NightCounts(pages = 8, ayat = 62)),
+            plan = KhatmPlan.THIRTY_NIGHTS,
+            planStartNight = "2026-12-04",
+        )
+        val switched = ReadingEngine.setScript(state, QuranScript.INDOPAK)
+        assertEquals(QuranScript.INDOPAK, switched.script)
+        assertEquals(Place(70, 0), switched.place)
+        assertEquals(Place(295, 0), switched.alKahfPlace)
+        assertEquals(state.completedPages, switched.completedPages)
+        assertEquals(state.nights, switched.nights)
+        assertEquals(state.plan, switched.plan)
+        assertEquals(state.planStartNight, switched.planStartNight)
+        assertEquals(state.textSizeSp, switched.textSizeSp)
+        assertEquals(state.font, switched.font)
+        assertEquals(state.khatmLatched, switched.khatmLatched)
+        assertSame(state, ReadingEngine.setScript(state, QuranScript.UTHMANI))
+    }
+
+    @Test
+    fun `set script while khatm complete and al kahf active keeps latch and counts`() {
+        val state = AppState(
+            place = Place(604, 88),
+            alKahfPlace = Place(300, 15),
+            completedPages = PageBitset.ofPages((1..604).toList()),
+            khatmLatched = true,
+            script = QuranScript.UTHMANI,
+        )
+        val switched = ReadingEngine.setScript(state, QuranScript.INDOPAK)
+        assertTrue(switched.khatmLatched)
+        assertEquals(604, switched.completedPages.count)
+        assertEquals(Place(604, 0), switched.place)
+        assertEquals(Place(300, 0), switched.alKahfPlace)
+    }
 }

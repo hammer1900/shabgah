@@ -55,6 +55,22 @@ object ReadingEngine {
     fun setFont(app: AppState, font: MushafFont): AppState =
         if (font == app.font) app else app.copy(font = font)
 
+    /**
+     * Switching script keeps both track pages but resets character offsets to
+     * 0: offsets are into a script-specific composed page text. Counts,
+     * nights, plan, cycle set and latch are untouched.
+     */
+    fun setScript(app: AppState, script: QuranScript): AppState =
+        if (script == app.script) {
+            app
+        } else {
+            app.copy(
+                script = script,
+                place = app.place.copy(offset = 0),
+                alKahfPlace = app.alKahfPlace.copy(offset = 0),
+            )
+        }
+
     fun startNewCycle(app: AppState): AppState = app.copy(
         place = Place(1, 0),
         completedPages = PageBitset.empty(),
