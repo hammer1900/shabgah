@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <title>Shabgah — Concept 3</title>
+  <g id="Shabgah___icon" data-name="Shabgah · icon">
+    <path id="Tile___night" data-name="Tile · night" d="M101.1 0 L410.9 0 C466.736 0 512 45.264 512 101.1 L512 410.9 C512 466.736 466.736 512 410.9 512 L101.1 512 C45.264 512 0 466.736 0 410.9 L0 101.1 C0 45.264 45.264 0 101.1 0 Z" fill="#090909"/>
+    <g id="Crescent___made_from_a_page" data-name="Crescent · made from a page">
+      <path id="Page___inner_crescent" data-name="Page · inner crescent" d="M264.38 303.77 C251.38 317.74 236.88 335.93 215.44 335.18 C190.14 334.3 167.86 302.55 157.11 282.42 C142.3 254.67 135.31 222.6 136.79 191.11 C137.45 177.26 139.7 161.98 143.91 148.76 C150.62 127.72 150.15 128.96 169.11 116.12 C190.05 101.95 201.37 98.7 225.02 92.29 C200.53 124.99 190.89 166.46 198.38 206.63 C205.87 246.8 229.79 282.01 264.38 303.77 Z" fill="#f1ede5"/>
+      <path id="Page___outer_crescent" data-name="Page · outer crescent" d="M128.25 153.36 C112.39 218.88 131.99 287.91 179.91 335.32 C227.82 382.72 297.06 401.58 362.4 385.02 C319.6 418.36 263.21 428.69 211.37 412.68 C159.53 396.68 118.77 356.36 102.21 304.69 C85.65 253.02 95.37 196.52 128.25 153.36 Z" fill="#f1ede5"/>
+      <path id="Page___right_leaf" data-name="Page · right leaf" d="M418.27 310.08 C410.9 329.8 399.71 347.86 385.34 363.23 C332.59 385.79 272.17 381.36 223.27 351.35 C251.61 354.7 279.61 342.82 296.91 320.12 C336.92 334.41 381.15 330.75 418.27 310.08 Z" fill="#f1ede5"/>
+    </g>
+  </g>
+</svg>

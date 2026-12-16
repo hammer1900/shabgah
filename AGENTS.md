@@ -39,11 +39,18 @@ in `../AGENTS.md`. They are not repeated here.
 - Docs are current: ADR 0006, ADR 0007 + supersede notes on ADR 0002/0003/0005,
   ADR 0004 amendment, `docs/design.md`, `docs/state.md`, `GLOSSARY.md`,
   `README.md`, `tools/sources/SOURCES.md`.
-- **Next priorities:** Uthmani crispness (KFGQPC Uthmanic Hafs Unicode font +
-  Uthmani typography tuning; EULA allows unmodified redistribution + credit; QF
-  Developer Console account active but no app created), Home life pass,
-  reading-mode-only long-swipe rejection notice, TECNO device pass. Witr/duas
-  remain blocked on verified Arabic; launcher icon parked. See `docs/state.md`.
+- **Next priorities:** 1) Home/landing page redesign (TOP: user finds it
+  sad/horrible, no personality/life; problems logged in `docs/state.md` for
+  the new thread, solutions not designed yet), plus reader chrome complaints
+  logged there (Home/Display too high, Continue card redundantly repeats place
+  details, footer lacks surah name(s), Al-Kahf label odd). 2) Uthmani crispness
+  (KFGQPC Uthmanic Hafs Unicode font + Uthmani typography tuning; EULA allows
+  unmodified redistribution + credit; QF Developer Console account active but
+  no app created). 3) reading-mode-only long-swipe rejection notice.
+  4) Remaining dark-room/device checks (20sp, dimmer extremes, long fling/
+  process death, lock defaults). Witr/duas remain blocked on verified Arabic.
+  Final logo (Concept 3) approved and moved to `docs/brand/`; launcher mipmaps
+  updated. See `docs/state.md`.
 - Target design: four destinations (Home, Reader, Choose Juz, Progress);
   continuous vertical scroll reader with naturally reflowed text; one saved
   position; direct Choose-Juz-to-reader; visible labelled controls and
@@ -60,8 +67,8 @@ in `../AGENTS.md`. They are not repeated here.
 - Stack: Kotlin 2.2.20, Jetpack Compose (BOM 2026.01.01), AGP 8.13.2, Gradle
   8.14.7 wrapper, compile/target SDK 36, minSdk 26, JDK 21 running Gradle with
   Java/Kotlin target 17. Single module `:app`; pure-Kotlin domain package
-  `io.github.hammer1900.shabgah.domain`. No network permission. Placeholder
-  launcher icon from the Android SDK; final brand icon parked.
+  `io.github.hammer1900.shabgah.domain`. No network permission. Final Concept 3
+  launcher icon in `docs/brand/`; legacy mipmaps replaced from it.
 - Prereqs: JDK 21, `~/Android/Sdk` platform 36 + build-tools 36, and a
   `local.properties` with `sdk.dir`.
 - Green command:
@@ -135,7 +142,8 @@ in `../AGENTS.md`. They are not repeated here.
 - `tools/build_quran_assets.py`, `tools/validate_quran_assets.py`,
   `tools/quran_common.py`, `tools/sources/` — dual-script data pipeline, pinned
   sources (Tanzil, Quranpedia, quran-meta), checksums and `SOURCES.md`.
-- `app/src/main/res/mipmap-*` — placeholder launcher icon from the Android SDK.
+- `app/src/main/res/mipmap-*` — final Concept 3 launcher icon PNGs (36–192px,
+  full-bleed night background); source files in `docs/brand/`.
 - `docs/state.md` — resumption point and open items.
 - `docs/design.md` — current visual system, palette and screen rules.
 - `docs/adr/0006-continuous-reader-and-revised-visual-system.md` — governing reader/visual decision.
@@ -215,10 +223,13 @@ in `../AGENTS.md`. They are not repeated here.
   "Allahumma ihdini fiman hadayta..." and ending "...tabarakta Rabbana wa
   ta'alayt." No other narration, no translation, transliteration, source lines
   or hadith headings.
-- **No religious clichés** (mosque, crescent, lantern, beads, arabesque,
-  geometric patterns, gold foil, fake calligraphy). Name locked as Shabgah;
-  icon direction is real Urdu calligraphy of شب گاہ with minimal open-book
-  base; undecided/parked pending user approval.
+- **No religious clichés** (mosque, lantern, beads, arabesque, geometric
+  patterns, gold foil, fake calligraphy). Name locked as Shabgah. **Final
+  launcher icon (Concept 3, approved 2026-12-16):** ivory page-form mark
+  (described as a crescent made from a page) on `#090909` night tile in
+  `docs/brand/shabgah-concept-3.{svg,vectorcraft}` + preview; mipmaps replaced
+  from the SVG. No religious props, text or gold; adaptive/monochrome launcher
+  variants not yet created.
 - **Stitch HTML files** in `docs/design/stitch/` load CDN assets, are
   historical references only; do not copy them into the app.
 - **Comfort is not proven by one font/size.** User's AlQalam 30 is a reference,
@@ -242,6 +253,6 @@ in `../AGENTS.md`. They are not repeated here.
   dua screens. Duas are title + Arabic + back.
 - Invent religious text, metrics or sample figures in UI; use canonical set in
   `docs/design.md`.
-- Start coding, finalize the launcher icon, create a release key or push
-  anywhere before the user has approved the icon and asked for code. The name
-  and package id are locked; do not change them.
+- Do not change the locked name/package id, replace the approved Concept 3
+  logo without asking, create a release key or push anywhere without consent in
+  the current conversation.

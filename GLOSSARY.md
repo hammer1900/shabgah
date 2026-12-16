@@ -172,7 +172,8 @@ docs.
 **Shabgah**:
 App name, launcher label and wordmark. Urdu/Persian "place of the night",
 written **شب گاہ**. Package `io.github.hammer1900.shabgah`; slug `shabgah`.
-Icon direction: real Urdu calligraphy of شب گاہ with minimal open-book base,
-flat night palette, readable at 48px; no AI pseudo-Arabic; final asset pending
-approval.
+Final launcher icon (Concept 3, approved 2026-12-16): ivory page-form mark
+(crescent made from a page) on a `#090909` night tile; source in
+`docs/brand/shabgah-concept-3.{svg,vectorcraft}` with preview; no text,
+religious props or gold.
 _Avoid_: Night Quran, Tahajjud, app.shabgah, "Shab Gah" as two words

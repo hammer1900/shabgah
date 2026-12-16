@@ -1,12 +1,12 @@
 # Shabgah — design reference
 
-Last updated 2026-12-15. Governed by
+Last updated 2026-12-16. Governed by
 [ADR 0006](adr/0006-continuous-reader-and-revised-visual-system.md), which
 supersedes the old brown palette, Preview/Place reader model and multi-screen
 page turn rules. The Stitch exports in `docs/design/stitch/` are historical
 references only; where they disagree with this file, this file wins.
 
-**App name is locked: Shabgah (Urdu شب گاہ). The icon is still undecided.**
+**App name is locked: Shabgah (Urdu شب گاہ). The launcher icon is final (Concept 3, approved 2026-12-16): ivory page-form mark on a `#090909` night tile; source in `docs/brand/`.**
 Do not put "Tahajjud" or a package name in product UI.
 
 ## Principles
@@ -225,9 +225,12 @@ Use this identical set in fixtures/mockups:
 - Night boundary: local noon to next local noon keyed by the evening's
   `LocalDate`; Friday is device local date at render time.
 
-## Icon direction (undecided)
+## Icon (final, approved 2026-12-16)
 
-The name is locked as **Shabgah** (شب گاہ). Direction: real Urdu calligraphy of
-شب گاہ with a minimal open-book base, flat, night palette, readable at 48px;
-no medallion, no Quranic text, no AI-generated pseudo-Arabic. Final asset waits
-on user approval; no release key or push without consent.
+**Concept 3 — "crescent made from a page".** Ivory (`#F1EDE5`) page-form mark
+on a `#090909` night tile; clean flat vector shapes, readable at 48px, tested
+under circle/squircle masks; no text, religious props or gold. Source files:
+`docs/brand/shabgah-concept-3.svg`, `.vectorcraft`, `-preview.png`. Launcher
+mipmaps (`ic_launcher.png` 36–192px) are rasterized from the SVG with a
+full-bleed `#090909` background. Adaptive/monochrome launcher variants are not
+created yet.

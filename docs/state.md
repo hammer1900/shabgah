@@ -138,9 +138,13 @@ superseded. Design rules: [`design.md`](design.md). Terms:
   clichés, violet, or gold foil.
 - Motion: native scroll physics, 120–150ms press, ~200ms sheet, reduced motion
   respected.
-- **Icon undecided.** Direction: real Urdu calligraphy of شب گاہ with minimal
-  open-book base, flat night palette, readable at 48px; no medallion/pseudo-
-  Arabic. Parked until user approval.
+- **Icon finalized 2026-12-16 (Concept 3).** Ivory (`#F1EDE5`) "crescent made
+  from a page" mark on a `#090909` night tile: three clean page/crescent
+  shapes, readable at 48px, masks cleanly to circle/squircle, no religious
+  cliché props or text. Final files in `docs/brand/`
+  (`shabgah-concept-3.svg`, `.vectorcraft`, `-preview.png`); legacy launcher
+  PNGs 36–192px replaced from the SVG (full-bleed night background); adaptive/
+  monochrome launcher variants not created yet.
 
 ### Progress, counting and plan
 
@@ -286,8 +290,12 @@ decisions before code:
 
 1. **App name:** locked Shabgah (شب گاہ); do final availability check before
    release.
-2. **Launcher icon:** still undecided/parked; needs user approval; no final
-   asset.
+2. **Launcher icon — RESOLVED 2026-12-16 (Concept 3).** User finalized the
+   logo: ivory page/crescent mark on `#090909` tile. Files moved to
+   `docs/brand/shabgah-concept-3.{svg,vectorcraft}` and
+   `shabgah-concept-3-preview.png`; app launcher mipmaps (36–192px) replaced
+   with rasterized full-bleed versions from the SVG. Adaptive/monochrome
+   launcher variants not created.
 3. **Repo remote, licence, release channels, signing:** remote
    `github.com/hammer1900/shabgah` created and pushed (public, branch `main`,
    2026-12-16). Licence, release channels and signing key still undecided;
@@ -449,7 +457,17 @@ font licences/checksums/manifest entries, updated tools and validation.
 INTERNET; `python3 tools/validate_quran_assets.py` passes.
 
 Open for next session — priority order:
-1. **Uthmani crispness (separate pass):** add `UthmanicHafs1Ver18.ttf`
+1. **Home / landing page redesign (TOP PRIORITY; user feedback logged below,
+   solutions not designed yet):** user finds Home sad/horrible with no
+   personality, nothing attractive, no life. Problems recorded only; think
+   solutions in the new thread. Related logged reader/UI complaints: top bar
+   `Home`/`Display` controls sit too high on the reading screen; the Continue
+   card repeats place/page details the reader shows immediately after tapping
+   (feels pointless); reader footer never names the current surah(s); the
+   `Al-Kahf` label beside Display looks odd (user suggests moving it to the
+   footer between `Page X of Y` and `N pages left`). Do not implement until
+   planned.
+2. **Uthmani crispness (separate pass):** add `UthmanicHafs1Ver18.ttf`
    (KFGQPC EULA + KFGQPC credit; QF credit if from QF CDN), this time as the
    Uthmani default/option alongside the existing 3 OFL fonts (font list for
    Uthmani), test with Tanzil Uthmani, and tune Uthmani typography
@@ -472,12 +490,33 @@ Open for next session — priority order:
    process-death restore, TalkBack/48dp if desired, and locking final defaults
    (2.05 line-height/30sp/KFGQPC) after user comfort feedback. Emulators
    cs30/cs35 only give black screenshots.
-5. Witr/Duas stay blocked on verified Arabic text. Icon remains undecided/
-   parked. Repo remote exists (`hammer1900/shabgah`, public, `main`); licence,
-   release channels and signing remain open; no tag, release key or store
-   submission made.
+5. Witr/Duas stay blocked on verified Arabic text. Launcher icon finalized
+   (Concept 3) and moved to `docs/brand/`, mipmaps replaced. Repo remote exists
+   (`hammer1900/shabgah`, public, `main`); licence, release channels and signing
+   remain open; no tag, release key or store submission made.
 
-## User feedback log — 2026-12-16 (partially implemented)
+## User feedback log — 2026-12-16 (wrap-up; problems recorded, solutions next thread)
+
+User reaction after the dual-script/on-device pass: **"a MASSIVE step up from
+the app we had yesterday."** Remaining complaints recorded here as problems
+only; solutions are for the new thread:
+
+- **Home / landing page — TOP PRIORITY, currently feels "sad and horrible":**
+  no personality, nothing attractive, no life at all. Full redesign needed;
+  do not jump to solutions in this thread.
+- **Reader top bar — `Home` and `Display` appear too high up** on the reading
+  screen (unclear why; check bar placement/insets in new thread).
+- **Home Continue card repeats the reader's immediate info:** card shows
+  `Continue` with `Juz 5, page X of Y` / `N pages left`, but tapping it opens
+  the reader showing the exact same place/page details right away, so showing
+  that info on the card feels pointless/redundant.
+- **Reader footer lacks surah name(s):** footer mentions Juz and page counts
+  but not which surah(s) you are reading; Juz contains surah(s) and it should
+  be mentioned too.
+- **`Al-Kahf` label beside Display looks odd:** user suggests placing Al-Kahf
+  at the bottom footer between `Page X of Y` and `N pages left`.
+
+## User feedback log — 2026-12-16 (earlier; partially implemented)
 
 User feedback after trying the rebuilt ADR 0006 app:
 
