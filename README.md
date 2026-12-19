@@ -17,42 +17,105 @@ Reading the Quran is the most rewarding thing I do. For a long time I kept telli
 
 There are many excellent Quran and Muslim apps already, and I use some of them myself. Shabgah is not trying to compete with them or replace what they do. It solves one problem I had, in the way that worked for me, and I am sharing it so others can benefit from it too.
 
-## Screenshots
-
-<p align="center">
-  <img src="docs/images/01-home.png" alt="Home: title page with the Continue card and five-row index" width="31%">
-  <img src="docs/images/02-reader.png" alt="Reader: Al-Fatihah in Indo-Pak script, continuous vertical text" width="31%">
-  <img src="docs/images/05-al-kahf.png" alt="Al-Kahf track opening with the basmalah opener and 18:1" width="31%">
-</p>
-<p align="center">
-  <img src="docs/images/03-resume-marker.png" alt="Persistent resume mark highlighted on an ayah" width="31%">
-  <img src="docs/images/04-display.png" alt="Display bottom sheet with Dimmer, text size, script and Arabic font" width="31%">
-  <img src="docs/images/06-witr.png" alt="Witr Qunoot screen in Arabic" width="31%">
-</p>
-
 ## What is inside
 
-**Reading, in the dark.** Continuous vertical scrolling with naturally reflowed Arabic in Indo-Pak (default) or Uthmani script. Text size runs from 20 to 44sp, and Dimmer lowers the screen relative to your phone's current brightness without ever brightening it. Every surah opening (2 to 114 except 9) has its own centered basmalah opener, and ayah (verse) markers are spaced to wrap cleanly.
+<table>
+<tr>
+<td width="28%" valign="top">
+  <img src="docs/images/01-home.png" alt="Shabgah Home: the Continue card above the five-row index" width="100%">
+</td>
+<td width="4%"></td>
+<td width="68%" valign="middle">
+<h3>One Continue, one place</h3>
+<p>Home is a quiet title page built around a single <strong>Continue</strong> card. One saved position follows you across all 604 pages, and five clear rows open Choose Juz, Al-Kahf, Progress, Witr and About. On Fridays, Home adds the Al-Kahf card.</p>
+</td>
+</tr>
+</table>
 
-**Continue, verse markers and Reading mode.** Home centers on one Continue card and one saved position. In Reading mode, long-press an ayah marker to leave a persistent resume mark. Continue prefers that mark and never clears it. Reading mode also stops inertial flings, and a swipe past 45% of the screen rolls back with a quiet "Long swipe ignored" notice so an accidental slip does not carry you away from where you were reading.
+<table>
+<tr>
+<td width="68%" valign="middle">
+<h3>Read continuously, in your script</h3>
+<p>The reader flows vertically with naturally reflowed Arabic, without pre-broken lines to break your attention. Choose <strong>Indo-Pak</strong> (the default) or <strong>Uthmani</strong>, each with its licensed fonts and all 604 pages on the Madani mapping. Every surah opening (2 to 114 except 9) has its own centered basmalah opener, and ayah markers are spaced to wrap cleanly.</p>
+</td>
+<td width="4%"></td>
+<td width="28%" valign="top">
+  <img src="docs/images/02-reader.png" alt="Reader: Al-Fatihah in Indo-Pak script with verse markers and the Juz 1 divider" width="100%">
+</td>
+</tr>
+</table>
 
-**Al-Kahf, Witr Qunoot and Juz.** Choose Juz opens that Juz directly, with Juz dividers in the flow including the four mid-page starts. Al-Kahf is its own 12-page track that opens at the basmalah and 18:1, with a Friday card on Home. Witr Qunoot (Dua-e-Qunoot) is one tap from Home, in Arabic only.
+<table>
+<tr>
+<td width="28%" valign="top">
+  <img src="docs/images/03-resume-marker.png" alt="Persistent resume mark highlighted on an ayah in the reader" width="100%">
+</td>
+<td width="4%"></td>
+<td width="68%" valign="middle">
+<h3>Reading mode and the long-swipe guard</h3>
+<p>Reading mode is a persisted toggle in the reader top bar. It stops inertial flings and rolls back a swipe past 45% of the screen with a quiet "Long swipe ignored" notice, so an accidental slip does not carry you away from your place. In Reading mode, long-press an ayah marker to leave a persistent resume mark. Continue prefers that mark and never clears it.</p>
+</td>
+</tr>
+</table>
 
-**Quiet progress.** Tonight's pages and ayat, completed Juz, a 7-night average, and an optional 30- or 60-night khatm plan with a projected finish. Progress reports; it never judges. No streaks, badges or missed-night marks.
+<table>
+<tr>
+<td width="68%" valign="middle">
+<h3>Text size, Dimmer and script</h3>
+<p>The Display sheet holds an overlay <strong>Dimmer</strong> that lowers the screen relative to your phone's current brightness and never brightens it, text size from 20 to 44sp, and a Script selector with script-filtered Arabic fonts. Text size, script, font and Reading mode persist; Dimmer resets when you leave the reader.</p>
+</td>
+<td width="4%"></td>
+<td width="28%" valign="top">
+  <img src="docs/images/04-display.png" alt="Display sheet with Dimmer, text size, Script selector and Arabic font list" width="100%">
+</td>
+</tr>
+</table>
 
-**Everything else stripped out.** Arabic only: no translation, transliteration, tafsir, audio, tajweed colouring, accounts, cloud sync, ads, analytics, network permission, notifications or reminders, streaks, badges, leaderboards, sharing, settings screens, bottom navigation, prayer times or Qibla.
+<table>
+<tr>
+<td width="28%" valign="top">
+  <img src="docs/images/05-al-kahf.png" alt="Al-Kahf track opening at the basmalah opener followed by 18:1" width="100%">
+</td>
+<td width="4%"></td>
+<td width="68%" valign="middle">
+<h3>Al-Kahf, on Fridays</h3>
+<p>Al-Kahf is its own 12-page track, surfaced with a Friday card on Home. It opens at the basmalah and 18:1, with the Al-Isra tail clipped from that view only. It stays out of Quran totals, khatm and plan math.</p>
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="68%" valign="middle">
+<h3>Witr Qunoot, one tap from Home</h3>
+<p>Dua-e-Qunoot (Witr Qunoot) opens in one tap from Home, in verified Arabic only. No translation, transliteration, source notes or explanatory prose sit beneath it.</p>
+</td>
+<td width="4%"></td>
+<td width="28%" valign="top">
+  <img src="docs/images/06-witr.png" alt="Witr Qunoot screen showing the Arabic dua" width="100%">
+</td>
+</tr>
+</table>
+
+## Quiet progress
+
+Tonight's pages and ayat, completed Juz, a 7-night average that includes zero nights, and an optional 30- or 60-night khatm plan with a projected finish. Progress reports what happened; it never judges. There are no streaks, badges or missed-night marks.
+
+## Small, offline and stripped back
+
+The signed v0.1.0 APK is **11.2 MB**, with both scripts and all 604 pages bundled offline. It asks for no `INTERNET` permission and sets `allowBackup=false`.
+
+Everything else is left out on purpose: translation, transliteration, tafsir, audio, tajweed colouring, accounts, cloud sync, ads, analytics, notifications, reminders, streaks, badges, leaderboards, sharing, settings screens, bottom navigation, prayer times and Qibla. Arabic only.
 
 The first Continue on a fresh install starts a short hands-on tour of Reading mode and the resume mark. It can be replayed from About > How to use, along with feedback and the licence notices.
 
 ## Download
 
-The signed v0.1.0 APK is 11.2 MB, with both scripts and all 604 pages bundled offline.
-
-- [Download the signed APK](https://github.com/hammer1900/shabgah/releases/download/v0.1.0/shabgah-v0.1.0-release.apk)
+- [Download the signed APK (11.2 MB)](https://github.com/hammer1900/shabgah/releases/download/v0.1.0/shabgah-v0.1.0-release.apk)
 - [Release notes](https://github.com/hammer1900/shabgah/releases/tag/v0.1.0)
 - [Release record](docs/releases/v0.1.0.md)
 
-Android 8.0 or newer (minSdk 26, compile/target SDK 36). No `INTERNET` permission and `allowBackup=false`. 65 JVM tests pass, the 604-page asset validator passes for both scripts, and release checks passed on default emulator images API 26, 33, 35 and 36.
+Android 8.0 or newer (minSdk 26, compile/target SDK 36). 65 JVM tests pass, the 604-page asset validator passes for both scripts, and release checks passed on default emulator images API 26, 33, 35 and 36.
 
 ## Build and verify
 
