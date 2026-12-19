@@ -34,3 +34,8 @@ use is the primary context.
 minSdk (proposed 26), the exact Quran text dataset and Arabic font, and the
 final list of non-Witr duas. Name since locked as **Shabgah**; package id
 `io.github.hammer1900.shabgah`. See `docs/state.md`.
+
+**Amended 2026-12-17 (ADR 0009).** Witr Qunoot is reached in one tap from the
+Home index row `Witr`; it is not a reader top-bar control. The earlier "one
+tap from the reader" wording is superseded by the Home-only entry recorded in
+ADR 0009 (reader top bar remains `Home`, `Reading mode`, `Display`).

@@ -3,6 +3,10 @@
 Cross-app rules (push consent, secrets, public-repo privacy, store process) are
 in `../AGENTS.md`. They are not repeated here.
 
+Test phone access — the phone is on Wi-Fi (not USB), `adb devices` starts
+empty, and the SDK adb must be pinned — read [`../phone-access.md`](../phone-access.md)
+before saying there is no device.
+
 ## Identity
 
 - An offline Android Quran reader for one moment: reciting during Tahajjud in
@@ -20,43 +24,129 @@ in `../AGENTS.md`. They are not repeated here.
 
 ## Status
 
-- Kotlin/Compose build is green and rebuilt to **ADR 0006 + ADR 0007**
-  (dual script): continuous vertical-scroll reader with natural text reflow,
-  one saved position per active script, Direct Choose-Juz-to-reader, Display
-  bottom sheet (relative brightness, text size, Script selector Indo-Pak
-  default / Uthmani with script-filtered fonts), graphite/ivory/celadon
-  palette. **Indo-Pak is the fresh default:** pinned Quranpedia Hafs Nastaliq
-  dump (version 2026-12-16) + unmodified KFGQPC Nastaleeq font; Uthmani keeps
-  Tanzil v1.1 + Noto/Amiri/Scheherazade. Both scripts share the 604-page
-  Madani mapping; page JSON schema 2 under `assets/quran/{uthmani,indopak}/pages`,
-  manifest schema 2, state schema v3 (v1/v2 migrate to Indo-Pak with page kept,
-  both offsets reset to 0). Offline pipeline validated; 29 JVM tests pass; APK
-  has no INTERNET and its `res/font/kfgqpc_nastaleeq.otf` entry hash equals the
-  pinned source (unmodified EULA compliance). Emulator API 30/35 smoke tests
-  done; TECNO on-device pass checked migration/script switch/scrolling/Al-Kahf
-  30sp & 44sp/landscape sheet (pinned header fix); dark-room dimmer extremes,
-  20sp, long-session/process-death checks and default lock still open.
-- Docs are current: ADR 0006, ADR 0007 + supersede notes on ADR 0002/0003/0005,
-  ADR 0004 amendment, `docs/design.md`, `docs/state.md`, `GLOSSARY.md`,
-  `README.md`, `tools/sources/SOURCES.md`.
-- **Next priorities:** 1) Home/landing page redesign (TOP: user finds it
-  sad/horrible, no personality/life; problems logged in `docs/state.md` for
-  the new thread, solutions not designed yet), plus reader chrome complaints
-  logged there (Home/Display too high, Continue card redundantly repeats place
-  details, footer lacks surah name(s), Al-Kahf label odd). 2) Uthmani crispness
-  (KFGQPC Uthmanic Hafs Unicode font + Uthmani typography tuning; EULA allows
-  unmodified redistribution + credit; QF Developer Console account active but
-  no app created). 3) reading-mode-only long-swipe rejection notice.
-  4) Remaining dark-room/device checks (20sp, dimmer extremes, long fling/
-  process death, lock defaults). Witr/duas remain blocked on verified Arabic.
-  Final logo (Concept 3) approved and moved to `docs/brand/`; launcher mipmaps
-  updated. See `docs/state.md`.
+- Kotlin/Compose build is green and rebuilt to **ADR 0006 + ADR 0007 +
+  ADR 0008 + ADR 0009 + ADR 0010 + ADR 0011**: continuous vertical-scroll reader with
+  natural text reflow, one saved position per active script plus a persistent
+  resume mark (marker highlight visible both modes, no status line; Continue
+  prefers it over casual scrolling and never consumes it), Direct Choose-Juz-to-reader,
+  Display bottom sheet (overlay Dimmer, text size, Script selector Indo-Pak
+  default / Uthmani with script-filtered fonts), persisted **Reading mode**
+  toggle in the reader top bar (`Home` | `Reading mode On/Off` | `Display`,
+  quiet On indicator with dot, no filled block), 45%-viewport distance-only
+  swipe guard, 200ms calm destination crossfade (instant when animator scale
+  0), Al-Kahf track opening at basmalah + 18:1, Home `Witr` row opening
+  `Witr Qunoot` (user-supplied verified Arabic, `WitrText.QUNOOT`), fifth
+  Home `About` row (info outline) opening `About Shabgah` (runtime
+  `versionName` meta, `How to use`, `Send feedback` mailto row with address
+  only in `FeedbackMail.kt`, minimal `Licences` screen replacing rich
+  credits), Progress Quiet Ledger report with no utility footer, and a
+  one-time practice-only contextual hands-on tour on first Continue from Home
+  on a fresh install (4 cards with practice Reading mode On, Skip/Next, About
+  `How to use` replay; later Reading mode On does not trigger), with the
+  graphite/ivory/celadon palette. **2026-12-19 basmalah opener + ayah spacing:**
+  every surah opening (2–114 except 9) in both scripts shows a separate
+  centered unnumbered opener rendered from the verified source prefix
+  (`PagePresentation.kt`; page-top 0, mid-page 8dp above, 4dp below, divider
+  then opener then body; Uthmani 95/97 retain their verified extra shadda;
+  Al-Fatiha 1:1 numbered, surah 9 none, 27:30 untouched); display spacing
+  around ayah markers is tightened (no space before, one stored space after
+  kept as a line-break opportunity) while frozen logical text/offsets/schema
+  v4 are unchanged;
+  Al-Kahf p293 uses the same generic pipeline/clip and main p293 shows
+  Al-Isra tail → opener → 18:1. **Indo-Pak is the fresh default:** pinned
+  Quranpedia Hafs Nastaliq dump (version 2026-12-16) + unmodified KFGQPC
+  Nastaleeq font; Uthmani keeps Tanzil v1.1 + Noto/Amiri/Scheherazade. Both
+  scripts share the 604-page Madani mapping; page JSON schema 2 under
+  `assets/quran/{uthmani,indopak}/pages`, manifest schema 2, state schema
+  **v4** (unchanged; readingMode/endMark; v1–v3 migrate with
+  readingMode=false/endMark=null, v1/v2 offsets reset to 0, v3 offsets kept).
+  Offline pipeline validated; **65 JVM tests pass**; APK has no INTERNET and
+  its `res/font/kfgqpc_nastaleeq.otf` entry hash equals the pinned source
+  (unmodified EULA compliance). Emulator API 30/35 smoke tests done; TECNO
+  on-device pass checked migration/script switch/scrolling/Al-Kahf 30sp &
+  44sp/landscape sheet (pinned header fix). Remaining manual/TECNO dark-room
+  checks: new top-bar toggle, overlay Dimmer extremes (content dims, LCD
+  backlight floor), transitions/reduced motion/predictive back,
+  Al-Kahf opener both scripts, Witr glyph coverage (comma/period) and Friday +
+  five-row Home, 20sp, persistent mark both modes/Continue after casual scroll,
+  quiet On indicator, Licences screen (back About Shabgah), five-row Home /
+  Quiet Ledger / About Shabgah (pressed states, large font, process-death
+  restore), Send feedback with/without mail app (address absent from UI),
+  **basmalah opener/spacing on all Arabic faces at 20/30/44sp/narrow width,
+  p293 both tracks, p502/p582/p601–604 ordering, old-state restore/marks**,
+  long-session/process-death, and
+  default lock. Marker-spacing fallback applied 2026-12-19: no space before
+  marker, one stored space after kept for natural wrapping; persistent
+  `Starts here` line removed; fresh-install tour triggered by Continue; release
+  manifest `allowBackup=false`.
+  **2026-12-16 Impeccable UI/UX pass:** Home redesigned as a quiet title page
+  (Concept 3 brand mark + Literata wordmark + verified basmalah from the active
+  script's page-1 asset in the active mushaf font; hero Continue card with
+  surah name(s), Arabic surah title on single-surah pages and a Juz progress
+  line — no repeated page counts; outline-icon rows; Friday Arabic title).
+  Reader chrome fixed: top bar lowered below the cutout + 14dp; `Al-Kahf`
+  moved from the top bar to the footer center between `Page X of 12` and
+  `N pages left`; main footer names current surah(s) above Juz/Page/pages
+  left; shared `Pressable` states and 400/600 weights across screens.
+  `PRODUCT.md` added; `SurahPages.kt` + `PageAsset.basmalah()` with new tests.
+- Docs are current: ADR 0006 (+ 2026-12-16 UI/Home 01, 2026-12-17 and
+  2026-12-19 amendments), ADR 0007 (+ supersede notes on ADR 0002/0003/0005 +
+  2026-12-17 Al-Kahf and 2026-12-19 basmalah-opener amendments), **ADR 0008**
+  (reading mode, end mark, Juz cue; amended 2026-12-17), **ADR 0009** (reader
+  polish + Witr Qunoot + Al-Kahf opening; amended 2026-12-19 generic opener),
+  ADR 0004 amendment, **ADR 0010** (+ 2026-12-19 About/Progress amendment),
+  **ADR 0011** (+ 2026-12-19 About replay amendment),
+  `docs/design.md`, `docs/state.md`, `GLOSSARY.md`, `README.md`, `PRODUCT.md`,
+  `docs/design/home-variants/{README.md,HANDOFF.md}`,
+  `docs/design/progress-variants/README.md` (hybrid implemented 2026-12-19),
+  `tools/sources/SOURCES.md`. Impeccable skill is installed globally for
+  OpenCode (`~/.config/opencode/skills/impeccable`), not vendored in the repo.
+- **Home 01 Quiet Index refined — IMPLEMENTED 2026-12-16; Witr 4th row
+  2026-12-17; About 5th row 2026-12-19:** tokens in `ShabgahTheme.kt`,
+  `ThinArrowIcon` replacing heavy chevrons, centered rows (`Pressable` default
+  Center, `RowAction`, Progress Sources & credits), rebuilt `HomeScreen.kt`
+  with celadon chapter-opener Continue card (ActionSurface #3E6558, #8FBFAE
+  keyline, 36sp Arabic title, inline thin arrow, stacked fallback, 3dp
+  progress), composed index group (tinted neutral family
+  #55746A/#24332F/#8AA79D/#7F9E94), five `heightIn(min = 56.dp)` rows, Friday
+  card; rows: Choose Juz, Al-Kahf, Progress, Witr (`PageIcon`), About
+  (`InfoIcon`). Five-row spacious rhythm at 360×820dp: top 46, header→hero 24,
+  hero→index 20, bottom 46; short/landscape/large-font/Friday scroll.
+  Duas index deferred until more verified texts.
+- **ADR 0008 reader items — IMPLEMENTED 2026-12-16; amended/implemented
+  2026-12-17 per ADR 0009 after Qwen/DeepSeek grills:** Reading mode toggle
+  lives in the reader top bar between `Home` and `Display`; ON = one-finger
+  drag/tap + ayah long-press, no inertial fling, drag >45% viewport rolled back
+  with `Long swipe ignored` fixed status slot (distance-only; provisional);
+  OFF = unchanged native scroll, no notices. Resume mark only while Reading
+  mode On (long-press + accessible action + engine guard); existing mark
+  remains visible while Off; setting auto-off; Continue prefers mark and never
+  clears it; clear needs On + long-press same marker or new cycle; Choose Juz/
+  script switch/Continue keep it (ADR 0010). Al-Kahf track page 293 opens with centered basmalah +
+  18:1, Al-Isra tail excluded from that view only, offsets stay full-page and
+  clamp at read time; main track unchanged. Overlay Dimmer (no window/system
+  brightness). Calm 200ms crossfade. Witr Qunoot screen + Home row.
+- **Next priorities:** 1) Release gates per `../AGENTS.md` assurance policy
+  before any tag/Orion submission: release smoke on signed `app-release.apk`
+  with default x86_64 emulator images API 26/33/35/36 (`-gpu software`),
+  layout canary API 26/35, seeded state/update checks, physical phone
+  checks, store screenshots, and dated `docs/releases/v0.1.0.md` record.
+  TalkBack is not a gate (owner decision 2026-12-19).
+  2) TECNO/manual dark-room acceptance items still open (dimmer adaptive/LCD,
+  transitions/reduced motion, Witr glyphs, Home/About/Licences/feedback,
+  Al-Kahf/basmalah pages, all Arabic faces/sizes, process death). 3) Uthmani
+  crispness (KFGQPC Uthmanic Hafs Unicode font + typography tuning; EULA
+  allows unmodified redistribution + credit; QF account active, no app
+  created). 4) Non-Witr duas/Duas index pending verified texts. Final logo
+  (Concept 3) approved and mipmaps updated. See `docs/state.md`.
 - Target design: four destinations (Home, Reader, Choose Juz, Progress);
-  continuous vertical scroll reader with naturally reflowed text; one saved
-  position; direct Choose-Juz-to-reader; visible labelled controls and
-  predictable Home/back; Display bottom sheet with relative brightness, text
+  About Shabgah detail from Home holding `How to use` / `Send feedback` /
+  `Licences`; continuous vertical scroll reader with naturally reflowed text;
+  one saved position; direct Choose-Juz-to-reader; visible labelled controls
+  and predictable Home/back; Display bottom sheet with overlay Dimmer, text
   size, Script selector and script-filtered licensed Arabic fonts;
-  graphite/ivory/celadon palette. Detail and open items:
+  graphite/ivory/celadon palette; Al-Kahf track opens at basmalah + 18:1;
+  Witr one tap from Home. Detail and open items:
   [`docs/state.md`](docs/state.md).
 - Grill policy (per `../AGENTS.md`): no local grill agents. Two web-only
   grillers — Qwen (domain/UX/scope) and DeepSeek (build/Android mechanics).
@@ -76,15 +166,40 @@ in `../AGENTS.md`. They are not repeated here.
 - APK: `app/build/outputs/apk/debug/app-debug.apk`.
 - Permission gate: `$HOME/Android/Sdk/build-tools/36.0.0/aapt2 dump permissions
   app/build/outputs/apk/debug/app-debug.apk` must show no INTERNET.
-- Device: TECNO Spark 20 Pro, Android 13 (API 33), 1080×2460 @ 480dpi. USB/adb
-  connection is flaky; retry if `adb devices` drops.
+- Device: TECNO KJ6, Android 13 (API 33), 1080×2460 @ 480dpi. Reached over
+  Wi-Fi, not USB: find its IP, pin the SDK adb and `adb connect <ip>:5555` per
+  [`../phone-access.md`](../phone-access.md). `adb devices` starts empty until
+  connected; retry if it drops.
+- **Phone pass hygiene — TECNO KJ6 colour-correction shortcut (owner,
+  2026-12-18).** First thing on every phone touch: record the current
+  accessibility shortcut state, then turn off TECNO's colour-correction
+  floating shortcut (the pencil icon, an Accessibility floating button targeting
+  `com.android.server.accessibility/Daltonizer`). It sits over top-right app
+  controls and can turn the whole screen grayscale, so never test or screenshot
+  with it on. Save the original values, then:
+  `settings get secure accessibility_button_targets` (expect
+  `com.android.server.accessibility/Daltonizer`) and
+  `settings get secure accessibility_button_mode` (expect `1`); clear the target
+  with `settings delete secure accessibility_button_targets`. Confirm
+  `accessibility_display_daltonizer_enabled=0` and that the SystemUI
+  `NAVIGATION_BAR_PANEL` overlay window is gone. When the phone work is done,
+  restore the shortcut exactly as it was:
+  `settings put secure accessibility_button_targets com.android.server.accessibility/Daltonizer`
+  (and the saved mode, normally `1`). Leave the phone as found.
 - Split to watch: JVM tests for continuous reading position, page/ayah
-  counting, Juz boundaries, khatm math, averages, plan projections, schema
-  v3 codec/migration, `setScript`, page asset script/markers; real-device checks
-  for Arabic shaping/reflow in both scripts, KFGQPC Nastaleeq medallions 1–286
-  and line spacing at 20/30/44sp, script switch/back/restart, continuous
-  scroll/fling, relative dimmer across system brightness, immersive system
-  bars, keep-awake, back behavior, 48dp targets and launcher icon at 48px.
+  counting, Juz boundaries + mid-page starts, khatm math, averages, plan
+  projections, schema v4 codec/migration + EndMark, reading mode/end mark
+  engine rules, gesture thresholds, `setScript`, page asset script/markers
+  (all 6,236 marker spans per script), route restore/back policy
+  (About→Home, Licences→About, others→Home, unknown→Home); real-device checks
+  for Arabic shaping/reflow in both scripts, KFGQPC Nastaleeq medallions
+  1–286 and line spacing at 20/30/44sp, script switch/back/restart, continuous
+  scroll/fling, reading mode long-swipe rejection/end mark long-press/Juz
+  dividers, relative dimmer across system brightness, immersive system bars,
+  keep-awake, back behavior (About/Licences chain, reader exits Home),
+  five-row Home fit/focus order, Quiet Ledger at largest font, About detail
+  rows/version line, Send feedback mail app present/absent, 48dp targets and
+  launcher icon at 48px.
 
 ## Signing
 
@@ -93,6 +208,10 @@ in `../AGENTS.md`. They are not repeated here.
 - Gradle reads the properties file when present; without it the build is
   unsigned. Do not invent a key to "fix" that.
 - Never generate or replace a release key without asking.
+- **Generated 2026-12-18 with owner approval:** `~/.android/shabgah.jks` +
+  `~/.android/shabgah-signing.properties` (chmod 600); `app/build.gradle.kts`
+  has the conditional signing config; release APK verifies. Version chosen
+  `0.1.0`/`versionCode 1`. No commit/push/tag/release/submission yet.
 
 ## Release
 
@@ -100,8 +219,10 @@ in `../AGENTS.md`. They are not repeated here.
 - Tag command (greenfield, plain tags): `git tag -a vX.Y.Z -m "<Name> X.Y.Z"`,
   push one tag by name; never `git push --tags`. A tag is immutable once
   pushed.
-- Distribution: TBD. Never submit, edit or re-open a store submission without
-  asking. Process rules: `../AGENTS.md`.
+- Distribution: Orion intended; **held** until basmalah fix + TECNO manual pass +
+  owner go-ahead. Never submit, edit or re-open a store submission without
+  asking. Process rules: `../AGENTS.md`. No commits/pushes/tags/releases yet
+  (all recent work is local/uncommitted).
 
 ## Store channels
 
@@ -110,29 +231,91 @@ in `../AGENTS.md`. They are not repeated here.
 
 ## Code map
 
-- `app/src/main/java/io/github/hammer1900/shabgah/MainActivity.kt` — four-destination
-  shell (Home, Reader, Choose Juz, Progress, Credits detail) with predictable back.
-- `.../domain/JuzPages.kt` — corrected 604-page Juz page table.
-- `.../domain/ReadingTypes.kt` — Place (page + character offset), QuranScript
-  (INDOPAK default / UTHMANI), MushafFont (Uthmani), PageBitset (604-bit),
-  AppState schema v3, TextSize bounds, night key.
+- `app/src/main/java/io/github/hammer1900/shabgah/MainActivity.kt` — destination
+  shell (Home, Reader, Choose Juz, Progress, About Shabgah, Licences, Witr)
+  with explicit back map (`BackNavigationPolicy`: ABOUT→HOME,
+  LICENCES→ABOUT, CHOOSE_JUZ/PROGRESS/WITR→HOME, READER/AL_KAHF handled in
+  reader, unknown restore→HOME), 200ms Crossfade, activity-owned
+  immersive bars/keep-awake.
+- `.../ui/BackNavigationPolicy.kt` — pure `AppScreen` enum + `restore` /
+  `backTarget` / `handlesSystemBack`, no Android imports; JVM tested.
+- `.../ui/AboutScreen.kt` — `About Shabgah` detail from Home (runtime
+  `versionName` meta via PackageManager with API 33/26 branches, 64dp-min
+  index group: `How to use` tour replay, `Send feedback` `ACTION_SENDTO`
+  mailto + `No email app found` fallback, `Licences`).
+- `.../domain/JuzPages.kt` — corrected 604-page Juz page table + four
+  mid-page Juz starts (`midPageStart`, `juzAtPageTop`).
+- `.../domain/SurahPages.kt` — 114 surahs with English/Arabic titles and page
+  spans from the pinned quran-meta/Quranpedia sources; `namesForPage` drives
+  the reader footer and `arabicNamesForPage` the Home/Friday Arabic titles.
+- `.../domain/ReadingTypes.kt` — Place (page + character offset), ReadingTrack,
+  EndMark (canonical track/page/surah/ayah), QuranScript (INDOPAK default /
+  UTHMANI), MushafFont (Uthmani), PageBitset (604-bit), AppState schema v4
+  (readingMode/endMark), TextSize bounds, night key.
 - `.../domain/ReadingEngine.kt` — position save/jump, sequential page/ayah
-  completion, khatm latch/new cycle, text size/font/script preferences.
-- `.../domain/AlKahfEngine.kt` — separate 293–304 track helpers (no counts).
-- `.../domain/PageText.kt` — joins stored lines with spaces for natural reflow
-  and inserts ayah markers; never displays fixed asset line breaks.
+  completion, khatm latch/new cycle, reading mode toggle, persistent resume
+  mark (`setEndMark`, `resumeAtEndMark`; never consumed by Continue), text
+  size/font/script preferences.
+- `.../domain/TourPolicy.kt` — pure fresh-install Continue trigger + step rules for the contextual Reading mode tour.
+- `.../ui/TourOverlay.kt` — calm 4-card coach-mark overlay with consuming scrim cutouts and Skip/Next.
+- `.../domain/FeedbackMail.kt` — sole holder of the feedback email address;
+  builds `mailto:` URI + fixed subject; never referenced by UI text.
+- `.../domain/ReadingGesturePolicy.kt` — pure 45% viewport drag threshold for
+  reading-mode long-swipe rejection (distance-only).
+- `.../domain/DimmerPolicy.kt` — pure Dimmer 10–100% clamp + overlay alpha mapping.
+- `.../domain/MotionPolicy.kt` — 200ms destination transition duration, 0 when animator scale is 0.
+- `.../domain/WitrText.kt` — codepoint-exact user-supplied Witr Qunoot Arabic constant.
+- `.../domain/AlKahfEngine.kt` — separate 293–304 track helpers (no counts), `normalizeEndMark` for clipped 17:xxx marks.
+- `.../domain/PageText.kt` — frozen logical composition: joins stored lines with
+  spaces for natural reflow, inserts ayah markers and returns marker spans
+  (start/end/textStart UTF-16 ranges); legacy spaces/offsets never change.
+- `.../domain/PagePresentation.kt` — pure presentation projection over the
+  frozen composed text: verified surah-opening opener detection (exact page-1
+  basmalah; Uthmani 95/97 verified extra shadda accepted/kept verbatim),
+  opener-only prefix deletion, tightened ayah-marker display, a11y strings,
+  display↔logical offset maps, ordered `JuzHeader`/`Opener`/`Body` blocks,
+  Al-Kahf p293 clip, fail-closed legacy fallback; JVM-tested across both
+  scripts and all 604 pages.
 - `.../domain/ProgressMath.kt` — tonight/7-night/plan/projection/completed-Juz.
 - `.../data/PageAsset.kt`, `PageRepository.kt` — per-script lazy page JSON
-  loading/cache (schema 2, script-tagged, script-specific markers).
-- `.../data/StateCodec.kt`, `ShabgahRepository.kt` — schema v3 JSON blob codec
-  (v1/v2 -> Indo-Pak, offsets reset; strict v3 script; corrupt backup;
+  loading/cache (schema 2, script-tagged, script-specific markers);
+  `PageAsset.basmalah()` extracts the verified 1:1 line from page 1 for Home.
+- `.../data/StateCodec.kt`, `ShabgahRepository.kt` — schema v4 JSON blob codec
+  (v1/v2 -> Indo-Pak, offsets reset; v3 offsets kept; v3->v4 defaults
+  readingMode false/endMark null; strict script/track; corrupt backup;
   newer-version refusal) and DataStore persistence.
-- `.../reader/ReaderScreen.kt` — continuous `LazyColumn` reader for Quran/Al-Kahf,
-  saved offset restore, scroll counting, footer, Khatm complete, Display sheet
-  (Script selector + script-filtered fonts), script-switch preload/generation
-  guards and per-script line height.
-- `.../ui/` — tokens/theme/fonts, shared components, Home, Choose Juz, Progress,
-  Credits, icons.
+- `.../reader/ReaderScreen.kt` — continuous `LazyColumn` reader for Quran/Al-Kahf (quiet top-bar Reading mode toggle; overlay Dimmer; generic surah opener/ordered block rendering with premeasured heights; Al-Kahf p293 clip; On-gated persistent resume mark visible both modes via marker highlight (no status line); distance-only guard),
+  saved logical-offset restore + mark-target resume keeping mark, scroll counting,
+  footer + fixed status slot, reading-mode gesture guard/NoFlingBehavior,
+  composed presentation bodies/Juz dividers/openers with display↔logical
+  mapping, long-press ayah hit-testing on display spans + marker highlight +
+  accessible custom action, body TalkBack via a11y string, Khatm complete,
+  Display sheet (caption, overlay Dimmer, text size, Script selector +
+  script-filtered fonts), script-switch preload/generation guards and
+  per-script line height.
+- `.../ui/WitrScreen.kt` — Arabic-only Witr Qunoot screen (Home entry row `Witr`).
+- `.../ui/` — tokens/theme/fonts + mushaf font helpers, shared `Pressable`
+  components (centered default), rebuilt 01 Quiet Index refined Home (five
+  index rows, 56dp min height, `InfoIcon` for About), Choose Juz, Quiet
+  Ledger Progress (report-only, no utility footer), `LicencesScreen` (back
+  label parameter, `About Shabgah`), outline icons (`InfoIcon`, `EnvelopeIcon`)
+  + `ThinArrowIcon`;
+  `res/drawable/ic_brand_mark.xml` is the ivory Concept 3 page-form mark used
+  on Home.
+- `docs/design/home-variants/` — approved Home direction (01 Quiet Index
+  refined), state sheets (first run, Friday, 4-row growth with future Witr
+  row, color studies), `README.md`, `HANDOFF.md`, contact sheet and FigCraft
+  source `shabgah-home-variants.figcraft`; design artifacts only.
+- `docs/design/progress-variants/` — 2026-12-19 Progress overload design
+  exploration and **owner-chosen hybrid implemented in app code 2026-12-19**:
+  `README.md`, `contact-sheet.png`, baseline + 4 directions, and the hybrid
+  (`chosen-direction.png`, `01-quiet-ledger-home-about-progress.png`,
+  `home-five-row-about.png`, `about-shabgah-from-home.png`: Quiet Ledger
+  Progress with no utility footer + 5th `About` row on Home (56 dp min rows)
+  -> About Shabgah detail from Home (64 dp min rows)). Editable
+  `shabgah-progress-variants.figcraft`; design record retained. Grilled Qwen +
+  DeepSeek 2026-12-19; reconciled in state decision log; implemented with
+  `BackNavigationPolicy` + tests (65 JVM tests total after the basmalah pass).
 - `app/src/main/assets/quran/{uthmani,indopak}/pages/001.json..604.json` —
   generated page assets (schema 2; line breaks metadata only);
   `assets/quran/manifest.json` schema 2; `assets/licenses/`.
@@ -148,15 +331,82 @@ in `../AGENTS.md`. They are not repeated here.
 - `docs/design.md` — current visual system, palette and screen rules.
 - `docs/adr/0006-continuous-reader-and-revised-visual-system.md` — governing reader/visual decision.
 - `docs/adr/0007-dual-script-indo-pak-default.md` — dual script, sources, schema v3, markers.
+- `docs/adr/0008-reading-mode-end-mark-juz-cue.md` — reading mode, end mark, Juz cue; schema v4 (amended by ADR 0010 for persistent resume mark).
+- `docs/adr/0010-persistent-resume-mark-licences-feedback.md` — current rule for persistent resume mark/Continue, quiet On indicator, minimal Licences and Send feedback.
+- `docs/adr/0011-contextual-reading-mode-tour.md` — Continue-triggered contextual practice-only tour, seen pref, How to use replay.
 - `docs/adr/0001..0005` — history/scope/data; 0002/0003/0005 superseded by 0006.
 - `docs/design/stitch/` — historical references only, not app code.
 
 ## Known traps
 
+- **Any screenshot is cropped to the app window before it is kept.** The status
+  bar leaks the carrier, SIM, Wi-Fi name, battery and clock; never keep, show
+  or paste the top strip. On the 1080-wide phone:
+  `adb exec-out screencap -p > raw.png && convert raw.png -gravity North -chop 0x140 shot.png`.
+  Check it by eye; a remaining strip means crop more. Store screenshots follow
+  the same rule.
+- **Never screenshot the real record.** Replace real data with a generated demo
+  log, capture that, then restore the real file byte for byte and compare the
+  checksum. Captures stay generated demo data only.
 - **ADR 0006, not the old ADR 0002/0005 model.** No Preview mode, no
   Place-vs-View split, no `Start reading here`/`Return to my place`, hidden tap
   zones, caret buttons, horizontal page turns or forced page-flip animations.
   One saved reading position; Choose Juz opens that Juz directly.
+- **Persistent resume mark (ADR 0010):** `endMark` is a persistent
+  track-scoped resume anchor, not a consumed one-shot mark. Continue prefers
+  it over `place` and never clears it; casual scrolling never moves Continue
+  while it exists; mark visible in both Reading mode On and Off; clears only
+  on new mark, explicit clear while On, or new cycle; Choose Juz/script
+  switch/Continue keep it. No persistent status label; the marker highlight is
+  the only cue and the status slot shows transient notices only. Single mark
+  field, schema v4 (no per-track v5).
+- **Licences & feedback (ADR 0010, amended 2026-12-19):** rich `Sources & credits` is retired;
+  minimal `Licences` screen stays because Tanzil terms require source + link
+  to tanzil.net and copyright notice, and KFGQPC EULA accompanies the font.
+  Progress is report-only; `How to use`, `Send feedback` and `Licences` live
+  on `About Shabgah` reached from Home, with Licences opened from About and
+  back label `About Shabgah`. `Send feedback` launches `ACTION_SENDTO`
+  `mailto:` from `FeedbackMail.kt`; the email address must never appear in UI
+  text, accessibility, dialogs, notices or logs (`No email app found` on
+  failure); no body/device data, no INTERNET permission.
+- **Surah-opening basmalah + ayah spacing — RESOLVED 2026-12-19 (state item 14;
+  after Qwen + DeepSeek grills).** Presentation-only `PagePresentation.kt`
+  derives a centered unnumbered opener at every surah opening (2–114 except 9;
+  112 per script; corrected census 54 page-top = Indo-Pak 35 line0 + 19
+  multi-slot / Uthmani 38 + 16, and 58 mid-page; 12 multi-start pages, max 3 on
+  601–604). Frozen logical `composePageText`/assets/schema v4 stay byte-
+  identical (golden hashes); opener deletes the verified prefix + separator
+  from the displayed body only, shows the embedded source prefix verbatim
+  (exact page-1 basmalah; pinned Uthmani 95:1/97:1 retain their verified extra
+  shadda; anything else fails closed to legacy inline + validator failure).
+  Spacing: page-top 0 / mid-page 8dp above / 4dp below, suppressed after Juz
+  divider; order Juz → opener → body (p502 Juz26→46, p582 Juz30→78, three
+  openers on 601–604); main p293 tail→opener→18:1; Al-Kahf p293 clips tail via
+  the same generic pipeline with `clipStart` body start, offsets at/below
+  restore opener top; `normalizeEndMark` unchanged. Saved place/marks remain
+  logical offsets; offsets inside prefixes restore to opener top (page top at
+  0; save on opener stores prefix start); Juz headers keep next-content rule;
+  Continue on surah-opening ayah 1 writes `textStart` and shows opener. Ayah
+  gaps: display removes explicit space before marker but keeps the single
+  stored U+0020 after it (internal word spaces kept; logical/a11y spacing
+  intact); the pre-authorized one-space-after fallback was applied after
+  TECNO wrapping showed zero-space gluing broke lines; no U+2009/U+200B/U+FDFD. Marker hit boxes/highlight use display
+  spans; body TalkBack uses logical minus prefix with normal marker spaces;
+  opener read verbatim once; blocks premeasured synchronously with
+  TextMeasurer (no async mapping/credit). Al-Fatiha 1:1 stays numbered,
+  surah 9 none, 27:30 untouched. Home/Witr/Progress/About and counts/fonts/
+  deps/permissions unchanged; no asset regeneration.
+- **Progress overload — RESOLVED 2026-12-19 (state item 15, quiet hybrid).**
+  Progress is the Quiet Ledger report-only column (no utility footer). Home's
+  index has a fifth `About` row (info icon, `heightIn(min = 56.dp)` rows so
+  five fit; owner-approved Home amendment) opening `About Shabgah` detail
+  (`heightIn(min = 64.dp)` rows, runtime `versionName` meta, `How to use`,
+  `Send feedback`, `Licences`; back Home). Licences back label is
+  `About Shabgah`; an old/restored `LICENCES` returns About (no persisted
+  origin). Back map: `ABOUT -> HOME`, `LICENCES -> ABOUT`, other eligible
+  screens -> `HOME`; Reader/Al-Kahf handle their own exit to Home. Tour replay
+  `How to use` lives on About; reader still exits Home. Design record in
+  `docs/design/progress-variants/`; pure `BackNavigationPolicy` + JVM tests.
 - **Never show pre-broken asset lines as fixed lines.** That caused orphan
   single-word lines and half-empty screens because assets were wrapped at
   ~25em while the phone column was ~11em. Flow verified text naturally at the
@@ -169,16 +419,32 @@ in `../AGENTS.md`. They are not repeated here.
   Backward scrolling never removes completed pages. Page 604 with gaps is a
   calm no-op; all 604 unique pages shows calm Khatm complete.
 - **Home/back contract:** Home button always goes Home; system back mirrors
-  the visible back control. Never route reader Home to a Tonight summary
-  screen (retired); tonight's facts live in Progress.
+  the visible back control. Explicit safe back map: `ABOUT -> HOME`,
+  `LICENCES -> ABOUT`, other eligible screens -> `HOME`; Reader/Al-Kahf handle
+  their own exit to Home; unknown restored screen names fall back Home. Never
+  route reader Home to a Tonight summary
+  screen (retired); tonight's facts live in Progress. Home is a quiet title
+  page (brand mark + wordmark + verified basmalah from the active script's
+  page-1 asset in the active mushaf font); the Continue card shows surah
+  identity (English name(s) + Arabic title on single-surah pages) and a thin
+  Juz progress line, never page-in-Juz/pages-left repeats. Reader top bar is
+  `Home` + `Display` only, inset below display cutout + 14dp; footer names
+  current surah(s) and places `Al-Kahf` between `Page X of 12` and
+  `N pages left` on the Al-Kahf track. All clickables use the shared
+  `Pressable` visible pressed fill; weights 400/600.
 - **Display panel:** labeled `Display` control opens a bottom sheet with
-  `Done`/back/tap-outside close. Brightness (`Dimmer`) is relative to current
-  system brightness: 100% = phone brightness, only dims down (~10% min), never
-  brighter; restore on leaving reader. Script (`Indo-Pak` default / `Uthmani`)
-  and script-filtered Arabic fonts persist globally; Indo-Pak's lone font row
-  is selected non-interactive info; sheet content scrolls on small/landscape
-  screens; no colour picker/settings screen. All controls ≥48dp with visible
-  labels/values and accessible selected state.
+  `Done`/back/tap-outside close. Reading mode toggle is NOT in the sheet; it
+  is the centred `Reading mode` On/Off control in the reader top bar (wraps to
+  a second row on narrow/large font); the sheet keeps only the reworded caption
+  `With Reading mode on, long-press an ayah number to mark where you stop.`
+  Dimmer is a draw-only black overlay over reader content (100% untouched,
+  10% = 90% black), below the sheet/scrim, no Settings/window brightness
+  writes, never brightens, resets on leaving, not persisted; LCD backlight
+  floor remains. Script (`Indo-Pak` default / `Uthmani`) and script-filtered
+  Arabic fonts persist globally; Indo-Pak's lone font row is selected
+  non-interactive info; sheet content scrolls on small/landscape screens; no
+  colour picker/settings screen. All controls ≥48dp with visible labels/values
+  and accessible selected state.
 - **Dual script (ADR 0007):** both scripts share the 604-page Madani mapping
   (not the source's 610-page print pagination), Juz, ayah boundaries, counting,
   khatm, plan and Al-Kahf pages. Fresh state and v1/v2 migration are Indo-Pak
@@ -219,10 +485,12 @@ in `../AGENTS.md`. They are not repeated here.
   or dua text with a model or by hand (only documented basmalah prefix + own
   markers); user checks verified Arabic. Asset size is reported, no hard 10 MB
   cap (keep lightweight without blocking useful features over a few MB).
-- **Witr Qunoot** is the exact wording from the user's image, beginning
-  "Allahumma ihdini fiman hadayta..." and ending "...tabarakta Rabbana wa
-  ta'alayt." No other narration, no translation, transliteration, source lines
-  or hadith headings.
+- **Witr Qunoot** is the exact Arabic wording supplied by the user (2026-12-17),
+  stored codepoint-exact in `domain/WitrText.kt`: 8 Arabic commas U+060C, final
+  ASCII period, no bidi/tatweel/extra whitespace. No other narration, no
+  translation, transliteration, source lines or hadith headings. The reference
+  scan (which has an Urdu column) is not committed to the public repo; hash
+  recorded in `docs/state.md`.
 - **No religious clichés** (mosque, lantern, beads, arabesque, geometric
   patterns, gold foil, fake calligraphy). Name locked as Shabgah. **Final
   launcher icon (Concept 3, approved 2026-12-16):** ivory page-form mark

@@ -7,6 +7,16 @@ package io.github.hammer1900.shabgah.domain
  * begin a Juz partway down: 62 (3:92/3:93), 121 (5:81/5:82), 201 (9:92/9:93)
  * and 502 (45:37/46:1).
  */
+/** The four Juz starts that fall partway down a shared page. */
+data class MidPageJuzStart(
+    val juz: Int,
+    val page: Int,
+    val afterSurah: Int,
+    val afterAyah: Int,
+    val startSurah: Int,
+    val startAyah: Int,
+)
+
 data class JuzPageRange(
     val juz: Int,
     val firstPage: Int,
@@ -52,6 +62,17 @@ object JuzPages {
         JuzPageRange(30, 582, 604),
     )
 
+    /** Juz 4, 7, 11 and 26 begin mid-page after the listed ayah. */
+    val midPageStarts: List<MidPageJuzStart> = listOf(
+        MidPageJuzStart(4, 62, 3, 92, 3, 93),
+        MidPageJuzStart(7, 121, 5, 81, 5, 82),
+        MidPageJuzStart(11, 201, 9, 92, 9, 93),
+        MidPageJuzStart(26, 502, 45, 37, 46, 1),
+    )
+
+    private val midByPage: Map<Int, MidPageJuzStart> =
+        midPageStarts.associateBy { it.page }
+
     private val byPage: Array<JuzPageRange> = Array(PAGE_COUNT + 1) { index ->
         if (index == 0) {
             JuzPageRange(0, 0, 0)
@@ -68,6 +89,15 @@ object JuzPages {
     fun forPage(page: Int): JuzPageRange {
         require(page in 1..PAGE_COUNT) { "Page must be 1..$PAGE_COUNT, was $page" }
         return byPage[page]
+    }
+
+    fun midPageStart(page: Int): MidPageJuzStart? = midByPage[page]
+
+    /** The Juz that begins at the top of [page], or null for mid-page starts. */
+    fun juzAtPageTop(page: Int): Int? {
+        require(page in 1..PAGE_COUNT) { "Page must be 1..$PAGE_COUNT, was $page" }
+        val range = forPage(page)
+        return if (page == range.firstPage && page !in midByPage) range.juz else null
     }
 
     /** Zero-based page position inside its Juz, e.g. page 70 -> 8. */

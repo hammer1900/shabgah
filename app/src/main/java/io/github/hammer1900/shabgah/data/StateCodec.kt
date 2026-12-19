@@ -1,12 +1,15 @@
 package io.github.hammer1900.shabgah.data
 
+import io.github.hammer1900.shabgah.domain.AlKahfEngine
 import io.github.hammer1900.shabgah.domain.AppState
+import io.github.hammer1900.shabgah.domain.EndMark
 import io.github.hammer1900.shabgah.domain.KhatmPlan
 import io.github.hammer1900.shabgah.domain.MushafFont
 import io.github.hammer1900.shabgah.domain.NightCounts
 import io.github.hammer1900.shabgah.domain.PageBitset
 import io.github.hammer1900.shabgah.domain.Place
 import io.github.hammer1900.shabgah.domain.QuranScript
+import io.github.hammer1900.shabgah.domain.ReadingTrack
 import io.github.hammer1900.shabgah.domain.TextSize
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -53,6 +56,18 @@ object StateCodec {
                     }
                 }
             }
+            put("readingMode", state.readingMode)
+            val mark = state.endMark
+            if (mark == null) {
+                put("endMark", JsonNull)
+            } else {
+                putJsonObject("endMark") {
+                    put("track", mark.track.name)
+                    put("page", mark.page)
+                    put("surah", mark.surah)
+                    put("ayah", mark.ayah)
+                }
+            }
         }
         return root.toString()
     }
@@ -70,7 +85,8 @@ object StateCodec {
                 page = root.getValue("placePage").jsonPrimitive.int,
                 // v1 had no offsets; v2 offsets are into Uthmani text and the
                 // v2 -> v3 migration switches to Indo-Pak, so both offsets reset.
-                offset = if (version >= AppState.SCHEMA_VERSION) {
+                // v3+ offsets are script-tagged composed text offsets and survive v4.
+                offset = if (version >= 3) {
                     root.getValue("placeOffset").jsonPrimitive.int
                 } else {
                     0
@@ -78,7 +94,7 @@ object StateCodec {
             )
             val alKahf = Place(
                 page = root.getValue("alKahfPage").jsonPrimitive.int,
-                offset = if (version >= AppState.SCHEMA_VERSION) {
+                offset = if (version >= 3) {
                     root.getValue("alKahfOffset").jsonPrimitive.int
                 } else {
                     0
@@ -109,6 +125,30 @@ object StateCodec {
                 require(pages >= 0 && ayat >= 0) { "Negative night counts" }
                 NightCounts(pages, ayat)
             }
+            val readingMode = if (version >= 4) {
+                root.getValue("readingMode").jsonPrimitive.content.toBooleanStrict()
+            } else {
+                false
+            }
+            val endMark = if (version >= 4) {
+                val value = root["endMark"] ?: JsonNull
+                if (value is JsonNull) {
+                    null
+                } else {
+                    val obj = value.jsonObject
+                    val trackName = obj.getValue("track").jsonPrimitive.content
+                    val track = ReadingTrack.entries.firstOrNull { it.name == trackName }
+                        ?: throw CorruptStateException("Unknown end mark track: $trackName")
+                    EndMark(
+                        track = track,
+                        page = obj.getValue("page").jsonPrimitive.int,
+                        surah = obj.getValue("surah").jsonPrimitive.int,
+                        ayah = obj.getValue("ayah").jsonPrimitive.int,
+                    )
+                }
+            } else {
+                null
+            }
             return AppState(
                 schemaVersion = AppState.SCHEMA_VERSION,
                 place = place,
@@ -121,6 +161,8 @@ object StateCodec {
                 nights = nights,
                 plan = plan,
                 planStartNight = planStartNight,
+                readingMode = readingMode,
+                endMark = endMark?.let { AlKahfEngine.normalizeEndMark(it) },
             )
         } catch (e: UnsupportedSchemaException) {
             throw e

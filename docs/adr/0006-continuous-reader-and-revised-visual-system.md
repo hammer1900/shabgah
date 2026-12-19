@@ -54,7 +54,10 @@ failing 3:1 contrast on raised surfaces.
   pages left, with a thin progress bar using the accent colour. Juz updates
   happen quietly in the footer; no blocking overlay or page resize. Page
   boundaries are content/accounting boundaries, not visual screens.
-- Reader top bar: `Home` on the left, `Display` on the right as a labeled
+- Reader top bar (amended 2026-12-17, ADR 0009): `Home` on the left, the
+  `Reading mode` toggle with explicit `On`/`Off` in the centre, `Display` on
+  the right; on narrow/large-font layouts the toggle wraps to a second centred
+  row. `Display` remains a labeled
   control (icon + text, 48dp minimum). Al-Kahf uses the same reader with an
   `Al-Kahf` label.
 - Reader stays immersive and screen-awake; system bars restore on leaving.
@@ -69,10 +72,14 @@ failing 3:1 contrast on raised surfaces.
 - Opened from the visible labeled `Display` control as a standard bottom sheet
   with scrim, `Done`, and tap-outside/back to close. Controls are at least
   48dp with visible labels and values.
-- **Brightness:** relative to the phone's current brightness. 100% equals the
-  phone's own current brightness; the slider only dims down to about 10% and
-  never exceeds system brightness. Leaving the reader restores normal
-  brightness. The row keeps the label `Dimmer`.
+- **Brightness (amended 2026-12-17, ADR 0009):** relative to the phone's live
+  brightness, implemented by a draw-only pure-black overlay over reader
+  content (100% = untouched content; 10% minimum = 90% black) with the Display
+  sheet kept above the overlay. It never reads brightness settings or changes
+  window/system brightness, never brightens, and resets on leaving the reader;
+  it is not persisted. The row keeps the label `Dimmer`. (Original window
+  brightness override was removed because adaptive brightness made it
+  non-monotonic; overlay dims content, not the LCD backlight floor.)
 - **Text size:** clear value with explicit decrease/increase controls (or an
   equivalent labelled slider), applied on release/Done, persisted globally.
 - **Arabic font:** multiple readable, licence-cleared faces selectable in the
@@ -187,3 +194,131 @@ font: Indo-Pak = Quranpedia Hafs Nastaliq + KFGQPC Nastaleeq, line-height
 line-height 1.7× and `FD3F…FD3E` markers. Everything else in ADR 0006
 (palette, navigation, continuous scroll, counting, relative dimmer, 48dp and
 accessibility rules) stays. Uthmani crispness remains for a later pass.
+
+**Amended 2026-12-16 (Home life pass + reader chrome fixes, Impeccable).**
+User feedback found Home "sad and horrible" with no personality/life, while
+reader controls sat too high, the Continue card repeated the reader's page
+facts, the footer never named the current surah(s), and the `Al-Kahf` label
+beside `Display` looked orphaned. Changes, keeping every product/palette lock:
+
+- **Home** becomes a quiet title page: approved Concept 3 brand mark
+  (`res/drawable/ic_brand_mark.xml`) above the Literata wordmark, then the
+  verified basmalah (1:1) read verbatim from the active script's page-1 asset
+  in the active mushaf font as the only ornament. The hero Continue card is
+  `Continue` (first run `Begin Juz 1`) in Literata 32sp with a chevron, the
+  current surah name(s) (no page-in-Juz/pages-left repeat), the surah's Arabic
+  title when the page belongs to a single surah, and a thin accent Juz progress
+  line. Rows gain leading outline icons (open book/bookmark/bars); the
+  Friday-only card adds the Arabic title `الكهف`. Tall screens use a spacious
+  title-page layout; small/landscape screens scroll. No plan dashboard,
+  Tonight summary, bottom navigation, clichés, gradients or shadows.
+- **Reader top bar:** `Home` and `Display` only, inset below the display cutout
+  plus 14dp top padding so controls never crowd the top edge. The `Al-Kahf`
+  label moves out of the bar into the footer, exactly between `Page X of Y`
+  and `N pages left`.
+- **Reader footer:** thin accent progress bar on both tracks. Main Quran shows
+  the current surah name(s) on the first line (derived from the pinned
+  quran-meta page boundaries + Quranpedia Arabic titles via `SurahPages`) and
+  `Juz N` / `Page X of Y` / `N pages left` as three quiet columns below;
+  Al-Kahf shows `Page X of 12` / `Al-Kahf` / `N pages left`.
+- **Cohesion:** shared `Pressable` surface gives every card/row/button a visible
+  pressed fill without layout shift; weights stay 400/600; Display sheet title,
+  section labels and step/done controls align with the same system; Choose Juz
+  rows and Progress plan options gain pressed/selected shape cues.
+
+Everything else in ADR 0006 and ADR 0007 (continuous scroll, counting, relative
+dimmer, Display controls, palette, 48dp targets, accessibility) stays.
+
+**Amended 2026-12-16 (Home 01 Quiet Index refined — approved; implementation
+pending).** After four FigCraft Home directions in `docs/design/home-variants/`
+(and state/growth/color-study sheets), the user chose and approved **01 Quiet
+Index refined**. This supersedes the earlier Home layout details in this ADR
+(the header title-page, verified basmalah, single Continue hero, three rows,
+Friday card and all product/navigation/palette locks stay):
+
+- **Continue card becomes a chapter opener:** 312×160 dp, 12 dp radius, 1 dp
+  `#8FBFAE` keyline on `ActionSurface #3E6558`; `Continue` Literata 32/38 sp
+  `#F1EDE5` with inline thin arrow `#D9EDE6`; caption 14/20 sp `#D9EDE6`;
+  single-surah Arabic title at **36 sp** (approved Home-only display step; 2.05×
+  Indo-Pak / 1.7× Uthmani leading) right-aligned `#ECE5D9`; bottom 3 dp progress
+  line `#D9EDE6` on `#2A4A40`; pressed `#325248`; whole card one target.
+  First run `Begin Juz 1` stacks the Arabic title above the English block in
+  ~188 dp; never shrink/clip. Multi-surah pages keep `A · B` and hide the
+  Arabic title.
+- **One composed index group** replaces separate rows: surface `#141719`, 1 dp
+  `#55746A` outline, 12 dp radius, 64 dp rows with vertically centred content
+  (icon `#8AA79D`, label 16/24 SemiBold `#F1EDE5`, thin arrow `#7F9E94` aligned
+  to the 24 dp right edge), inset 1 dp dividers `#24332F`, pressed `#232A2C`;
+  icons/labels/arrows/row dividers align to the 24 dp grid. Fixed vertical
+  rhythm replaces `Arrangement.SpaceBetween`; short/landscape/large-font uses
+  one scroll column. Progress `Sources & credits` shares the centered-row fix.
+- **Approved palette extension for integration:** action tokens
+  `#3E6558`, `#325248`, `#D9EDE6`, `#2A4A40` and tinted night neutrals
+  `#55746A`, `#24332F`, `#8AA79D`, `#7F9E94`; keyline reuses Accent `#8FBFAE`;
+  base tokens unchanged. Contrast values and rationale are in `docs/design.md`
+  and `docs/design/home-variants/README.md`. Solid `#8FBFAE` fill is rejected
+  for dark-room brightness; `#263631` remains the quieter fallback.
+- **Thin shafted arrow approved** (16×8.7 dp ink, 1.5 dp stroke, round caps) to
+  replace the 20 dp chevron on Home and ideally shared right-chevron
+  affordances consistently.
+- **Future growth approved in layout only:** the index group accepts a fourth
+  64 dp row (`Witr` / `Duas`), fitting the tall screen; 5+ rows scroll. Do not
+  add that row to UI until verified Arabic text and final label/icon are
+  confirmed.
+- **Implementation status:** design approved 2026-12-16; app code still
+  implements the previous Home. Code changes are queued for the next thread
+  with the handoff in `docs/design/home-variants/HANDOFF.md`.
+
+Everything else in ADR 0006 and ADR 0007 (continuous scroll, counting, relative
+dimmer, Display controls, palette base tokens, 48 dp targets, accessibility,
+navigation locks) stays.
+
+**Amended 2026-12-19 (Progress Quiet Ledger hybrid; ADR 0010/0011 amendments).**
+Progress becomes a pure reading report with no utility footer. `How to use`,
+`Send feedback` and `Licences` move to a new `About Shabgah` detail screen
+reached from a fifth `About` row (info outline icon) on Home. The Home index
+rows are `heightIn(min = 56.dp)` (owner-approved Home amendment; still ≥48 dp
+targets, content vertically centred, grows at large font, 24 dp horizontal
+inset); About rows are `heightIn(min = 64.dp)`. The four destinations (Home,
+Reader, Choose Juz, Progress) are unchanged: About is a detail from Home and
+Licences is a detail from About. Back routing is an explicit safe map
+(`ABOUT -> HOME`, `LICENCES -> ABOUT`, other eligible screens -> `HOME`;
+Reader/Al-Kahf handle their own exit to Home; unknown restored screen names
+fall back to Home). No Licences origin is persisted — an old or
+process-death-restored `LICENCES` returns to About Shabgah. About uses the
+existing palette/type tokens and index-group pattern plus one runtime
+`versionName` meta line (`Offline Quran reader · version X`, version omitted
+when unavailable); no settings creep, no new colours or fonts.
+
+**Amended 2026-12-19 (reader surah openers and marker spacing).** The reader
+now renders ordered presentation blocks per page (`JuzHeader`, `Opener`,
+`Body`; `PagePresentation.kt`) instead of fixed two segments + one Al-Kahf
+opener. Every surah opening (2–114 except 9) shows a centered unnumbered
+basmalah opener with the active mushaf font, persisted text size, script
+line-height, ReaderInk and natural wrap (no autoshrink/bold/colour/frame/surah
+header): top gap 0 at page top or directly after a Juz divider, otherwise 8dp;
+4dp below; order at shared boundaries is Juz divider → opener → body (p502
+Juz 26 → 46:1 opener; p582 Juz 30 → 78:1 opener); pages 601–604 show all three
+openers. Main p293 is Al-Isra tail → opener → 18:1. Al-Kahf track p293 reuses
+the same generic opener pipeline and clip (`clipStart` logical body start,
+offsets at/below restore to opener top); the special extractor is retired.
+Ayah markers display tighter (no explicit space before the marker; one stored
+U+0020 after it swallowed) with the display↔logical mapping preserving v4
+offsets; marker hit-testing uses recomputed display spans, body TalkBack text
+uses logical text minus prefix with normal marker spaces, opener read verbatim
+once. Block heights are premeasured with TextMeasurer (same style/width/RTL)
+and guarded by script/font/textSize/width/generation; mapping/anchor/completion
+use the premeasured model, never async onTextLayout. No Home/Witr/Progress/
+About UI, strings, counts, fonts, permissions or schema changes.
+
+
+**Amended 2026-12-17 (ADR 0009, reader polish + Witr).** Destination changes
+use a 200ms opacity-only crossfade (instant when animator scale is 0);
+immersive bars and keep-awake are activity-owned, with bars held through the
+reader exit fade. The reader top bar is `Home` + `Reading mode` (On/Off
+toggle) + `Display`; the reading-mode row moved out of the Display sheet while
+its caption stays there. Dimmer is the overlay described above. Al-Kahf opening
+and Witr Qunoot are governed by ADR 0009. Home's approved fourth index row is
+`Witr` (neutral page outline icon). No other top-bar growth is permitted.
+
+**Amended 2026-12-19 (marker spacing fallback):** zero-space gluing around ayah markers broke natural line wrapping on the TECNO (oversized unbreakable word+marker+word tokens). The pre-authorized fallback is active: display removes whitespace before the marker but preserves the single stored U+0020 after it as a break opportunity, uniformly for both scripts. Logical text/offsets/schema/a11y are unchanged.

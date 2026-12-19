@@ -22,8 +22,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/** Minimal licence notice required for the bundled text and fonts. */
 @Composable
-fun CreditsScreen(
+fun LicencesScreen(
+    backLabel: String = "About Shabgah",
     onBack: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
@@ -39,72 +41,64 @@ fun CreditsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 32.dp),
         ) {
-            ScreenHeader(title = "Sources & credits", backLabel = "Progress", onBack = onBack)
-            ScreenTitle("Sources & credits")
+            ScreenHeader(backLabel = backLabel, onBack = onBack)
+            ScreenTitle("Licences")
             Spacer(Modifier.height(8.dp))
             Column(
                 modifier = Modifier.padding(horizontal = 24.dp),
             ) {
-                CreditSection(
-                    title = "Tanzil Quran Text",
+                LicenceSection(
+                    title = "Tanzil Quran Text (Uthmani)",
                     lines = listOf(
                         "Copyright (C) 2007-2026 Tanzil Project",
-                        "License: Creative Commons Attribution 3.0. The Uthmani Arabic text is used verbatim; Shabgah adds only typographic ayah markers.",
+                        "Creative Commons Attribution 3.0. Used verbatim; Shabgah adds only ayah markers.",
                     ),
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(4.dp))
                 LinkText("https://tanzil.net/") { uriHandler.openUri("https://tanzil.net/") }
 
-                Spacer(Modifier.height(22.dp))
-                CreditSection(
-                    title = "Quranpedia — Hafs Nastaliq text",
+                Spacer(Modifier.height(18.dp))
+                LicenceSection(
+                    title = "Quranpedia — Hafs Nastaliq",
                     lines = listOf(
-                        "Indo-Pak Quran text (KFGQPC Hafs Nastaliq), 114 surahs, 6,236 ayat. Dump version 2026-12-16.",
-                        "Used verbatim. Shabgah adds only the documented basmalah prefix at surah openings and its own ayah markers.",
-                        "Licence: free to use in apps; Quranpedia.net is credited with its link and dump version. Data is provided as-is and is continuously corrected upstream.",
+                        "Indo-Pak Quran text, dump version 2026-12-16. Used verbatim; Shabgah adds only the documented basmalah prefix and its own ayah markers.",
                     ),
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(4.dp))
                 LinkText("https://quranpedia.net/") { uriHandler.openUri("https://quranpedia.net/") }
 
-                Spacer(Modifier.height(22.dp))
-                CreditSection(
+                Spacer(Modifier.height(18.dp))
+                LicenceSection(
                     title = "quran-meta",
                     lines = listOf(
-                        "Page and Juz boundaries for the 604-page Madani mushaf.",
-                        "License: MIT License. Pinned commit a7b9fd09792aa290b8c706c1310ff5a02c528842.",
+                        "Page and Juz boundaries for the 604-page Madani mushaf. MIT License.",
                     ),
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(4.dp))
                 LinkText("https://github.com/quran-center/quran-meta") {
                     uriHandler.openUri("https://github.com/quran-center/quran-meta")
                 }
 
-                Spacer(Modifier.height(22.dp))
-                CreditSection(
+                Spacer(Modifier.height(18.dp))
+                LicenceSection(
                     title = "Arabic fonts",
                     lines = listOf(
-                        "KFGQPC Nastaleeq (Indo-Pak default) — Copyright (c) 2010 King Fahd Glorious Quran Printing Complex (KFGQPC). Embedded EULA permits free use, copying and distribution of the unmodified font; shipped unmodified and unsubsetted.",
-                        "Noto Naskh Arabic (Uthmani) — Copyright 2019-2020 Google LLC. License: SIL Open Font License 1.1.",
-                        "Amiri Quran (Uthmani) — Copyright 2010-2022 The Amiri Project Authors. License: SIL Open Font License 1.1.",
-                        "Scheherazade New (Uthmani) — Copyright 1994-2026 SIL Global. License: SIL Open Font License 1.1.",
+                        "KFGQPC Nastaleeq — Copyright (c) 2010 King Fahd Glorious Quran Printing Complex. Embedded EULA included with this app.",
+                        "Noto Naskh Arabic, Amiri Quran, Scheherazade New — SIL Open Font License 1.1.",
+                        "Literata, Source Sans 3 — SIL Open Font License 1.1.",
                     ),
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(4.dp))
                 LinkText("http://fonts.qurancomplex.gov.sa/") {
                     uriHandler.openUri("http://fonts.qurancomplex.gov.sa/")
                 }
-                Spacer(Modifier.height(4.dp))
-                LinkText("https://www.amirifont.org/") {
-                    uriHandler.openUri("https://www.amirifont.org/")
-                }
 
-                Spacer(Modifier.height(22.dp))
-                CreditSection(
+                Spacer(Modifier.height(18.dp))
+                LicenceSection(
                     title = "Page layout",
                     lines = listOf(
-                        "Page, Juz and ayah boundaries follow the standard 604-page Madani mushaf for both Indo-Pak and Uthmani scripts. Text is flowed naturally on your device; stored line breaks are layout metadata only and are not a claim of exact printed KFGQPC line positions.",
-                        "Full licence texts are included with this app.",
+                        "Page, Juz and ayah boundaries follow the standard 604-page Madani mushaf. Text flows naturally on your device.",
+                        "Full licence texts are included with this app and in the repository.",
                     ),
                 )
             }
@@ -113,7 +107,7 @@ fun CreditsScreen(
 }
 
 @Composable
-private fun CreditSection(
+private fun LicenceSection(
     title: String,
     lines: List<String>,
 ) {
@@ -149,6 +143,7 @@ private fun LinkText(
         textDecoration = TextDecoration.Underline,
         modifier = Modifier
             .heightIn(min = 48.dp)
+            .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(vertical = 12.dp),
     )

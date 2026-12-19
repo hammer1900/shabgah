@@ -39,6 +39,27 @@ class JuzPagesTest {
     }
 
     @Test
+    fun `mid page juz starts and page top juz starts are distinct`() {
+        assertEquals(4, JuzPages.midPageStart(62)?.juz)
+        assertEquals(3, JuzPages.midPageStart(62)?.afterSurah)
+        assertEquals(92, JuzPages.midPageStart(62)?.afterAyah)
+        assertEquals(93, JuzPages.midPageStart(62)?.startAyah)
+        assertEquals(7, JuzPages.midPageStart(121)?.juz)
+        assertEquals(11, JuzPages.midPageStart(201)?.juz)
+        assertEquals(26, JuzPages.midPageStart(502)?.juz)
+        assertEquals(46, JuzPages.midPageStart(502)?.startSurah)
+        assertEquals(1, JuzPages.midPageStart(502)?.startAyah)
+        assertEquals(1, JuzPages.juzAtPageTop(1))
+        assertEquals(2, JuzPages.juzAtPageTop(22))
+        assertEquals(30, JuzPages.juzAtPageTop(582))
+        assertEquals(null, JuzPages.juzAtPageTop(62))
+        assertEquals(null, JuzPages.juzAtPageTop(121))
+        assertEquals(null, JuzPages.juzAtPageTop(201))
+        assertEquals(null, JuzPages.juzAtPageTop(502))
+        assertEquals(27, JuzPages.juzAtPageTop(522))
+    }
+
+    @Test
     fun `canonical place is Juz four page nine of twenty`() {
         val range = JuzPages.forPage(70)
         assertEquals(4, range.juz)

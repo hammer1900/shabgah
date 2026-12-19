@@ -1,8 +1,6 @@
 package io.github.hammer1900.shabgah.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,7 +32,6 @@ fun ProgressScreen(
     state: AppState,
     onHome: () -> Unit,
     onPersist: (AppState) -> Unit,
-    onOpenCredits: () -> Unit,
 ) {
     val now = Instant.now()
     val zone = ZoneId.systemDefault()
@@ -55,7 +51,7 @@ fun ProgressScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 32.dp),
         ) {
-            ScreenHeader(title = "Progress", backLabel = "Home", onBack = onHome)
+            ScreenHeader(backLabel = "Home", onBack = onHome)
             ScreenTitle("Progress")
             Column(
                 modifier = Modifier.padding(horizontal = 24.dp),
@@ -65,41 +61,41 @@ fun ProgressScreen(
                 Text(
                     text = "${summary.tonightPages} pages",
                     color = Tokens.TextPrimary,
-                    fontSize = 40.sp,
-                    lineHeight = 46.sp,
+                    fontSize = 32.sp,
+                    lineHeight = 38.sp,
                     fontFamily = SerifFontFamily,
                 )
                 Spacer(Modifier.height(4.dp))
+                val tonightMeta = listOf("${summary.tonightAyat} ayat", summary.placeText)
+                    .filter { it.isNotBlank() }
+                    .joinToString(" · ")
                 Text(
-                    text = "${summary.tonightAyat} ayat",
+                    text = tonightMeta,
                     color = Tokens.TextSecondary,
-                    fontSize = 17.sp,
-                    lineHeight = 24.sp,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = summary.placeText,
-                    color = Tokens.TextSecondary,
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
                 )
 
-                Spacer(Modifier.height(24.dp))
-                DividerLine()
                 Spacer(Modifier.height(20.dp))
+                DividerLine()
+                Spacer(Modifier.height(18.dp))
 
                 SectionLabel("Completed Juz")
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = if (summary.completedJuz.isEmpty()) "None yet" else summary.completedJuz.joinToString(", ") { "Juz $it" },
+                    text = if (summary.completedJuz.isEmpty()) {
+                        "None yet"
+                    } else {
+                        summary.completedJuz.joinToString(" · ") { "Juz $it" }
+                    },
                     color = Tokens.TextPrimary,
                     fontSize = 16.sp,
                     lineHeight = 24.sp,
                 )
 
-                Spacer(Modifier.height(24.dp))
-                DividerLine()
                 Spacer(Modifier.height(20.dp))
+                DividerLine()
+                Spacer(Modifier.height(18.dp))
 
                 SectionLabel("Khatm plan")
                 Spacer(Modifier.height(10.dp))
@@ -146,23 +142,23 @@ fun ProgressScreen(
                         color = Tokens.TextPrimary,
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.SemiBold,
                     )
                     if (plan.pagesPerNight != null) {
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = "About ${plan.pagesPerNight} pages a night to finish on plan",
                             color = Tokens.TextSecondary,
-                            fontSize = 15.sp,
-                            lineHeight = 22.sp,
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp,
                         )
                     } else if (plan.nightsAfterTonight <= 0) {
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = "Plan nights complete",
                             color = Tokens.TextSecondary,
-                            fontSize = 15.sp,
-                            lineHeight = 22.sp,
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp,
                         )
                     }
                 }
@@ -171,29 +167,29 @@ fun ProgressScreen(
                     Text(
                         text = plan.projectionText,
                         color = Tokens.TextSecondary,
-                        fontSize = 15.sp,
-                        lineHeight = 22.sp,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
                     )
                 }
 
-                Spacer(Modifier.height(24.dp))
-                DividerLine()
                 Spacer(Modifier.height(20.dp))
+                DividerLine()
+                Spacer(Modifier.height(18.dp))
 
                 SectionLabel("Last 7 nights")
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "$avgText $avgUnit a night",
+                    text = "Average $avgText $avgUnit a night",
                     color = Tokens.TextSecondary,
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
                 )
                 Spacer(Modifier.height(8.dp))
                 summary.lastSevenRows.forEach { row ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 40.dp),
+                            .heightIn(min = 28.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
@@ -201,25 +197,16 @@ fun ProgressScreen(
                             text = row.label,
                             color = Tokens.TextPrimary,
                             fontSize = 16.sp,
-                            lineHeight = 22.sp,
+                            lineHeight = 24.sp,
                         )
                         Text(
                             text = row.pages.toString(),
                             color = Tokens.TextPrimary,
                             fontSize = 16.sp,
-                            lineHeight = 22.sp,
+                            lineHeight = 24.sp,
                         )
                     }
                 }
-
-                Spacer(Modifier.height(16.dp))
-                DividerLine()
-                Spacer(Modifier.height(8.dp))
-
-                RowAction(
-                    label = "Sources & credits",
-                    onClick = onOpenCredits,
-                )
             }
         }
     }
@@ -232,13 +219,12 @@ private fun PlanOption(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Box(
-        modifier = modifier
-            .heightIn(min = 56.dp)
-            .background(if (selected) Tokens.AccentSoft else Tokens.Surface, CardShape)
-            .border(1.dp, if (selected) Tokens.Accent else Tokens.BorderStrong, CardShape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp),
+    Pressable(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 56.dp),
+        restingColor = if (selected) Tokens.AccentSoft else Tokens.Surface,
+        borderColor = if (selected) Tokens.Accent else Tokens.BorderStrong,
+        borderWidth = if (selected) 2.dp else 1.dp,
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -247,6 +233,7 @@ private fun PlanOption(
             fontSize = 14.sp,
             lineHeight = 20.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            modifier = Modifier.padding(horizontal = 8.dp),
         )
     }
 }

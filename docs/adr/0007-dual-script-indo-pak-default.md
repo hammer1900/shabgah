@@ -176,3 +176,59 @@ verification below before this ADR was written.
   death, final default lock.
 - Update `state.md`, `design.md`, `AGENTS.md`, `GLOSSARY.md`, `SOURCES.md`,
   `README.md` and amend ADR 0004/0006 notes.
+
+**Amended 2026-12-17 (ADR 0009, Al-Kahf opening and script switch).** On the
+Al-Kahf track only, shared page 293 opens with the verified page-1 basmalah
+(centered opener) followed by composed text from Al-Kahf 18:1 onward
+(`alKahfPageOpening`, per-script clip start derived from the 18:1 marker and
+the verified basmalah); the Al-Isra 17:105-111 tail and inline basmalah are
+excluded from that track view. The main Quran track page 293 is unchanged.
+Persisted `alKahfPlace` offsets remain full-page UTF-16 offsets; reads clamp
+below `clipStart` up to `clipStart`, writes stay full-page coordinates, no
+schema bump is needed. Al-Kahf-track end marks on the clipped 17:xxx region
+normalize to 18:1 on decode. Script switch still keeps the current page and
+zeroes both offsets (page 293 lands on the opener via the clamp; any other
+Al-Kahf page lands at its top). Page 293 remains page 1 of 12, page 304 is
+pure Al-Kahf 18:98-110, and the Juz 16 divider on page 302 is preserved.
+
+**Amended 2026-12-19 (surah-opening basmalah opener + ayah markers).** The
+stored basmalah prefixes, lines, ayahEnds and logical `composePageText` output
+stay **frozen** in schema-2 assets and state schema v4 (all saved offsets and
+marker `textStart` values byte-identical; golden hashes tested). A
+presentation-only projection (`PagePresentation.kt`) derives one unnumbered
+centered opener for every surah opening (2–114 except 9) in both scripts:
+- Prefixes remain in logical text; the opener block removes only the verified
+  prefix + its single U+0020 separator from the displayed body. Opener text is
+  the verified source substring verbatim. Exact page-1 basmalah match is
+  required; the two pinned Uthmani assets 95:1 and 97:1 carry an extra shadda
+  (U+0651) on the first letter in Tanzil Uthmani v1.1, so only extra U+0651
+  marks are accepted there and the embedded substring is shown verbatim (no
+  letters, vowels or marks edited). Anything else fails closed to the legacy
+  inline body and fails validation.
+- Corrected census: 112 openers per script; 54 page-top (logical page start;
+  Indo-Pak 35 ayah-1 ends on slot 0 + 19 spanning slots, Uthmani 38 + 16) and
+  58 mid-page after earlier ayat; 12 multi-start pages (587, 591, 595–604; max
+  3 on 601–604). Al-Fatiha 1:1 stays the numbered ayah (`١`), surah 9 has no
+  opener, 27:30 stays untouched. Main p293 now shows Al-Isra tail → opener →
+  18:1; Al-Kahf-track p293 uses the same generic opener pipeline (special
+  `alKahfPageOpening` extractor retired) with the tail excluded.
+- Saved place offsets remain logical UTF-16 offsets. Restore maps any offset
+  inside a removed prefix (including ayah-1 `textStart`/mark) to the opener
+  block top (or page top at offset 0), without rewriting the stored offset;
+  saving while an opener is at viewport top stores its canonical prefix start.
+  Juz-header regions keep the existing next-content rule. Al-Kahf `clipStart`
+  remains the logical body start after the 18:1 prefix; offsets at/below it
+  restore to the opener top, `normalizeEndMark` is unchanged.
+- Ayah-gap tightening is display-only: remove the explicit whitespace before
+  each marker and swallow exactly one stored U+0020 immediately after it,
+  keeping all internal word spaces and the logical string untouched. Body a11y
+  semantics uses logical text minus prefix with normal marker spaces retained;
+  opener read verbatim once; marker display spans are recomputed for hit-test,
+  highlight and TalkBack. Pre-authorized fallback if device tests show a
+  collision/overflow: a single logical space after the marker only, uniform
+  per affected script, no U+2009/U+200B/U+FDFD or per-font heuristics.
+- No counts, Juz/khatm/plan math, fonts, permissions, dependencies or new UI
+  copy changed; validator asserts the same prefix/census rules without asset
+  edits.
+
+**Amended 2026-12-19 (marker spacing fallback):** the display layer now removes the space before each ayah marker only and keeps the stored space after it so lines wrap naturally; no assets/logical text/offsets change.

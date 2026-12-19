@@ -21,6 +21,58 @@ object ReadingEngine {
         return if (next == app.alKahfPlace) app else app.copy(alKahfPlace = next)
     }
 
+    fun setReadingMode(app: AppState, enabled: Boolean): AppState =
+        if (app.readingMode == enabled) app else app.copy(readingMode = enabled)
+
+    /**
+     * Marking, moving or clearing the resume ayah is only possible while
+     * reading mode is on. The mark persists until replaced, explicitly cleared
+     * while reading mode is on, or a new cycle starts; setting one auto-turns
+     * reading mode off. Clearing falls back to the marked page so Continue
+     * never jumps to an unrelated stale scroll position.
+     */
+    fun setEndMark(app: AppState, mark: EndMark?): AppState {
+        if (!app.readingMode) return app
+        if (mark == null) {
+            val existing = app.endMark ?: return app
+            val next = when (existing.track) {
+                ReadingTrack.MAIN -> app.copy(
+                    endMark = null,
+                    place = if (app.place.page == existing.page) app.place else Place(existing.page, 0),
+                )
+                ReadingTrack.AL_KAHF -> app.copy(
+                    endMark = null,
+                    alKahfPlace = if (app.alKahfPlace.page == existing.page) app.alKahfPlace else Place(existing.page, 0),
+                )
+            }
+            return if (next == app) app else next
+        }
+        val normalized = AlKahfEngine.normalizeEndMark(mark)
+        val next = app.copy(endMark = normalized, readingMode = false)
+        return if (next == app) app else next
+    }
+
+    /**
+     * Opening Continue at the persistent mark: places that track at the marked
+     * ayah start and keeps the mark intact. Credits no pages.
+     */
+    fun resumeAtEndMark(
+        app: AppState,
+        track: ReadingTrack,
+        offset: Int,
+    ): AppState {
+        val mark = app.endMark?.takeIf { it.track == track } ?: return app
+        val safeOffset = offset.coerceAtLeast(0)
+        return when (track) {
+            ReadingTrack.MAIN -> app.copy(
+                place = Place(mark.page.coerceIn(1, JuzPages.PAGE_COUNT), safeOffset),
+            )
+            ReadingTrack.AL_KAHF -> app.copy(
+                alKahfPlace = Place(AlKahfEngine.clampPage(mark.page), safeOffset),
+            )
+        }
+    }
+
     /**
      * Scrolling forward past one or more page ends: each completed page counts
      * its page and ayat for tonight atomically; the unique cycle set never
@@ -77,6 +129,7 @@ object ReadingEngine {
         khatmLatched = false,
         plan = KhatmPlan.NONE,
         planStartNight = null,
+        endMark = null,
     )
 
     private fun completeOnePage(

@@ -1,21 +1,24 @@
 package io.github.hammer1900.shabgah.data
 
 import io.github.hammer1900.shabgah.domain.AppState
+import io.github.hammer1900.shabgah.domain.EndMark
 import io.github.hammer1900.shabgah.domain.KhatmPlan
 import io.github.hammer1900.shabgah.domain.MushafFont
 import io.github.hammer1900.shabgah.domain.NightCounts
 import io.github.hammer1900.shabgah.domain.PageBitset
 import io.github.hammer1900.shabgah.domain.Place
 import io.github.hammer1900.shabgah.domain.QuranScript
+import io.github.hammer1900.shabgah.domain.ReadingTrack
 import io.github.hammer1900.shabgah.domain.TextSize
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StateCodecTest {
     @Test
-    fun `state codec round trips schema v3 state for both scripts`() {
+    fun `state codec round trips schema v4 state for both scripts`() {
         val state = AppState(
             place = Place(70, 1234),
             alKahfPlace = Place(295, 42),
@@ -30,11 +33,15 @@ class StateCodecTest {
             ),
             plan = KhatmPlan.THIRTY_NIGHTS,
             planStartNight = "2026-12-04",
+            readingMode = true,
+            endMark = EndMark(ReadingTrack.MAIN, 70, 4, 13),
         )
         val raw = StateCodec.encode(state)
         val decoded = StateCodec.decode(raw)
         assertEquals(state, decoded)
         assertEquals(QuranScript.UTHMANI, decoded.script)
+        assertTrue(decoded.readingMode)
+        assertEquals(EndMark(ReadingTrack.MAIN, 70, 4, 13), decoded.endMark)
 
         val indopak = state.copy(script = QuranScript.INDOPAK)
         assertEquals(indopak, StateCodec.decode(StateCodec.encode(indopak)))
@@ -71,6 +78,73 @@ class StateCodecTest {
         assertEquals(KhatmPlan.SIXTY_NIGHTS, decoded.plan)
         assertEquals("2026-12-01", decoded.planStartNight)
         assertEquals(NightCounts(2, 12), decoded.nights["2026-12-15"])
+    }
+
+    @Test
+    fun `legacy schema v3 migrates with reading mode off and no end mark`() {
+        val legacy = """
+            {
+              "schemaVersion": 3,
+              "placePage": 70,
+              "placeOffset": 1234,
+              "alKahfPage": 295,
+              "alKahfOffset": 42,
+              "completedPagesHex": "${PageBitset.ofPages(listOf(1, 62, 70)).toHex()}",
+              "khatmLatched": false,
+              "textSizeSp": 28,
+              "font": "AMIRI_QURAN",
+              "script": "UTHMANI",
+              "plan": "THIRTY_NIGHTS",
+              "planStartNight": "2026-12-04",
+              "nights": {"2026-12-15": {"pages": 2, "ayat": 12}}
+            }
+        """.trimIndent()
+        val decoded = StateCodec.decode(legacy)
+        assertEquals(4, decoded.schemaVersion)
+        assertEquals(QuranScript.UTHMANI, decoded.script)
+        assertEquals(Place(70, 1234), decoded.place)
+        assertEquals(Place(295, 42), decoded.alKahfPlace)
+        assertEquals(MushafFont.AMIRI_QURAN, decoded.font)
+        assertFalse(decoded.readingMode)
+        assertEquals(null, decoded.endMark)
+    }
+
+    @Test
+    fun `al kahf end mark in the clipped isra tail normalizes to 18 1 on decode`() {
+        val raw = StateCodec.encode(
+            AppState(
+                readingMode = false,
+                endMark = EndMark(ReadingTrack.AL_KAHF, 293, 17, 105),
+            ),
+        )
+        assertEquals(
+            EndMark(ReadingTrack.AL_KAHF, 293, 18, 1),
+            StateCodec.decode(raw).endMark,
+        )
+        val normal = StateCodec.encode(
+            AppState(endMark = EndMark(ReadingTrack.AL_KAHF, 300, 18, 10)),
+        )
+        assertEquals(
+            EndMark(ReadingTrack.AL_KAHF, 300, 18, 10),
+            StateCodec.decode(normal).endMark,
+        )
+    }
+
+    @Test
+    fun `invalid end mark track or page is corrupt`() {
+        val good = StateCodec.encode(
+            AppState(endMark = EndMark(ReadingTrack.AL_KAHF, 300, 18, 10)),
+        )
+        assertEquals(
+            EndMark(ReadingTrack.AL_KAHF, 300, 18, 10),
+            StateCodec.decode(good).endMark,
+        )
+        assertThrows(CorruptStateException::class.java) {
+            StateCodec.decode(good.replace("\"AL_KAHF\"", "\"FUTURE_TRACK\""))
+        }
+        assertThrows(CorruptStateException::class.java) {
+            StateCodec.decode(good.replace("\"page\":300", "\"page\":999"))
+        }
     }
 
     @Test

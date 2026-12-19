@@ -103,6 +103,71 @@ def compose_page_text(
     return builder
 
 
+def compose_with_marker_spans(
+    lines: list[str],
+    ayah_ends: list[dict[str, object]],
+    script: str,
+) -> tuple[str, list[tuple[dict[str, object], int, int, int]]]:
+    """Mirror of Kotlin composePageText including marker spans and textStart."""
+    by_line: dict[int, list[dict[str, object]]] = {}
+    for end in ayah_ends:
+        by_line.setdefault(int(end["line"]), []).append(end)
+    builder = ""
+    raw: list[tuple[dict[str, object], int, int]] = []
+    for line_index, line in enumerate(lines):
+        line_ends = sorted(by_line.get(line_index, []), key=lambda e: int(e["offset"]))
+        cursor = 0
+        for end in line_ends:
+            offset = max(cursor, min(int(end["offset"]), len(line)))
+            builder += line[cursor:offset]
+            if builder and builder[-1] != " ":
+                builder += " "
+            marker_start = len(builder)
+            builder += script_marker_text(script, int(end["ayah"]))
+            raw.append((end, marker_start, len(builder)))
+            cursor = offset
+        if cursor < len(line):
+            builder += line[cursor:]
+        if line_index != len(lines) - 1:
+            builder += " "
+    spans: list[tuple[dict[str, object], int, int, int]] = []
+    for index, (end, start, marker_end) in enumerate(raw):
+        text_start = 0 if index == 0 else raw[index - 1][2]
+        while text_start < len(builder) and builder[text_start].isspace():
+            text_start += 1
+        spans.append((end, start, marker_end, text_start))
+    return builder, spans
+
+
+def match_basmalah_prefix(text: str, start: int, basmalah: str) -> int | None:
+    """Return exclusive end of verified basmalah prefix + separator, or None.
+
+    Exact match is the rule. Only extra U+0651 shadda marks present in the
+    pinned source are tolerated (verified Uthmani 95:1 and 97:1); no letter,
+    vowel or mark is ever dropped or substituted.
+    """
+    if start < 0 or start > len(text):
+        return None
+    if text.startswith(basmalah, start):
+        end = start + len(basmalah)
+        return end + 1 if end < len(text) and text[end] == " " else None
+    source = start
+    target = 0
+    while source < len(text) and target < len(basmalah):
+        if text[source] == basmalah[target]:
+            source += 1
+            target += 1
+        elif text[source] == "\u0651":
+            source += 1
+        else:
+            return None
+    if target != len(basmalah):
+        return None
+    while source < len(text) and text[source] == "\u0651":
+        source += 1
+    return source + 1 if source < len(text) and text[source] == " " else None
+
+
 def expected_composed_text(
     ayahs: list[tuple[int, int]],
     ayat: dict[tuple[int, int], str],
@@ -183,6 +248,12 @@ def validate_one_script(
     max_lines = 0
     total_ayah_ends = 0
     records: dict[int, dict[str, object]] = {}
+    basmalah = ayat[(1, 1)]
+    openers: list[tuple[int, int]] = []
+    page_top_openers = 0
+    mid_page_openers = 0
+    line_zero_ends = 0
+    check(basmalah in ayat[(27, 30)], f"{script}: 27:30 in-text basmalah missing")
     for page in range(1, 605):
         path = pages_dir / f"{page:03d}.json"
         try:
@@ -261,6 +332,44 @@ def validate_one_script(
             composed == expected_composed,
             f"{script} page {page} composed text with markers does not match token order",
         )
+        spans_composed, spans = compose_with_marker_spans(lines, expected_ends, script)
+        check(
+            spans_composed == composed,
+            f"{script} page {page} span composition drifted",
+        )
+        page_openers: list[int] = []
+        for end, marker_start, _marker_end, text_start in spans:
+            surah = int(end["surah"])
+            ayah = int(end["ayah"])
+            if ayah == 1 and 2 <= surah <= 114 and surah != 9:
+                prefix_end = match_basmalah_prefix(composed, text_start, basmalah)
+                check(
+                    prefix_end is not None and prefix_end < marker_start,
+                    f"{script} page {page} {surah}:1 missing verified basmalah prefix",
+                )
+                opener_text = composed[text_start : prefix_end - 1]
+                check(
+                    opener_text == basmalah
+                    or (
+                        opener_text.count("\u0651")
+                        > basmalah.count("\u0651")
+                        and match_basmalah_prefix(opener_text + " ", 0, basmalah)
+                        is not None
+                    ),
+                    f"{script} page {page} {surah}:1 basmalah variant not verified",
+                )
+                page_openers.append(surah)
+                openers.append((page, surah))
+                if pages[page][0] == (surah, 1):
+                    page_top_openers += 1
+                else:
+                    mid_page_openers += 1
+                if end["line"] == 0:
+                    line_zero_ends += 1
+        check(
+            len(page_openers) <= 3,
+            f"{script} page {page} has too many surah openers ({len(page_openers)})",
+        )
         check("\n" not in composed and "  " not in composed, f"{script} page {page} composed whitespace invalid")
         for end in expected_ends:
             line_text = lines[int(end["line"])]
@@ -277,6 +386,35 @@ def validate_one_script(
         records[page] = record
 
     check(total_ayah_ends == 6236, f"{script}: page ayah ends do not total 6236")
+    check(len(openers) == 112, f"{script}: expected 112 surah openers, found {len(openers)}")
+    check(
+        page_top_openers == 54,
+        f"{script}: expected 54 page-top openers, found {page_top_openers}",
+    )
+    check(
+        mid_page_openers == 58,
+        f"{script}: expected 58 mid-page openers, found {mid_page_openers}",
+    )
+    check(
+        line_zero_ends == (35 if script == "indopak" else 38),
+        f"{script}: unexpected line-0 ayah-1 end count {line_zero_ends}",
+    )
+    check(all(surah not in (1, 9) for _, surah in openers), f"{script}: opener for surah 1 or 9")
+    check(sum(1 for _, surah in openers if surah == 27) == 1, f"{script}: surah 27 opener count")
+    starts_per_page: dict[int, int] = {}
+    for page, _surah in openers:
+        starts_per_page[page] = starts_per_page.get(page, 0) + 1
+    multi_pages = {page for page, count in starts_per_page.items() if count > 1}
+    check(
+        multi_pages == {587, 591, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604},
+        f"{script}: multi-opener pages drifted: {sorted(multi_pages)}",
+    )
+    for page in (601, 602, 603, 604):
+        check(starts_per_page.get(page) == 3, f"{script}: page {page} should have 3 openers")
+    check(not any(page == 1 for page, _ in openers), f"{script}: page 1 must not have a separate opener")
+    check(any(page == 502 and surah == 46 for page, surah in openers), f"{script}: p502 46:1 opener missing")
+    check(any(page == 582 and surah == 78 for page, surah in openers), f"{script}: p582 78:1 opener missing")
+    check(any(page == 293 and surah == 18 for page, surah in openers), f"{script}: p293 18:1 opener missing")
     composed_all = "".join(
         compose_page_text(
             records[p]["lines"], records[p]["ayahEnds"], script  # type: ignore[arg-type]
@@ -527,6 +665,10 @@ def main() -> int:
         f"Pages: {len(pages)} per script  Juz: {len(ranges)}"
     )
     print(f"  Quranpedia basmalah prepends: {prepends} (surahs 2..114 except 9)")
+    print(
+        "  Surah-opening basmalah census: 112 per script "
+        "(54 page-top / 58 mid-page; max 3 on pages 601-604; Uthmani 95/97 verified extra shadda retained)"
+    )
     for script in SCRIPTS:
         max_lines, total_ends, _, aggregate = results[script]
         print(

@@ -63,27 +63,36 @@ fun BackArrowIcon(
     }
 }
 
+/**
+ * Approved thin shafted right arrow: 16 x 8.7 dp ink in a 20 dp box,
+ * 1.5 dp stroke, round caps and joins.
+ */
 @Composable
-fun ChevronRightIcon(
-    tint: Color = Tokens.TextSecondary,
+fun ThinArrowIcon(
+    tint: Color = Tokens.ArrowTint,
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier.size(20.dp)) {
         val w = size.width
         val h = size.height
-        val path = Path().apply {
-            moveTo(w * 0.38f, h * 0.22f)
-            lineTo(w * 0.66f, h * 0.5f)
-            lineTo(w * 0.38f, h * 0.78f)
+        val strokeWidth = 1.5.dp.toPx()
+        val stroke = Stroke(
+            width = strokeWidth,
+            cap = StrokeCap.Round,
+            join = StrokeJoin.Round,
+        )
+        val head = Path().apply {
+            moveTo(w * (11.67f / 20f), h * (5.67f / 20f))
+            lineTo(w * (18f / 20f), h * (10f / 20f))
+            lineTo(w * (11.67f / 20f), h * (14.33f / 20f))
         }
-        drawPath(
-            path = path,
+        drawPath(path = head, color = tint, style = stroke)
+        drawLine(
             color = tint,
-            style = Stroke(
-                width = 1.8.dp.toPx(),
-                cap = StrokeCap.Round,
-                join = StrokeJoin.Round,
-            ),
+            start = Offset(w * (2f / 20f), h * 0.5f),
+            end = Offset(w * (18f / 20f), h * 0.5f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
         )
     }
 }
@@ -109,6 +118,215 @@ fun CheckIcon(
                 cap = StrokeCap.Round,
                 join = StrokeJoin.Round,
             ),
+        )
+    }
+}
+
+/** Open book: the index of Juz sections. */
+@Composable
+fun OpenBookIcon(
+    tint: Color = Tokens.TextSecondary,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier.size(20.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = Stroke(
+            width = 1.7.dp.toPx(),
+            cap = StrokeCap.Round,
+            join = StrokeJoin.Round,
+        )
+        val book = Path().apply {
+            moveTo(w * 0.1f, h * 0.28f)
+            quadraticTo(w * 0.3f, h * 0.22f, w * 0.5f, h * 0.32f)
+            quadraticTo(w * 0.7f, h * 0.22f, w * 0.9f, h * 0.28f)
+            lineTo(w * 0.9f, h * 0.78f)
+            quadraticTo(w * 0.7f, h * 0.72f, w * 0.5f, h * 0.82f)
+            quadraticTo(w * 0.3f, h * 0.72f, w * 0.1f, h * 0.78f)
+            close()
+        }
+        drawPath(book, color = tint, style = stroke)
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.5f, h * 0.32f),
+            end = Offset(w * 0.5f, h * 0.82f),
+            strokeWidth = 1.7.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+/** Bookmark: the Friday Al-Kahf track. */
+@Composable
+fun BookmarkIcon(
+    tint: Color = Tokens.TextSecondary,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier.size(20.dp)) {
+        val w = size.width
+        val h = size.height
+        val path = Path().apply {
+            moveTo(w * 0.27f, h * 0.14f)
+            lineTo(w * 0.73f, h * 0.14f)
+            lineTo(w * 0.73f, h * 0.86f)
+            lineTo(w * 0.5f, h * 0.68f)
+            lineTo(w * 0.27f, h * 0.86f)
+            close()
+        }
+        drawPath(
+            path = path,
+            color = tint,
+            style = Stroke(
+                width = 1.7.dp.toPx(),
+                cap = StrokeCap.Round,
+                join = StrokeJoin.Round,
+            ),
+        )
+    }
+}
+
+/** Three quiet bars: progress, never a judgement. */
+@Composable
+fun ProgressBarsIcon(
+    tint: Color = Tokens.TextSecondary,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier.size(20.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = 1.9.dp.toPx()
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.24f, h * 0.78f),
+            end = Offset(w * 0.24f, h * 0.56f),
+            strokeWidth = stroke,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.5f, h * 0.78f),
+            end = Offset(w * 0.5f, h * 0.3f),
+            strokeWidth = stroke,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.76f, h * 0.78f),
+            end = Offset(w * 0.76f, h * 0.44f),
+            strokeWidth = stroke,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+/** Info: the About Shabgah detail entry. */
+@Composable
+fun InfoIcon(
+    tint: Color = Tokens.TextSecondary,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier.size(20.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = Stroke(
+            width = 1.7.dp.toPx(),
+            cap = StrokeCap.Round,
+            join = StrokeJoin.Round,
+        )
+        drawCircle(
+            color = tint,
+            radius = size.minDimension * 0.39f,
+            center = Offset(w * 0.5f, h * 0.5f),
+            style = stroke,
+        )
+        drawCircle(
+            color = tint,
+            radius = w * 0.055f,
+            center = Offset(w * 0.5f, h * 0.34f),
+        )
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.5f, h * 0.47f),
+            end = Offset(w * 0.5f, h * 0.68f),
+            strokeWidth = 1.7.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+/** Envelope outline: the Send feedback entry. */
+@Composable
+fun EnvelopeIcon(
+    tint: Color = Tokens.TextSecondary,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier.size(20.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = Stroke(
+            width = 1.7.dp.toPx(),
+            cap = StrokeCap.Round,
+            join = StrokeJoin.Round,
+        )
+        val body = Path().apply {
+            moveTo(w * 0.12f, h * 0.26f)
+            lineTo(w * 0.88f, h * 0.26f)
+            lineTo(w * 0.88f, h * 0.74f)
+            lineTo(w * 0.12f, h * 0.74f)
+            close()
+        }
+        drawPath(body, color = tint, style = stroke)
+        val flap = Path().apply {
+            moveTo(w * 0.14f, h * 0.29f)
+            lineTo(w * 0.5f, h * 0.54f)
+            lineTo(w * 0.86f, h * 0.29f)
+        }
+        drawPath(flap, color = tint, style = stroke)
+    }
+}
+
+/** Neutral page outline: the Witr dua entry. */
+@Composable
+fun PageIcon(
+    tint: Color = Tokens.TextSecondary,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier.size(20.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = Stroke(
+            width = 1.7.dp.toPx(),
+            cap = StrokeCap.Round,
+            join = StrokeJoin.Round,
+        )
+        val page = Path().apply {
+            moveTo(w * 0.26f, h * 0.12f)
+            lineTo(w * 0.60f, h * 0.12f)
+            lineTo(w * 0.78f, h * 0.30f)
+            lineTo(w * 0.78f, h * 0.88f)
+            lineTo(w * 0.26f, h * 0.88f)
+            close()
+        }
+        drawPath(page, color = tint, style = stroke)
+        val fold = Path().apply {
+            moveTo(w * 0.60f, h * 0.12f)
+            lineTo(w * 0.60f, h * 0.30f)
+            lineTo(w * 0.78f, h * 0.30f)
+        }
+        drawPath(fold, color = tint, style = stroke)
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.36f, h * 0.52f),
+            end = Offset(w * 0.68f, h * 0.52f),
+            strokeWidth = 1.7.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.36f, h * 0.68f),
+            end = Offset(w * 0.62f, h * 0.68f),
+            strokeWidth = 1.7.dp.toPx(),
+            cap = StrokeCap.Round,
         )
     }
 }

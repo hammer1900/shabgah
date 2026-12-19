@@ -1,34 +1,50 @@
 package io.github.hammer1900.shabgah
 
 import android.os.Bundle
+import android.provider.Settings
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import io.github.hammer1900.shabgah.domain.AlKahfEngine
 import io.github.hammer1900.shabgah.domain.AppState
 import io.github.hammer1900.shabgah.domain.JuzPages
+import io.github.hammer1900.shabgah.domain.MotionPolicy
+import io.github.hammer1900.shabgah.domain.TourPolicy
 import io.github.hammer1900.shabgah.reader.ReaderRoute
 import io.github.hammer1900.shabgah.reader.ReaderTrack
+import io.github.hammer1900.shabgah.ui.AboutScreen
+import io.github.hammer1900.shabgah.ui.AppScreen
+import io.github.hammer1900.shabgah.ui.BackNavigationPolicy
 import io.github.hammer1900.shabgah.ui.ChooseJuzScreen
-import io.github.hammer1900.shabgah.ui.CreditsScreen
+import io.github.hammer1900.shabgah.ui.LicencesScreen
 import io.github.hammer1900.shabgah.ui.HomeScreen
 import io.github.hammer1900.shabgah.ui.ProgressScreen
 import io.github.hammer1900.shabgah.ui.ShabgahTheme
 import io.github.hammer1900.shabgah.ui.Tokens
-
-private enum class Screen { HOME, READER, AL_KAHF, CHOOSE_JUZ, PROGRESS, CREDITS }
+import io.github.hammer1900.shabgah.ui.WitrScreen
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,19 +54,19 @@ class MainActivity : ComponentActivity() {
         setContent {
             ShabgahTheme {
                 val stateFlow by app.repository.state.collectAsState()
-                var screenName by rememberSaveable { mutableStateOf(Screen.HOME.name) }
+                val tourSeen by app.repository.tourSeen.collectAsState()
+                var screenName by rememberSaveable { mutableStateOf(AppScreen.HOME.name) }
                 var readerPage by rememberSaveable { mutableIntStateOf(-1) }
+                var guideRequested by rememberSaveable { mutableStateOf(false) }
                 val state = stateFlow
-                val screen = Screen.valueOf(screenName)
+                val screen = BackNavigationPolicy.restore(screenName)
 
                 BackHandler(
-                    enabled = screen != Screen.HOME &&
-                        screen != Screen.READER &&
-                        screen != Screen.AL_KAHF,
+                    enabled = BackNavigationPolicy.handlesSystemBack(screen),
                 ) {
-                    screenName = when (screen) {
-                        Screen.CREDITS -> Screen.PROGRESS.name
-                        else -> Screen.HOME.name
+                    val target = BackNavigationPolicy.backTarget(screen)
+                    if (target != null) {
+                        screenName = target.name
                     }
                 }
 
@@ -63,64 +79,137 @@ class MainActivity : ComponentActivity() {
                     return@ShabgahTheme
                 }
 
-                when (screen) {
-                    Screen.HOME -> HomeScreen(
-                        state = state,
-                        onOpenReader = {
-                            readerPage = -1
-                            screenName = Screen.READER.name
-                        },
-                        onChooseJuz = { screenName = Screen.CHOOSE_JUZ.name },
-                        onAlKahf = { screenName = Screen.AL_KAHF.name },
-                        onProgress = { screenName = Screen.PROGRESS.name },
+                val view = LocalView.current
+                val appWindow = this@MainActivity.window
+                val controller = remember(appWindow, view) {
+                    WindowCompat.getInsetsController(appWindow, view)
+                }
+                val readerActive = screen == AppScreen.READER || screen == AppScreen.AL_KAHF
+                val keepAwake = readerActive || screen == AppScreen.WITR
+                val animatorScale = remember(screen) {
+                    Settings.Global.getFloat(
+                        contentResolver,
+                        Settings.Global.ANIMATOR_DURATION_SCALE,
+                        1f,
                     )
+                }
+                val transitionDuration = MotionPolicy.transitionDurationMillis(animatorScale)
 
-                    Screen.READER -> {
-                        val startPage = if (readerPage in 1..JuzPages.PAGE_COUNT) readerPage else state.place.page
-                        val startOffset = if (readerPage in 1..JuzPages.PAGE_COUNT) 0 else state.place.offset
-                        ReaderRoute(
+                DisposableEffect(Unit) {
+                    onDispose {
+                        appWindow.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        controller?.show(WindowInsetsCompat.Type.systemBars())
+                    }
+                }
+                DisposableEffect(keepAwake) {
+                    if (keepAwake) {
+                        appWindow.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } else {
+                        appWindow.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
+                    onDispose { }
+                }
+                // Hold hidden bars through the fade out of the reader, then restore.
+                LaunchedEffect(readerActive, controller) {
+                    if (controller == null) return@LaunchedEffect
+                    if (readerActive) {
+                        controller.systemBarsBehavior =
+                            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        controller.hide(WindowInsetsCompat.Type.systemBars())
+                    } else {
+                        delay(transitionDuration.toLong())
+                        controller.show(WindowInsetsCompat.Type.systemBars())
+                    }
+                }
+
+                Crossfade(
+                    targetState = screen,
+                    animationSpec = tween(durationMillis = transitionDuration),
+                    label = "screenTransition",
+                ) { current ->
+                    when (current) {
+                        AppScreen.HOME -> HomeScreen(
                             state = state,
-                            track = ReaderTrack.MAIN,
-                            initialPage = startPage,
-                            initialOffset = startOffset,
+                            pageRepository = app.pageRepository,
+                            onOpenReader = {
+                                guideRequested = TourPolicy.shouldStartOnContinue(tourSeen)
+                                readerPage = -1
+                                screenName = AppScreen.READER.name
+                            },
+                            onChooseJuz = { screenName = AppScreen.CHOOSE_JUZ.name },
+                            onAlKahf = { screenName = AppScreen.AL_KAHF.name },
+                            onProgress = { screenName = AppScreen.PROGRESS.name },
+                            onWitr = { screenName = AppScreen.WITR.name },
+                            onAbout = { screenName = AppScreen.ABOUT.name },
+                        )
+
+                        AppScreen.READER -> {
+                            val startPage = if (readerPage in 1..JuzPages.PAGE_COUNT) readerPage else state.place.page
+                            val startOffset = if (readerPage in 1..JuzPages.PAGE_COUNT) 0 else state.place.offset
+                            ReaderRoute(
+                                state = state,
+                                track = ReaderTrack.MAIN,
+                                initialPage = startPage,
+                                initialOffset = startOffset,
+                                pageRepository = app.pageRepository,
+                                onPersist = app.repository::persist,
+                                onExit = {
+                                    readerPage = -1
+                                    screenName = AppScreen.HOME.name
+                                },
+                                preferEndMark = readerPage !in 1..JuzPages.PAGE_COUNT,
+                                startTourOnOpen = guideRequested,
+                                onTourStarted = { guideRequested = false },
+                                onTourSeen = app.repository::markTourSeen,
+                            )
+                        }
+
+                        AppScreen.AL_KAHF -> ReaderRoute(
+                            state = state,
+                            track = ReaderTrack.AL_KAHF,
+                            initialPage = AlKahfEngine.clampPage(state.alKahfPlace.page),
+                            initialOffset = state.alKahfPlace.offset,
                             pageRepository = app.pageRepository,
                             onPersist = app.repository::persist,
-                            onExit = {
-                                readerPage = -1
-                                screenName = Screen.HOME.name
+                            onExit = { screenName = AppScreen.HOME.name },
+                            preferEndMark = true,
+                        )
+
+                        AppScreen.CHOOSE_JUZ -> ChooseJuzScreen(
+                            state = state,
+                            onHome = { screenName = AppScreen.HOME.name },
+                            onSelectJuz = { juz ->
+                                readerPage = JuzPages.range(juz).firstPage
+                                screenName = AppScreen.READER.name
                             },
                         )
+
+                        AppScreen.PROGRESS -> ProgressScreen(
+                            state = state,
+                            onHome = { screenName = AppScreen.HOME.name },
+                            onPersist = app.repository::persist,
+                        )
+
+                        AppScreen.ABOUT -> AboutScreen(
+                            onHome = { screenName = AppScreen.HOME.name },
+                            onHowToUse = {
+                                guideRequested = true
+                                readerPage = -1
+                                screenName = AppScreen.READER.name
+                            },
+                            onLicences = { screenName = AppScreen.LICENCES.name },
+                        )
+
+                        AppScreen.LICENCES -> LicencesScreen(
+                            backLabel = "About Shabgah",
+                            onBack = { screenName = AppScreen.ABOUT.name },
+                        )
+
+                        AppScreen.WITR -> WitrScreen(
+                            state = state,
+                            onHome = { screenName = AppScreen.HOME.name },
+                        )
                     }
-
-                    Screen.AL_KAHF -> ReaderRoute(
-                        state = state,
-                        track = ReaderTrack.AL_KAHF,
-                        initialPage = AlKahfEngine.clampPage(state.alKahfPlace.page),
-                        initialOffset = state.alKahfPlace.offset,
-                        pageRepository = app.pageRepository,
-                        onPersist = app.repository::persist,
-                        onExit = { screenName = Screen.HOME.name },
-                    )
-
-                    Screen.CHOOSE_JUZ -> ChooseJuzScreen(
-                        state = state,
-                        onHome = { screenName = Screen.HOME.name },
-                        onSelectJuz = { juz ->
-                            readerPage = JuzPages.range(juz).firstPage
-                            screenName = Screen.READER.name
-                        },
-                    )
-
-                    Screen.PROGRESS -> ProgressScreen(
-                        state = state,
-                        onHome = { screenName = Screen.HOME.name },
-                        onPersist = app.repository::persist,
-                        onOpenCredits = { screenName = Screen.CREDITS.name },
-                    )
-
-                    Screen.CREDITS -> CreditsScreen(
-                        onBack = { screenName = Screen.PROGRESS.name },
-                    )
                 }
             }
         }

@@ -4,7 +4,7 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 
-/** Saved reading position: page plus a character offset inside that page's composed text. */
+/** Saved reading position: page plus a logical character offset inside that page's frozen composed text. */
 data class Place(
     val page: Int,
     val offset: Int = 0,
@@ -12,6 +12,27 @@ data class Place(
     init {
         require(page in 1..JuzPages.PAGE_COUNT) { "Place page must be 1..604, was $page" }
         require(offset >= 0) { "Place offset must be non-negative, was $offset" }
+    }
+}
+
+enum class ReadingTrack { MAIN, AL_KAHF }
+
+/**
+ * Canonical end-of-reading mark: the ayah the reader chose as "ending here".
+ * Stored as surah/ayah (script-independent) plus its 604-page; no raw
+ * character offset is persisted because offsets are script-specific.
+ */
+/** Persistent end-of-session mark: the ayah to resume from, not the last-read pointer. */
+data class EndMark(
+    val track: ReadingTrack,
+    val page: Int,
+    val surah: Int,
+    val ayah: Int,
+) {
+    init {
+        require(page in 1..JuzPages.PAGE_COUNT) { "EndMark page must be 1..604, was $page" }
+        require(surah in 1..114) { "EndMark surah must be 1..114, was $surah" }
+        require(ayah >= 1) { "EndMark ayah must be positive, was $ayah" }
     }
 }
 
@@ -133,9 +154,11 @@ data class AppState(
     val nights: Map<String, NightCounts> = emptyMap(),
     val plan: KhatmPlan = KhatmPlan.NONE,
     val planStartNight: String? = null,
+    val readingMode: Boolean = false,
+    val endMark: EndMark? = null,
 ) {
     companion object {
-        const val SCHEMA_VERSION = 3
+        const val SCHEMA_VERSION = 4
     }
 }
 

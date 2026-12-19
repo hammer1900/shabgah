@@ -1,3 +1,6 @@
+import java.io.File
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -8,6 +11,13 @@ android {
     namespace = "io.github.hammer1900.shabgah"
     compileSdk = 36
 
+    val signingPropertiesFile = File(System.getProperty("user.home"), ".android/shabgah-signing.properties")
+    val signingProperties = if (signingPropertiesFile.isFile) {
+        Properties().apply { signingPropertiesFile.inputStream().use { load(it) } }
+    } else {
+        null
+    }
+
     defaultConfig {
         applicationId = "io.github.hammer1900.shabgah"
         minSdk = 26
@@ -17,8 +27,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (signingProperties != null) {
+            val required = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+            val missing = required.filterNot { signingProperties.containsKey(it) }
+            require(missing.isEmpty()) {
+                "Missing ${missing.joinToString()} in $signingPropertiesFile"
+            }
+            create("release") {
+                storeFile = File(signingProperties.getProperty("storeFile"))
+                storePassword = signingProperties.getProperty("storePassword")
+                keyAlias = signingProperties.getProperty("keyAlias")
+                keyPassword = signingProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

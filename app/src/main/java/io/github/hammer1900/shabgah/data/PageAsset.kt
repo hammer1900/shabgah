@@ -20,6 +20,19 @@ data class PageAsset(
 ) {
     val ayahCount: Int get() = ayahEnds.size
 
+    /**
+     * Verified basmalah (1:1) as rendered by page 1 of this script, taken
+     * verbatim from the page asset's first ayah prefix. Null unless this is
+     * page 1 with a valid first ayah end.
+     */
+    fun basmalah(): String? {
+        if (page != 1) return null
+        val end = ayahEnds.firstOrNull { it.surah == 1 && it.ayah == 1 } ?: return null
+        val line = lines.getOrNull(end.line) ?: return null
+        if (end.offset !in 1..line.length) return null
+        return line.substring(0, end.offset).trim().ifEmpty { null }
+    }
+
     fun compose(): ComposedPageText = composePageText(lines, ayahEnds) { _, ayah ->
         when (script) {
             QuranScript.UTHMANI -> ayahMarker(ayah)

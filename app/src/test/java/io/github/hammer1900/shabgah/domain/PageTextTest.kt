@@ -19,6 +19,31 @@ class PageTextTest {
         )
         assertEquals("abc <1:1> def <1:2> ghi <1:3>", composed.text)
         assertFalse(composed.text.contains("\n"))
+        assertEquals(3, composed.markers.size)
+        val first = composed.markers[0]
+        assertEquals(1, first.surah)
+        assertEquals(1, first.ayah)
+        assertEquals("<1:1>", composed.text.substring(first.start, first.end))
+        assertEquals(0, first.textStart)
+        val second = composed.markers[1]
+        assertEquals("<1:2>", composed.text.substring(second.start, second.end))
+        assertEquals(10, second.textStart)
+        assertEquals("ghi <1:3>", composed.text.substring(second.end).trim())
+    }
+
+    @Test
+    fun `reading gesture policy rejects drags beyond 45 percent of viewport`() {
+        assertEquals(351f, ReadingGesturePolicy.maxDragDp(780f), 0.001f)
+        // Short/medium controlled drags pass, including landscape-sized viewports.
+        assertFalse(ReadingGesturePolicy.isRejected(60f, 780f))
+        assertFalse(ReadingGesturePolicy.isRejected(60f, 360f))
+        assertFalse(ReadingGesturePolicy.isRejected(150f, 360f))
+        // Exact 45% boundary is accepted; beyond it, either direction, is rejected.
+        assertFalse(ReadingGesturePolicy.isRejected(351f, 780f))
+        assertTrue(ReadingGesturePolicy.isRejected(351.1f, 780f))
+        assertTrue(ReadingGesturePolicy.isRejected(-352f, 780f))
+        assertFalse(ReadingGesturePolicy.isRejected(0f, 0f))
+        assertFalse(ReadingGesturePolicy.isRejected(100f, 0f))
     }
 
     @Test

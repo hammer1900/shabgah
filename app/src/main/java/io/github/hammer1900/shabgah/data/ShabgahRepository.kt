@@ -1,6 +1,7 @@
 package io.github.hammer1900.shabgah.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -31,12 +32,18 @@ class ShabgahRepository(context: Context) {
     private val _state = MutableStateFlow<AppState?>(null)
     val state: StateFlow<AppState?> = _state
 
+    private val _tourSeen = MutableStateFlow<Boolean?>(null)
+    val tourSeen: StateFlow<Boolean?> = _tourSeen
+
     @Volatile
     private var canPersist: Boolean = true
 
     init {
         scope.launch {
-            runCatching { load() }.onFailure { _state.value = AppState() }
+            runCatching { load() }.onFailure {
+                _tourSeen.value = true
+                _state.value = AppState()
+            }
         }
         scope.launch {
             for (next in writeQueue) {
@@ -53,10 +60,15 @@ class ShabgahRepository(context: Context) {
     private suspend fun load() {
         val prefs = dataStore.data.first()
         val raw = prefs[STATE_KEY]
+        val explicitTourSeen = prefs[TOUR_SEEN_KEY]
         if (raw == null) {
+            // Fresh install: the contextual tour is still available. With an
+            // existing state blob (pre-release/upgrade), never auto-tour.
+            _tourSeen.value = explicitTourSeen ?: false
             _state.value = AppState()
             return
         }
+        _tourSeen.value = explicitTourSeen ?: true
         try {
             _state.value = StateCodec.decode(raw)
         } catch (e: UnsupportedSchemaException) {
@@ -87,8 +99,21 @@ class ShabgahRepository(context: Context) {
         writeQueue.trySend(next)
     }
 
+    /** Marks the one-time contextual tour seen (written at tour start). */
+    fun markTourSeen() {
+        if (_tourSeen.value == true) return
+        _tourSeen.value = true
+        if (!canPersist) return
+        scope.launch {
+            runCatching {
+                dataStore.edit { prefs -> prefs[TOUR_SEEN_KEY] = true }
+            }
+        }
+    }
+
     private companion object {
         val STATE_KEY = stringPreferencesKey("state_json_v1")
         val CORRUPT_BACKUP_KEY = stringPreferencesKey("state_json_corrupt_backup")
+        val TOUR_SEEN_KEY = booleanPreferencesKey("tour_seen_v1")
     }
 }

@@ -14,4 +14,15 @@ object AlKahfEngine {
     fun pagesLeft(globalPage: Int): Int = LAST_PAGE - globalPage
 
     fun clampPage(page: Int): Int = page.coerceIn(FIRST_PAGE, LAST_PAGE)
+
+    /**
+     * Al-Kahf-track page 293 opens at 18:1 (basmalah opener); older track end
+     * marks pointing into the clipped Al-Isra tail resolve to 18:1 instead.
+     */
+    fun normalizeEndMark(mark: EndMark): EndMark =
+        if (mark.track == ReadingTrack.AL_KAHF && mark.page == FIRST_PAGE && mark.surah < 18) {
+            mark.copy(surah = 18, ayah = 1)
+        } else {
+            mark
+        }
 }
