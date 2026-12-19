@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/brand/readme-hero.png" alt="Shabgah. A quiet light for the night. An offline Quran reader for Tahajjud and Witr." width="100%">
+  <img src="docs/brand/readme-hero.png" alt="Shabgah. A quiet light for the night. An offline Android Quran reader for Tahajjud." width="100%">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/Offline-no%20network%20permission-3E6558?style=flat-square&labelColor=141719" alt="Offline, no network permission">
 </p>
 
-**A quiet light for the night.** Shabgah means *place of the night*. It is an offline Android Quran reader for Tahajjud and Witr. It opens straight to Continue, keeps your place across all 604 pages, and asks for nothing else: no account, no network, no notifications.
+**A quiet light for the night.** Shabgah means *place of the night*. It is an offline Android Quran reader for Tahajjud. It opens straight to Continue, keeps your place across all 604 pages, and asks for nothing else: no account, no network, no notifications.
 
 ## Why I built it
 
