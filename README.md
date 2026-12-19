@@ -21,11 +21,10 @@ There are many excellent Quran and Muslim apps already, and I use some of them m
 
 <table>
 <tr>
-<td width="28%" valign="top">
+<td width="30%" valign="top">
   <img src="docs/images/01-home.png" alt="Shabgah Home: the Continue card above the five-row index" width="100%">
 </td>
-<td width="4%"></td>
-<td width="68%" valign="middle">
+<td width="70%" valign="middle">
 <h3>One Continue, one place</h3>
 <p>Home is a quiet title page built around a single <strong>Continue</strong> card. One saved position follows you across all 604 pages, and five clear rows open Choose Juz, Al-Kahf, Progress, Witr and About. On Fridays, Home adds the Al-Kahf card.</p>
 </td>
@@ -34,12 +33,11 @@ There are many excellent Quran and Muslim apps already, and I use some of them m
 
 <table>
 <tr>
-<td width="68%" valign="middle">
+<td width="70%" valign="middle">
 <h3>Read continuously, in your script</h3>
 <p>The reader flows vertically with naturally reflowed Arabic, without pre-broken lines to break your attention. Choose <strong>Indo-Pak</strong> (the default) or <strong>Uthmani</strong>, each with its licensed fonts and all 604 pages on the Madani mapping. Every surah opening (2 to 114 except 9) has its own centered basmalah opener, and ayah markers are spaced to wrap cleanly.</p>
 </td>
-<td width="4%"></td>
-<td width="28%" valign="top">
+<td width="30%" valign="top">
   <img src="docs/images/02-reader.png" alt="Reader: Al-Fatihah in Indo-Pak script with verse markers and the Juz 1 divider" width="100%">
 </td>
 </tr>
@@ -47,11 +45,10 @@ There are many excellent Quran and Muslim apps already, and I use some of them m
 
 <table>
 <tr>
-<td width="28%" valign="top">
+<td width="30%" valign="top">
   <img src="docs/images/03-resume-marker.png" alt="Persistent resume mark highlighted on an ayah in the reader" width="100%">
 </td>
-<td width="4%"></td>
-<td width="68%" valign="middle">
+<td width="70%" valign="middle">
 <h3>Reading mode and the long-swipe guard</h3>
 <p>Reading mode is a persisted toggle in the reader top bar. It stops inertial flings and rolls back a swipe past 45% of the screen with a quiet "Long swipe ignored" notice, so an accidental slip does not carry you away from your place. In Reading mode, long-press an ayah marker to leave a persistent resume mark. Continue prefers that mark and never clears it.</p>
 </td>
@@ -60,12 +57,11 @@ There are many excellent Quran and Muslim apps already, and I use some of them m
 
 <table>
 <tr>
-<td width="68%" valign="middle">
+<td width="70%" valign="middle">
 <h3>Text size, Dimmer and script</h3>
 <p>The Display sheet holds an overlay <strong>Dimmer</strong> that lowers the screen relative to your phone's current brightness and never brightens it, text size from 20 to 44sp, and a Script selector with script-filtered Arabic fonts. Text size, script, font and Reading mode persist; Dimmer resets when you leave the reader.</p>
 </td>
-<td width="4%"></td>
-<td width="28%" valign="top">
+<td width="30%" valign="top">
   <img src="docs/images/04-display.png" alt="Display sheet with Dimmer, text size, Script selector and Arabic font list" width="100%">
 </td>
 </tr>
@@ -73,11 +69,10 @@ There are many excellent Quran and Muslim apps already, and I use some of them m
 
 <table>
 <tr>
-<td width="28%" valign="top">
+<td width="30%" valign="top">
   <img src="docs/images/05-al-kahf.png" alt="Al-Kahf track opening at the basmalah opener followed by 18:1" width="100%">
 </td>
-<td width="4%"></td>
-<td width="68%" valign="middle">
+<td width="70%" valign="middle">
 <h3>Al-Kahf, on Fridays</h3>
 <p>Al-Kahf is its own 12-page track, surfaced with a Friday card on Home. It opens at the basmalah and 18:1, with the Al-Isra tail clipped from that view only. It stays out of Quran totals, khatm and plan math.</p>
 </td>
@@ -86,12 +81,11 @@ There are many excellent Quran and Muslim apps already, and I use some of them m
 
 <table>
 <tr>
-<td width="68%" valign="middle">
+<td width="70%" valign="middle">
 <h3>Witr Qunoot, one tap from Home</h3>
 <p>Dua-e-Qunoot (Witr Qunoot) opens in one tap from Home, in verified Arabic only. No translation, transliteration, source notes or explanatory prose sit beneath it.</p>
 </td>
-<td width="4%"></td>
-<td width="28%" valign="top">
+<td width="30%" valign="top">
   <img src="docs/images/06-witr.png" alt="Witr Qunoot screen showing the Arabic dua" width="100%">
 </td>
 </tr>
