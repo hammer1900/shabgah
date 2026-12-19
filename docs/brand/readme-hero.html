@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <title>Shabgah README hero</title>
 <style>
+  :root {
+    --night: #000000;
+    --ivory: #F1EDE5;
+    --text-secondary: #B0ACA4;
+    --text-muted: #8F8D87;
+    --accent: #8FBFAE;
+    --rule: #55746A;
+    --edge: #24332F;
+    --font-display: "Literata", serif;
+    --font-ui: "Source Sans 3", sans-serif;
+    --font-arabic: "Noto Naskh Arabic", serif;
+  }
   @font-face {
     font-family: "Literata";
     src: url("../../app/src/main/res/font/literata.ttf") format("truetype");
@@ -22,118 +34,80 @@
   html, body {
     margin: 0;
     padding: 0;
-    background: #000000;
+    background: var(--night);
   }
   .banner {
     position: relative;
     width: 1280px;
-    height: 460px;
-    background: #000000;
+    height: 540px;
+    background: var(--night);
     overflow: hidden;
-    box-shadow: inset 0 0 0 1px #24332F;
-    color: #F1EDE5;
-  }
-  .left {
-    position: absolute;
-    left: 80px;
-    top: 100px;
-    width: 510px;
-  }
-  .lockup {
+    color: var(--ivory);
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 18px;
+    text-align: center;
+    padding-top: 64px;
+  }
+  .banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--edge);
+    pointer-events: none;
   }
   .mark {
-    width: 64px;
-    height: 64px;
+    width: 148px;
+    height: 148px;
     flex: none;
   }
+  .mark path {
+    fill: var(--ivory);
+  }
   .wordmark {
-    font-family: "Literata", serif;
+    margin-top: 20px;
+    font-family: var(--font-display);
     font-weight: 500;
-    font-size: 80px;
+    font-size: 94px;
     line-height: 1;
     letter-spacing: -0.025em;
-    color: #F1EDE5;
-  }
-  .arabic {
-    font-family: "Noto Naskh Arabic", serif;
-    font-size: 34px;
-    line-height: 1.6;
-    color: #8FBFAE;
-    padding-top: 10px;
-    direction: rtl;
-    white-space: nowrap;
-  }
-  .tagline {
-    margin: 26px 0 0;
-    font-family: "Source Sans 3", sans-serif;
-    font-weight: 400;
-    font-size: 31px;
-    line-height: 1.3;
-    color: #B0ACA4;
+    color: var(--ivory);
   }
   .rule {
     width: 44px;
     height: 2px;
-    background: #55746A;
-    margin: 24px 0 18px;
+    background: var(--rule);
+    margin: 30px 0 24px;
   }
-  .meta {
+  .slogan {
     margin: 0;
-    font-family: "Source Sans 3", sans-serif;
+    font-family: var(--font-display);
     font-weight: 400;
-    font-size: 19px;
+    font-size: 36px;
     line-height: 1.3;
-    color: #8F8D87;
-    letter-spacing: 0.005em;
+    color: var(--ivory);
   }
-  .screens {
-    position: absolute;
-    right: 80px;
-    top: 30px;
-    display: flex;
-    gap: 18px;
-  }
-  .shot {
-    width: 186px;
-    height: 400px;
-    border-radius: 22px;
-    border: 1px solid #2C3134;
-    overflow: hidden;
-    background: #000000;
-    flex: none;
-  }
-  .shot img {
-    display: block;
-    width: 100%;
-    height: auto;
+  .descriptor {
+    margin: 12px 0 0;
+    font-family: var(--font-ui);
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.3;
+    color: var(--text-muted);
   }
 </style>
 </head>
 <body>
   <div class="banner">
-    <div class="left">
-      <div class="lockup">
-        <svg class="mark" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M101.1 0 L410.9 0 C466.736 0 512 45.264 512 101.1 L512 410.9 C512 466.736 466.736 512 410.9 512 L101.1 512 C45.264 512 0 466.736 0 410.9 L0 101.1 C0 45.264 45.264 0 101.1 0 Z" fill="#090909"/>
-          <path d="M264.38 303.77 C251.38 317.74 236.88 335.93 215.44 335.18 C190.14 334.3 167.86 302.55 157.11 282.42 C142.3 254.67 135.31 222.6 136.79 191.11 C137.45 177.26 139.7 161.98 143.91 148.76 C150.62 127.72 150.15 128.96 169.11 116.12 C190.05 101.95 201.37 98.7 225.02 92.29 C200.53 124.99 190.89 166.46 198.38 206.63 C205.87 246.8 229.79 282.01 264.38 303.77 Z" fill="#f1ede5"/>
-          <path d="M128.25 153.36 C112.39 218.88 131.99 287.91 179.91 335.32 C227.82 382.72 297.06 401.58 362.4 385.02 C319.6 418.36 263.21 428.69 211.37 412.68 C159.53 396.68 118.77 356.36 102.21 304.69 C85.65 253.02 95.37 196.52 128.25 153.36 Z" fill="#f1ede5"/>
-          <path d="M418.27 310.08 C410.9 329.8 399.71 347.86 385.34 363.23 C332.59 385.79 272.17 381.36 223.27 351.35 C251.61 354.7 279.61 342.82 296.91 320.12 C336.92 334.41 381.15 330.75 418.27 310.08 Z" fill="#f1ede5"/>
-        </svg>
-        <span class="wordmark">Shabgah</span>
-        <span class="arabic" lang="ar" dir="rtl">شب گاہ</span>
-      </div>
-      <p class="tagline">An offline Quran reader<br>for Tahajjud and Witr.</p>
-      <div class="rule"></div>
-      <p class="meta">Indo-Pak + Uthmani · 604 pages · No network permission</p>
-    </div>
-    <div class="screens">
-      <div class="shot"><img src="../images/01-home.png" alt=""></div>
-      <div class="shot"><img src="../images/02-reader.png" alt=""></div>
-      <div class="shot"><img src="../images/04-display.png" alt=""></div>
-    </div>
+    <svg class="mark" viewBox="69 76 365 369" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M264.38 303.77 C251.38 317.74 236.88 335.93 215.44 335.18 C190.14 334.3 167.86 302.55 157.11 282.42 C142.3 254.67 135.31 222.6 136.79 191.11 C137.45 177.26 139.7 161.98 143.91 148.76 C150.62 127.72 150.15 128.96 169.11 116.12 C190.05 101.95 201.37 98.7 225.02 92.29 C200.53 124.99 190.89 166.46 198.38 206.63 C205.87 246.8 229.79 282.01 264.38 303.77 Z"/>
+      <path d="M128.25 153.36 C112.39 218.88 131.99 287.91 179.91 335.32 C227.82 382.72 297.06 401.58 362.4 385.02 C319.6 418.36 263.21 428.69 211.37 412.68 C159.53 396.68 118.77 356.36 102.21 304.69 C85.65 253.02 95.37 196.52 128.25 153.36 Z"/>
+      <path d="M418.27 310.08 C410.9 329.8 399.71 347.86 385.34 363.23 C332.59 385.79 272.17 381.36 223.27 351.35 C251.61 354.7 279.61 342.82 296.91 320.12 C336.92 334.41 381.15 330.75 418.27 310.08 Z"/>
+    </svg>
+    <div class="wordmark">Shabgah</div>
+    <div class="rule"></div>
+    <p class="slogan">A quiet light for the night.</p>
+    <p class="descriptor">An offline Quran reader for Tahajjud and Witr.</p>
   </div>
 </body>
 </html>
