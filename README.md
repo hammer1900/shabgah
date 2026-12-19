@@ -11,12 +11,6 @@
 
 **A quiet light for the night.** Shabgah means *place of the night*. It is an offline Android Quran reader for Tahajjud. It opens straight to Continue, keeps your place across all 604 pages, and asks for nothing else: no account, no network, no notifications.
 
-## Why I built it
-
-Reading the Quran is the most rewarding thing I do. For a long time I kept telling myself I would read from the Quran directly, and I never did. I needed a light on to read from the mushaf in my dark room. Shabgah is the app I built so I could open it during Tahajjud, read for a few quiet minutes, and close it again without turning the room light on.
-
-There are many excellent Quran and Muslim apps already, and I use some of them myself. Shabgah is not trying to compete with them or replace what they do. It solves one problem I had, in the way that worked for me, and I am sharing it so others can benefit from it too.
-
 ## What is inside
 
 <table>
