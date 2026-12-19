@@ -29,7 +29,7 @@
 <tr>
 <td width="70%" valign="middle">
 <h3>Read continuously, in your script</h3>
-<p>The reader flows vertically with naturally reflowed Arabic, without pre-broken lines to break your attention. Choose <strong>Indo-Pak</strong> (the default) or <strong>Uthmani</strong>, each with its licensed fonts and all 604 pages on the Madani mapping. Every surah opening (2 to 114 except 9) has its own centered basmalah opener, and ayah markers are spaced to wrap cleanly.</p>
+<p>The reader flows vertically with naturally reflowed Arabic, without pre-broken lines to break your attention. Choose <strong>Indo-Pak</strong> (the default) or <strong>Uthmani</strong>, each with its licensed fonts and all 604 pages on the Madani mapping. Every surah opening (2 to 114 except 9) has its own centered Bismillah opener, and ayah markers are spaced to wrap cleanly.</p>
 </td>
 <td width="30%" valign="top">
   <img src="docs/images/02-reader.png" alt="Reader: Al-Fatihah in Indo-Pak script with verse markers and the Juz 1 divider" width="100%">
@@ -64,11 +64,11 @@
 <table>
 <tr>
 <td width="30%" valign="top">
-  <img src="docs/images/05-al-kahf.png" alt="Al-Kahf track opening at the basmalah opener followed by 18:1" width="100%">
+  <img src="docs/images/05-al-kahf.png" alt="Al-Kahf track opening at the Bismillah opener followed by 18:1" width="100%">
 </td>
 <td width="70%" valign="middle">
 <h3>Al-Kahf, on Fridays</h3>
-<p>Al-Kahf is its own 12-page track, surfaced with a Friday card on Home. It opens at the basmalah and 18:1, with the Al-Isra tail clipped from that view only. It stays out of Quran totals, khatm and plan math.</p>
+<p>Al-Kahf is its own 12-page track, surfaced with a Friday card on Home. It opens at the Bismillah and 18:1, with the Al-Isra tail clipped from that view only. It stays out of Quran totals, khatm and plan math.</p>
 </td>
 </tr>
 </table>
