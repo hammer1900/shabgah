@@ -322,3 +322,37 @@ and Witr Qunoot are governed by ADR 0009. Home's approved fourth index row is
 `Witr` (neutral page outline icon). No other top-bar growth is permitted.
 
 **Amended 2026-12-19 (marker spacing fallback):** zero-space gluing around ayah markers broke natural line wrapping on the TECNO (oversized unbreakable word+marker+word tokens). The pre-authorized fallback is active: display removes whitespace before the marker but preserves the single stored U+0020 after it as a break opportunity, uniformly for both scripts. Logical text/offsets/schema/a11y are unchanged.
+
+
+**Amended 2026-12-22 (open item 16: seamless page flow + top-line footer surah
+name; after owner calls + Qwen/DeepSeek grills).** The 604 pages remain one
+`LazyColumn` item each for counting/restore, but the per-page `12dp + 24dp`
+padding is removed: text flows seamlessly with no page-seam blank or marker.
+Top breathing is a single fixed 12dp non-scrolling viewport inset before the
+list; all scroll/save/restore helpers use zero item top padding (no coordinate
+change to saved logical offsets, schema v4 unchanged). Opener spacing becomes
+uniform 8dp above / 4dp below, suppressed to 0dp above directly after a Juz
+divider (supersedes the 2026-12-19 page-top 0 gap); page-top opener lead-in is
+inside the opener block so its surah switch stays simultaneous with the page
+item boundary. The footer surah name follows the single surah owning the TOP
+READING LINE's logical anchor via pure `PagePresentation.surahNumberAtOffset`
+(shared with Home's Continue card): opener owns lead-in/basmalah/tail;
+opener-less surahs switch at first body offset; 27:30 is never an opener;
+JuzHeader is surah-neutral and resolves to the content it introduces (p502
+switches to Al-Ahqaf at the Juz divider top; mid-surah Juz pages 62/121/201 do
+not switch); start/end clamp to first/last surah; never two names. p106 reads
+`An-Nisa` alone while its last line is at the top and `Al-Ma'idah` alone once
+the Al-Ma'idah opener lead-in reaches the top; p127→p128 keeps its clean
+page-top swap. Footer `Juz N` / `Page X of Y` / pages-left remain page-based
+(the surah may lead them on shared pages; Juz may lead top-line text on
+62/121/201/502 — accepted). Reading-mode rejected drags freeze the footer at
+the pre-gesture surah; accepted/allowed scrolling updates at boundaries.
+Home's Continue card resolves its existing main target (valid main endMark
+surah synchronously; otherwise place offset against the active script's
+presentation) and shows one surah name plus its Arabic title, with a calm
+single-name fallback while a shared-page asset loads; no two-name label
+remains in UI. Al-Kahf footer stays constant `Al-Kahf`; clipped p293 resolves
+Al-Kahf, main p293 Al-Isra → Al-Kahf, p304 pure Al-Kahf. No schema, logical
+text, asset, count, permission or navigation change. JVM tests 67 green
+(including resolver coverage on both scripts and all 604 pages); TECNO visual
+acceptance of seam spacing/footer timing remains manual.

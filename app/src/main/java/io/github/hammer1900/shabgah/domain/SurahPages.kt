@@ -149,6 +149,12 @@ object SurahPages {
         return spans.filter { page in it.firstPage..it.lastPage }.map { it.name }
     }
 
+    /** Surah numbers whose ayat appear on [page], in reading order. */
+    fun numbersForPage(page: Int): List<Int> {
+        require(page in 1..JuzPages.PAGE_COUNT) { "Page must be 1..604, was $page" }
+        return spans.filter { page in it.firstPage..it.lastPage }.map { it.number }
+    }
+
     /** Arabic surah titles for [page], in reading order (display metadata only). */
     fun arabicNamesForPage(page: Int): List<String> {
         require(page in 1..JuzPages.PAGE_COUNT) { "Page must be 1..604, was $page" }

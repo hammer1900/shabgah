@@ -20,7 +20,7 @@ before saying there is no device.
 - Repo: local folder `~/apps/shabgah` (renamed from `night-quran`), GitHub
   `hammer1900/shabgah` (public, pushed 2026-12-16) · Licence: TBD · minSdk 26,
   compile/target SDK 36.
-- Current version: 0.1.0 unreleased, no tag.
+- Current version: 0.2.0 / versionCode 2 (released on GitHub 2026-12-22 as `v0.2.0`; previous published release `v0.1.0`).
 
 ## Status
 
@@ -37,9 +37,12 @@ before saying there is no device.
   0), Al-Kahf track opening at basmalah + 18:1, Home `Witr` row opening
   `Witr Qunoot` (user-supplied verified Arabic, `WitrText.QUNOOT`), fifth
   Home `About` row (info outline) opening `About Shabgah` (runtime
-  `versionName` meta, `How to use`, `Send feedback` mailto row with address
-  only in `FeedbackMail.kt`, minimal `Licences` screen replacing rich
-  credits), Progress Quiet Ledger report with no utility footer, and a
+  `versionName` meta, one static prayer ask `Please remember us in your
+  prayers, especially at Tahajjud.`, and five 64dp-min rows: `How to use`,
+  `Star on GitHub` external via `SupportLinks`, `Send feedback` mailto row
+  with address only in `FeedbackMail.kt`, `Join Discord` external via
+  `SupportLinks`, minimal `Licences` screen replacing rich credits), Progress
+  Quiet Ledger report with no utility footer, and a
   one-time practice-only contextual hands-on tour on first Continue from Home
   on a fresh install (4 cards with practice Reading mode On, Skip/Next, About
   `How to use` replay; later Reading mode On does not trigger), with the
@@ -60,7 +63,7 @@ before saying there is no device.
   `assets/quran/{uthmani,indopak}/pages`, manifest schema 2, state schema
   **v4** (unchanged; readingMode/endMark; v1–v3 migrate with
   readingMode=false/endMark=null, v1/v2 offsets reset to 0, v3 offsets kept).
-  Offline pipeline validated; **65 JVM tests pass**; APK has no INTERNET and
+  Offline pipeline validated; **72 JVM tests pass**; APK has no INTERNET and
   its `res/font/kfgqpc_nastaleeq.otf` entry hash equals the pinned source
   (unmodified EULA compliance). Emulator API 30/35 smoke tests done; TECNO
   on-device pass checked migration/script switch/scrolling/Al-Kahf 30sp &
@@ -72,6 +75,9 @@ before saying there is no device.
   quiet On indicator, Licences screen (back About Shabgah), five-row Home /
   Quiet Ledger / About Shabgah (pressed states, large font, process-death
   restore), Send feedback with/without mail app (address absent from UI),
+  About Shabgah static prayer ask wrapping + five rows at 320dp/200% font,
+  Star on GitHub / Join Discord external handler and `No browser found`
+  fallback,
   **basmalah opener/spacing on all Arabic faces at 20/30/44sp/narrow width,
   p293 both tracks, p502/p582/p601–604 ordering, old-state restore/marks**,
   long-session/process-death, and
@@ -89,12 +95,23 @@ before saying there is no device.
   `N pages left`; main footer names current surah(s) above Juz/Page/pages
   left; shared `Pressable` states and 400/600 weights across screens.
   `PRODUCT.md` added; `SurahPages.kt` + `PageAsset.basmalah()` with new tests.
-- Docs are current: ADR 0006 (+ 2026-12-16 UI/Home 01, 2026-12-17 and
-  2026-12-19 amendments), ADR 0007 (+ supersede notes on ADR 0002/0003/0005 +
+  **2026-12-22 open item 16 implemented after Qwen + DeepSeek grills:** page
+  seam padding removed for seamless flow (fixed 12dp non-scrolling top inset;
+  zero item top padding; unified opener spacing 8dp above / 4dp below, 0 above
+  after a Juz divider); footer surah name follows the single top-reading-line
+  anchor via pure `PagePresentation.surahNumberAtOffset` (p106 single An-Nisa
+  until Al-Ma'idah opener lead-in reaches top, then single Al-Ma'idah; p127/128
+  clean swap; JuzHeader resolves to following content; frozen during
+  Reading-mode rejected drag); Home Continue card uses the same anchor (single
+  surah + Arabic title); Juz/Page counters stay page-based; schema v4/logical
+  text/assets/counts unchanged; 67 JVM tests.
+- Docs are current: ADR 0006 (+ 2026-12-16 UI/Home 01, 2026-12-17, 2026-12-19
+  and 2026-12-22 amendments), ADR 0007 (+ supersede notes on ADR 0002/0003/0005 +
   2026-12-17 Al-Kahf and 2026-12-19 basmalah-opener amendments), **ADR 0008**
   (reading mode, end mark, Juz cue; amended 2026-12-17), **ADR 0009** (reader
   polish + Witr Qunoot + Al-Kahf opening; amended 2026-12-19 generic opener),
-  ADR 0004 amendment, **ADR 0010** (+ 2026-12-19 About/Progress amendment),
+  ADR 0004 amendment, **ADR 0010** (+ 2026-12-19 About/Progress amendment and
+  2026-12-22 Support ask / five-row amendment),
   **ADR 0011** (+ 2026-12-19 About replay amendment),
   `docs/design.md`, `docs/state.md`, `GLOSSARY.md`, `README.md`, `PRODUCT.md`,
   `docs/design/home-variants/{README.md,HANDOFF.md}`,
@@ -126,22 +143,19 @@ before saying there is no device.
   18:1, Al-Isra tail excluded from that view only, offsets stay full-page and
   clamp at read time; main track unchanged. Overlay Dimmer (no window/system
   brightness). Calm 200ms crossfade. Witr Qunoot screen + Home row.
-- **Next priorities:** 1) Release gates per `../AGENTS.md` assurance policy
-  before any tag/Orion submission: release smoke on signed `app-release.apk`
-  with default x86_64 emulator images API 26/33/35/36 (`-gpu software`),
-  layout canary API 26/35, seeded state/update checks, physical phone
-  checks, store screenshots, and dated `docs/releases/v0.1.0.md` record.
-  TalkBack is not a gate (owner decision 2026-12-19).
-  2) TECNO/manual dark-room acceptance items still open (dimmer adaptive/LCD,
-  transitions/reduced motion, Witr glyphs, Home/About/Licences/feedback,
-  Al-Kahf/basmalah pages, all Arabic faces/sizes, process death). 3) Uthmani
-  crispness (KFGQPC Uthmanic Hafs Unicode font + typography tuning; EULA
-  allows unmodified redistribution + credit; QF account active, no app
-  created). 4) Non-Witr duas/Duas index pending verified texts. Final logo
-  (Concept 3) approved and mipmaps updated. See `docs/state.md`.
+- **Next priorities:** the v0.2.0 GitHub release and its release record
+  (`docs/releases/v0.2.0.md`) are done 2026-12-22; Orion tracks the newest
+  GitHub release automatically (no store action needed). Remaining work:
+  1) TECNO/manual dark-room acceptance items still open (dimmer adaptive/LCD,
+  transitions/reduced motion, Witr glyphs, About/Licences/feedback, Al-Kahf/
+  basmalah pages, all Arabic faces/sizes, process death). 2) Uthmani crispness
+  (KFGQPC Uthmanic Hafs Unicode font + typography tuning; EULA allows
+  unmodified redistribution + credit; QF account active, no app created).
+  3) Non-Witr duas/Duas index pending verified texts. Final logo (Concept 3)
+  approved and mipmaps updated. See `docs/state.md`.
 - Target design: four destinations (Home, Reader, Choose Juz, Progress);
-  About Shabgah detail from Home holding `How to use` / `Send feedback` /
-  `Licences`; continuous vertical scroll reader with naturally reflowed text;
+  About Shabgah detail from Home holding one static prayer ask + `How to use` /
+  `Star on GitHub` / `Send feedback` / `Join Discord` / `Licences`; continuous vertical scroll reader with naturally reflowed text;
   one saved position; direct Choose-Juz-to-reader; visible labelled controls
   and predictable Home/back; Display bottom sheet with overlay Dimmer, text
   size, Script selector and script-filtered licensed Arabic fonts;
@@ -226,8 +240,9 @@ before saying there is no device.
 - Never generate or replace a release key without asking.
 - **Generated 2026-12-18 with owner approval:** `~/.android/shabgah.jks` +
   `~/.android/shabgah-signing.properties` (chmod 600); `app/build.gradle.kts`
-  has the conditional signing config; release APK verifies. Version chosen
-  `0.1.0`/`versionCode 1`. No commit/push/tag/release/submission yet.
+  has the conditional signing config; release APK verifies. Published v0.1.0
+  used `0.1.0`/`versionCode 1`; v0.2.0 used `0.2.0`/`versionCode 2` (released
+  2026-12-22).
 
 ## Release
 
@@ -235,15 +250,19 @@ before saying there is no device.
 - Tag command (greenfield, plain tags): `git tag -a vX.Y.Z -m "<Name> X.Y.Z"`,
   push one tag by name; never `git push --tags`. A tag is immutable once
   pushed.
-- Distribution: Orion intended; **held** until basmalah fix + TECNO manual pass +
-  owner go-ahead. Never submit, edit or re-open a store submission without
-  asking. Process rules: `../AGENTS.md`. No commits/pushes/tags/releases yet
-  (all recent work is local/uncommitted).
+- Distribution: GitHub Releases (`v0.1.0` 2026-12-19, `v0.2.0` 2026-12-22).
+  A live Orion listing whose catalogue entry has `version` and `latestVersion`
+  `"Latest"`, `downloadUrl` `"#"` and `releaseKeyword` `"apk"` automatically
+  tracks the newest GitHub release and its APK asset; after publishing a
+  GitHub release, stop at the release — do not open an Orion issue, launch the
+  Orion Store client, or file an App Update Request. Process rules:
+  `../AGENTS.md`.
 
 ## Store channels
 
-- None yet. GitHub Releases + Orion were used for other apps; not decided for
-  this one. No Play, F-Droid or IzzyOnDroid decision.
+- GitHub Releases (latest `v0.2.0`). Orion tracks the newest GitHub release
+  automatically; initial metadata/payload was `docs/releases/orion-v0.1.0.json`
+  (kept as history). No Play, F-Droid or IzzyOnDroid decision.
 
 ## Code map
 
@@ -256,14 +275,20 @@ before saying there is no device.
 - `.../ui/BackNavigationPolicy.kt` — pure `AppScreen` enum + `restore` /
   `backTarget` / `handlesSystemBack`, no Android imports; JVM tested.
 - `.../ui/AboutScreen.kt` — `About Shabgah` detail from Home (runtime
-  `versionName` meta via PackageManager with API 33/26 branches, 64dp-min
-  index group: `How to use` tour replay, `Send feedback` `ACTION_SENDTO`
-  mailto + `No email app found` fallback, `Licences`).
+  `versionName` meta via PackageManager with API 33/26 branches, static
+  immutable prayer ask `Please remember us in your prayers, especially at
+  Tahajjud.`, 64dp-min five-row index group: `How to use` tour replay,
+  `Star on GitHub` external `ACTION_VIEW` via `SupportLinks`, `Send feedback`
+  `ACTION_SENDTO` mailto + `No email app found` fallback, `Join Discord`
+  external `ACTION_VIEW` via `SupportLinks`, `Licences`; external rows use
+  `ExternalArrowIcon` and catch only `ActivityNotFoundException`/
+  `SecurityException` with `No browser found`).
 - `.../domain/JuzPages.kt` — corrected 604-page Juz page table + four
   mid-page Juz starts (`midPageStart`, `juzAtPageTop`).
 - `.../domain/SurahPages.kt` — 114 surahs with English/Arabic titles and page
-  spans from the pinned quran-meta/Quranpedia sources; `namesForPage` drives
-  the reader footer and `arabicNamesForPage` the Home/Friday Arabic titles.
+  spans from the pinned quran-meta/Quranpedia sources; `namesForPage`/
+  `numbersForPage` remain data helpers; the live footer/Home surah name comes
+  from `PagePresentation.surahNumberAtOffset` at the top-line logical anchor.
 - `.../domain/ReadingTypes.kt` — Place (page + character offset), ReadingTrack,
   EndMark (canonical track/page/surah/ayah), QuranScript (INDOPAK default /
   UTHMANI), MushafFont (Uthmani), PageBitset (604-bit), AppState schema v4
@@ -276,6 +301,9 @@ before saying there is no device.
 - `.../ui/TourOverlay.kt` — calm 4-card coach-mark overlay with consuming scrim cutouts and Skip/Next.
 - `.../domain/FeedbackMail.kt` — sole holder of the feedback email address;
   builds `mailto:` URI + fixed subject; never referenced by UI text.
+- `.../domain/SupportLinks.kt` — sole holder of the two bare canonical HTTPS
+  URLs for About external rows (`GITHUB_REPOSITORY`, `DISCORD_INVITE`) and
+  `NO_BROWSER_APP` fallback copy; JVM-audited, never shown in UI.
 - `.../domain/ReadingGesturePolicy.kt` — pure 45% viewport drag threshold for
   reading-mode long-swipe rejection (distance-only).
 - `.../domain/DimmerPolicy.kt` — pure Dimmer 10–100% clamp + overlay alpha mapping.
@@ -314,8 +342,8 @@ before saying there is no device.
   components (centered default), rebuilt 01 Quiet Index refined Home (five
   index rows, 56dp min height, `InfoIcon` for About), Choose Juz, Quiet
   Ledger Progress (report-only, no utility footer), `LicencesScreen` (back
-  label parameter, `About Shabgah`), outline icons (`InfoIcon`, `EnvelopeIcon`)
-  + `ThinArrowIcon`;
+  label parameter, `About Shabgah`), outline icons (`InfoIcon`, `EnvelopeIcon`,
+  `StarIcon`, `ChatBubbleIcon`, `ExternalArrowIcon`) + `ThinArrowIcon`;
   `res/drawable/ic_brand_mark.xml` is the ivory Concept 3 page-form mark used
   on Home.
 - `docs/design/home-variants/` — approved Home direction (01 Quiet Index
@@ -348,7 +376,7 @@ before saying there is no device.
 - `docs/adr/0006-continuous-reader-and-revised-visual-system.md` — governing reader/visual decision.
 - `docs/adr/0007-dual-script-indo-pak-default.md` — dual script, sources, schema v3, markers.
 - `docs/adr/0008-reading-mode-end-mark-juz-cue.md` — reading mode, end mark, Juz cue; schema v4 (amended by ADR 0010 for persistent resume mark).
-- `docs/adr/0010-persistent-resume-mark-licences-feedback.md` — current rule for persistent resume mark/Continue, quiet On indicator, minimal Licences and Send feedback.
+- `docs/adr/0010-persistent-resume-mark-licences-feedback.md` — current rule for persistent resume mark/Continue, quiet On indicator, minimal Licences, Send feedback, and the 2026-12-22 static prayer ask + five-row About contract.
 - `docs/adr/0011-contextual-reading-mode-tour.md` — Continue-triggered contextual practice-only tour, seen pref, How to use replay.
 - `docs/adr/0001..0005` — history/scope/data; 0002/0003/0005 superseded by 0006.
 - `docs/design/stitch/` — historical references only, not app code.
@@ -376,15 +404,30 @@ before saying there is no device.
   switch/Continue keep it. No persistent status label; the marker highlight is
   the only cue and the status slot shows transient notices only. Single mark
   field, schema v4 (no per-track v5).
-- **Licences & feedback (ADR 0010, amended 2026-12-19):** rich `Sources & credits` is retired;
+- **Licences & feedback (ADR 0010, amended 2026-12-19 and 2026-12-22):** rich `Sources & credits` is retired;
   minimal `Licences` screen stays because Tanzil terms require source + link
   to tanzil.net and copyright notice, and KFGQPC EULA accompanies the font.
-  Progress is report-only; `How to use`, `Send feedback` and `Licences` live
-  on `About Shabgah` reached from Home, with Licences opened from About and
-  back label `About Shabgah`. `Send feedback` launches `ACTION_SENDTO`
-  `mailto:` from `FeedbackMail.kt`; the email address must never appear in UI
-  text, accessibility, dialogs, notices or logs (`No email app found` on
-  failure); no body/device data, no INTERNET permission.
+  Progress is report-only; About Shabgah (from Home's fifth row) locks to:
+  version meta + one static immutable prayer ask `Please remember us in your
+  prayers, especially at Tahajjud.` (plain TextSecondary, no button/icon/
+  click/close; sole approved product-UI exception for "Tahajjud") + exactly
+  five 64dp-min rows in order `How to use`, `Star on GitHub`, `Send feedback`,
+  `Join Discord`, `Licences`. Support ranking applies only to asks (prayer →
+  star → feedback; Discord secondary community; How to use utility first;
+  Licences last). `Star on GitHub`/`Join Discord` are bare canonical HTTPS
+  `ACTION_VIEW` links from `SupportLinks.kt` only (never in UI/logs/Toasts),
+  no auto-star/auto-join/success state, no `<queries>`/preflight/WebView/
+  social SDK/INTERNET, catch only `ActivityNotFoundException`/
+  `SecurityException` → `No browser found`; external handler may be browser or
+  installed app (not guaranteed browser-only). External rows use quiet outline
+  `ExternalArrowIcon`; internal rows `ThinArrowIcon`. `Send feedback` launches
+  `ACTION_SENDTO` `mailto:` from `FeedbackMail.kt`; the email address must
+  never appear in UI text, accessibility, dialogs, notices or logs (`No email
+  app found` on failure); no body/device data, no INTERNET permission. Licences
+  back label is `About Shabgah`; back map `ABOUT -> HOME`, `LICENCES -> ABOUT`;
+  external rows add no in-app destination/back-stack entry; no settings creep;
+  donations/website/in-app browser/social SDK/network permission permanently
+  excluded from About.
 - **Surah-opening basmalah + ayah spacing — RESOLVED 2026-12-19 (state item 14;
   after Qwen + DeepSeek grills).** Presentation-only `PagePresentation.kt`
   derives a centered unnumbered opener at every surah opening (2–114 except 9;
@@ -441,12 +484,16 @@ before saying there is no device.
   route reader Home to a Tonight summary
   screen (retired); tonight's facts live in Progress. Home is a quiet title
   page (brand mark + wordmark + verified basmalah from the active script's
-  page-1 asset in the active mushaf font); the Continue card shows surah
-  identity (English name(s) + Arabic title on single-surah pages) and a thin
-  Juz progress line, never page-in-Juz/pages-left repeats. Reader top bar is
-  `Home` + `Display` only, inset below display cutout + 14dp; footer names
-  current surah(s) and places `Al-Kahf` between `Page X of 12` and
-  `N pages left` on the Al-Kahf track. All clickables use the shared
+  page-1 asset in the active mushaf font); the Continue card shows the single
+  surah at the Continue target's top-line anchor (+ its Arabic title) and a
+  thin Juz progress line, never page-in-Juz/pages-left repeats or a two-name
+  label. Reader top bar is `Home` + `Display` only, inset below display cutout
+  + 14dp; the footer names the single surah at the top reading line (Juz
+  header resolves to the following content) and places `Al-Kahf` between
+  `Page X of 12` and `N pages left` on the Al-Kahf track; Juz/Page counters
+  remain page-based. Pages flow seamlessly: fixed 12dp top viewport inset, zero
+  per-page padding, no seam marker, openers 8dp above/4dp below except 0 above
+  after a Juz divider. All clickables use the shared
   `Pressable` visible pressed fill; weights 400/600.
 - **Display panel:** labeled `Display` control opens a bottom sheet with
   `Done`/back/tap-outside close. Reading mode toggle is NOT in the sheet; it

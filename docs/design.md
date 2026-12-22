@@ -1,13 +1,15 @@
 # Shabgah — design reference
 
-Last updated 2026-12-19 (ADR 0010 persistent resume mark, quiet Reading mode On indicator, minimal Licences and Send feedback row; ADR 0011 contextual practice-only Reading mode tour; Progress Quiet Ledger hybrid with Home's fifth `About` row and `About Shabgah` detail; surah-opening basmalah opener + tightened ayah-marker spacing). Governed by
+Last updated 2026-12-22 (ADR 0010 Support ask + five-row About Shabgah: static prayer line, Star on GitHub, Join Discord; open item 16 seamless pages and top-line surah resolver). Earlier 2026-12-19: persistent resume mark, quiet Reading mode On indicator, minimal Licences and Send feedback row; contextual practice-only Reading mode tour; Progress Quiet Ledger hybrid; basmalah opener + tightened ayah-marker spacing. Governed by
 [ADR 0006](adr/0006-continuous-reader-and-revised-visual-system.md), which
 supersedes the old brown palette, Preview/Place reader model and multi-screen
 page turn rules. The Stitch exports in `docs/design/stitch/` are historical
 references only; where they disagree with this file, this file wins.
 
 **App name is locked: Shabgah (Urdu شب گاہ). The launcher icon is final (Concept 3, approved 2026-12-16): ivory page-form mark on a `#090909` night tile; source in `docs/brand/`.**
-Do not put "Tahajjud" or a package name in product UI.
+Do not put "Tahajjud" or a package name in product UI. Approved sole exception
+(2026-12-22): the static prayer ask on `About Shabgah` says "especially at
+Tahajjud"; nowhere else in product UI.
 
 ## Principles
 
@@ -100,7 +102,10 @@ Do not put "Tahajjud" or a package name in product UI.
   thin shafted right arrow, 16×8.7dp ink within a 20dp box, 1.5dp stroke,
   round caps/joins; `#D9EDE6` inline after Continue, `#7F9E94` in rows —
   replaces the 20dp chevron on Home and should replace shared right-chevron
-  affordances consistently across screens when implemented.
+  affordances consistently across screens when implemented. External-link
+  rows on About Shabgah (`Star on GitHub`, `Join Discord`) use a distinct
+  outline external-arrow glyph (partial box + arrow leaving top-right) in the
+  same 20dp box and `#7F9E94` `ArrowTint`; in-app rows keep `ThinArrowIcon`.
 - Components: one primary card style, one row style, one bottom sheet, one
   segmented/selection style. Shared `Pressable` surface shows a visible
   `#232A2C` pressed fill (no ripple) and never shifts layout; icon-only controls
@@ -133,13 +138,15 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
   at 3×), 12dp radius, 1dp `#8FBFAE` keyline, fill **`#3E6558`** (`ActionSurface`).
   - Left: `Continue` Literata 32/38sp `#F1EDE5` (first run `Begin Juz 1`) with
     inline thin arrow in `#D9EDE6`; caption 14/20sp in `#D9EDE6` naming the
-    current surah only (`Surah An-Nisa`; first run `Surah Al-Fatihah`; multiple
-    names joined ` · ` without the `Surah` prefix) — no page-in-Juz / pages-left
-    / plan / Tonight copy.
-  - Right: on a single-surah page, the Arabic surah title in the active mushaf
+    single surah at the Continue target's top-line anchor (`Surah An-Nisa`;
+    first run `Surah Al-Fatihah`; on a shared page like p106 the resolved surah
+    alone, e.g. `Surah Al-Ma'idah`, never two names) — no page-in-Juz /
+    pages-left / plan / Tonight copy.
+  - Right: the Arabic surah title of that resolved surah in the active mushaf
     font at **36sp / 2.05× Indo-Pak leading** (Uthmani 1.7×), reader ink
     `#ECE5D9`, right-aligned on the 24dp content edge and vertically centred
-    above the progress line. Hidden when the page spans multiple surahs.
+    above the progress line. Hidden while a shared page's target is unresolved
+    (single-name fallback only); never joins two names.
   - Bottom: 3dp progress line inset 24dp, fill `#D9EDE6` on `#2A4A40` track at
     `pageInJuz / pageCount` (13/20 = 65% in the reference state; 1/21 first
     run). Whole card is one tap target with pressed fill `#325248`, no ripple
@@ -263,9 +270,15 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
   Juz.
 - Bottom footer: thin accent progress bar on both tracks; quiet 13sp facts.
   Directly above it sits the reserved 20dp status slot for transient notices only.
-  Main Quran: current surah name(s) centered on the first line (from
-  `SurahPages`, e.g. `An-Nisa` or `Al-Isra · Al-Kahf`), then three equal
-  columns `Juz N` · `Page X of Y` · `N pages left` (page-level facts).
+  Main Quran: the single current surah centered on the first line, resolved
+  from the TOP READING LINE's logical anchor (`PagePresentation.surahNumberAtOffset`:
+  e.g. `An-Nisa` while its last line is at the top, then `Al-Ma'idah` when the
+  opener lead-in reaches the top; never a two-name label), then three equal
+  columns `Juz N` · `Page X of Y` · `N pages left` (page-level facts; may lead
+  the surah on shared pages). Pages flow seamlessly across 604-page items with
+  no seam blank or marker: a fixed 12dp non-scrolling top inset, zero per-page
+  padding, openers 8dp above / 4dp below (0 above directly after a Juz divider).
+  JuzHeader resolves to the content it introduces for the surah name.
   Al-Kahf: single row `Page X of 12` · `Al-Kahf` (centered, emphasized) ·
   `N pages left`, no Juz/ribbon. Juz/page updates happen quietly in the
   footer; no overlay banner, no page resize.
@@ -334,8 +347,9 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
 
 - Visible back control + title `Progress` in Literata 28/34.
 - **Pure reading report: no utility footer at all.** `How to use`,
-  `Send feedback` and `Licences` live on `About Shabgah` (below), reached from
-  Home's fifth `About` row. Progress ends after the Last 7 nights ledger.
+  `Star on GitHub`, `Send feedback`, `Join Discord` and `Licences` live on
+  `About Shabgah` (below), reached from Home's fifth `About` row. Progress
+  ends after the Last 7 nights ledger.
 - One quiet `verticalScroll` column, 24dp side margins, 32dp bottom padding,
   values/ProgressMath/schema unchanged. Section labels 13/18sp SemiBold
   `#B0ACA4`; divider 1dp `#2C3134` with 20dp before and 18dp after.
@@ -358,7 +372,7 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
     any other row.
 - No cards, charts, streaks, badges, shaming or utility rows on Progress.
 
-### About Shabgah — detail from Home (implemented 2026-12-19)
+### About Shabgah — detail from Home (implemented 2026-12-19; Support ask + five rows 2026-12-22)
 
 - Opened from Home's fifth index row `About` (info outline icon). Four
   destinations stay unchanged; About is a detail screen from Home.
@@ -370,30 +384,61 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
   is read at runtime from `PackageManager` (`versionName`; API 33
   `PackageInfoFlags` branch with minSdk 26 fallback; if null/blank show just
   `Offline Quran reader`; no `BuildConfig` enable, no Gradle resValue, no
-  hard-coded `0.1.0`). 24dp meta→group gap.
+  hard-coded `0.1.0`).
+- **Static prayer ask (2026-12-22, priority 1):** 8dp meta→ask gap, then one
+  plain 14/20sp `#B0ACA4` sentence on the ground (contrast ~9:1):
+  `Please remember us in your prayers, especially at Tahajjud.` No button,
+  icon, chevron, click role, close/dismiss or "don't show again"; immutable
+  content, never a row/toggle/setting. 24dp ask→group gap. Reuses the existing
+  spacing scale; no new spacing or colour tokens. Sole approved product-UI
+  exception for the word "Tahajjud".
 - One composed Home-style index group: Surface `#141719`, 1dp `#55746A`
-  outline, 12dp radius; three rows `heightIn(min = 64.dp)` with 24dp inner
+  outline, 12dp radius; **five** rows `heightIn(min = 64.dp)` with 24dp inner
   horizontal padding and vertically centred content, inset 1dp `#24332F`
-  dividers, labels Source Sans 3 16/24sp SemiBold `#F1EDE5`, 20dp outline
-  icons `#8AA79D`, thin arrows `#7F9E94`, pressed `#232A2C`, no ripple or
-  layout shift. Each row is one ≥48dp button target with its accessible name
-  from the visible label; icons/arrows are decorative. Focus order: back →
-  `How to use` → `Send feedback` → `Licences`.
+  dividers, labels Source Sans 3 16/24sp SemiBold `#F1EDE5` (wrap, never
+  `maxLines = 1`), 20dp outline icons `#8AA79D`, trailing affordance 20dp in
+  `#7F9E94` (internal rows: `ThinArrowIcon`; external rows: outline
+  `ExternalArrowIcon`), pressed `#232A2C`, no ripple or layout shift. Each row
+  is one ≥48dp button target with its accessible name from the visible label;
+  icons/arrows are decorative; plain Column, no nested scroll. Focus order:
+  back → `How to use` → `Star on GitHub` → `Send feedback` → `Join Discord` →
+  `Licences`.
   - `How to use` — open-book outline; replays the practice-only Reading mode
     tour in the main reader (`guideRequested = true`, saved place); reader
     exit still returns Home (ADR 0011 amendment).
-  - `Send feedback` — new envelope outline; launches `ACTION_SENDTO` `mailto:`
-    from `FeedbackMail.kt` with fixed subject `Shabgah feedback`, empty body,
-    no automatic device/app data; the address never appears in UI,
-    accessibility, dialogs, notices or logs; no mail app shows
-    `No email app found`. No INTERNET permission.
-  - `Licences` — neutral page outline; opens the existing minimal `Licences`
-    notice screen with content unchanged and back label `About Shabgah`.
-- **Scope guard:** About Shabgah = version meta + exactly these three rows;
-  no settings screen creep. Row heights are deliberately different by surface:
-  Home index rows 56dp min, About detail rows 64dp min. Icon reuse (open book
-  for Choose Juz/How to use, page for Witr/Licences) is accepted because the
-  visible labels carry meaning. All icons/arrows decorative.
+  - `Star on GitHub` — outline star; external row (external-arrow glyph);
+    launches `ACTION_VIEW` for bare `https://github.com/hammer1900/shabgah`
+    via `SupportLinks`; opens the repository page only — no auto-star, star
+    API/state, return detection or success toast. No `<queries>`, no
+    `resolveActivity` preflight. Failure shows only `No browser found`.
+  - `Send feedback` — envelope outline; in-app/mail handoff row
+    (`ThinArrowIcon`); launches `ACTION_SENDTO` `mailto:` from
+    `FeedbackMail.kt` with fixed subject `Shabgah feedback`, empty body, no
+    automatic device/app data; the address never appears in UI, accessibility,
+    dialogs, notices or logs; no mail app shows `No email app found`.
+  - `Join Discord` — outline speech bubble (generic, no Discord logo); external
+    row (external-arrow glyph); launches `ACTION_VIEW` for bare
+    `https://discord.gg/C4tnfaMdmk` via `SupportLinks`; opens the invite page
+    externally only — no automatic join or success claim; same `No browser
+    found` fallback. Discord is a secondary community link, not a third
+    support ask.
+  - `Licences` — neutral page outline; in-app row (`ThinArrowIcon`); opens the
+    existing minimal `Licences` notice screen with content unchanged and back
+    label `About Shabgah`.
+- Both external URLs live only in pure `domain/SupportLinks.kt`; no URL ever
+  appears in visible UI, accessibility, dialogs, notices, Toasts or logs.
+  `ACTION_VIEW` opens an external handler (browser or installed app), not a
+  guaranteed browser; the app does no connectivity check, error dialog or
+  in-app fallback. External rows never add an in-app destination or back-stack
+  entry; `ABOUT -> HOME`, `LICENCES -> ABOUT`. No `INTERNET` permission, no
+  `<queries>`, no WebView/Custom Tabs/social SDK/dependency.
+- **Scope guard (restated 2026-12-22):** About Shabgah = version meta + one
+  static prayer ask + exactly these five rows; no settings creep; donations,
+  website links, in-app browser, social SDKs and network permission are
+  permanently excluded from About. Row heights are deliberately different by
+  surface: Home index rows 56dp min, About detail rows 64dp min. Icon reuse
+  (open book for Choose Juz/How to use, page for Witr/Licences) is accepted
+  because the visible labels carry meaning. All icons/arrows decorative.
 
 ### Licences & feedback / Duas / Witr
 

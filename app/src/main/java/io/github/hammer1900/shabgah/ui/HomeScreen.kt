@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.hammer1900.shabgah.R
+import io.github.hammer1900.shabgah.data.PageAsset
 import io.github.hammer1900.shabgah.data.PageRepository
 import io.github.hammer1900.shabgah.domain.AlKahfEngine
 import io.github.hammer1900.shabgah.domain.AppState
@@ -51,6 +52,9 @@ import io.github.hammer1900.shabgah.domain.Place
 import io.github.hammer1900.shabgah.domain.QuranScript
 import io.github.hammer1900.shabgah.domain.ReadingTrack
 import io.github.hammer1900.shabgah.domain.SurahPages
+import io.github.hammer1900.shabgah.domain.composePagePresentation
+import io.github.hammer1900.shabgah.domain.pageNeedsBasmalah
+import io.github.hammer1900.shabgah.domain.surahNumberAtOffset
 import java.time.DayOfWeek
 import java.time.LocalDate
 
@@ -70,15 +74,14 @@ fun HomeScreen(
         state.completedPages.isEmpty() &&
         state.nights.isEmpty() &&
         !state.khatmLatched
-    val targetPage = state.endMark
-        ?.takeIf { it.track == ReadingTrack.MAIN }
-        ?.page
-        ?: state.place.page
+    val mainMark = state.endMark?.takeIf { it.track == ReadingTrack.MAIN }
+    val targetPage = mainMark?.page ?: state.place.page
+    val targetOffset = if (mainMark != null) 0 else state.place.offset
     val range = JuzPages.forPage(targetPage)
     val pageInJuz = targetPage - range.firstPage + 1
     val juzFraction = pageInJuz.toFloat() / range.pageCount.toFloat()
-    val surahNames = SurahPages.namesForPage(targetPage)
-    val arabicSurahName = SurahPages.arabicNamesForPage(targetPage).singleOrNull()
+    val pageNumbers = remember(targetPage) { SurahPages.numbersForPage(targetPage) }
+    val fallbackSurah = pageNumbers.firstOrNull() ?: 1
     val isFriday = LocalDate.now().dayOfWeek == DayOfWeek.FRIDAY
     val alKahfIndex = AlKahfEngine.pageIndex(AlKahfEngine.clampPage(state.alKahfPlace.page))
 
@@ -89,6 +92,46 @@ fun HomeScreen(
     LaunchedEffect(state.script, pageRepository) {
         basmalah = pageRepository.peek(state.script, 1)?.basmalah()
             ?: pageRepository.load(state.script, 1)?.basmalah()
+    }
+
+    // Continue card names the same target Continue opens, resolved at its logical anchor.
+    var resolvedSurah by remember(
+        state.script,
+        targetPage,
+        targetOffset,
+        mainMark?.surah,
+        basmalah,
+    ) {
+        mutableStateOf(
+            if (mainMark != null) {
+                mainMark.surah
+            } else {
+                resolveSurahAtOffset(
+                    pageRepository.peek(state.script, targetPage),
+                    targetPage,
+                    targetOffset,
+                    basmalah,
+                )
+            },
+        )
+    }
+    LaunchedEffect(state.script, targetPage, targetOffset, mainMark?.surah, basmalah) {
+        if (mainMark != null) {
+            resolvedSurah = mainMark.surah
+            return@LaunchedEffect
+        }
+        if (resolvedSurah != null) return@LaunchedEffect
+        val asset = pageRepository.peek(state.script, targetPage)
+            ?: pageRepository.load(state.script, targetPage)
+        val resolved = resolveSurahAtOffset(asset, targetPage, targetOffset, basmalah)
+        if (resolved != null) resolvedSurah = resolved
+    }
+    val displaySurah = resolvedSurah ?: fallbackSurah
+    val surahName = SurahPages.name(displaySurah)
+    val arabicSurahName = when {
+        resolvedSurah != null -> SurahPages.arabicName(displaySurah)
+        pageNumbers.size == 1 -> SurahPages.arabicName(displaySurah)
+        else -> null
     }
 
     BoxWithConstraints(
@@ -125,7 +168,7 @@ fun HomeScreen(
             Spacer(Modifier.height(headerToHero))
             ContinueCard(
                 firstRun = firstRun,
-                surahNames = surahNames,
+                surahName = surahName,
                 arabicSurahName = arabicSurahName,
                 script = state.script,
                 font = state.font,
@@ -214,10 +257,28 @@ private fun HomeHeader(
     }
 }
 
+private fun resolveSurahAtOffset(
+    asset: PageAsset?,
+    page: Int,
+    offset: Int,
+    basmalah: String?,
+): Int? {
+    val pageAsset = asset ?: return null
+    val composed = pageAsset.compose()
+    if (basmalah == null && pageNeedsBasmalah(composed)) return null
+    val presentation = composePagePresentation(
+        page = page,
+        composed = composed,
+        basmalah = basmalah,
+        alKahfTrack = false,
+    )
+    return presentation.surahNumberAtOffset(offset)
+}
+
 @Composable
 private fun ContinueCard(
     firstRun: Boolean,
-    surahNames: List<String>,
+    surahName: String,
     arabicSurahName: String?,
     script: QuranScript,
     font: MushafFont,
@@ -225,11 +286,7 @@ private fun ContinueCard(
     onClick: () -> Unit,
 ) {
     val titleText = if (firstRun) "Begin Juz 1" else "Continue"
-    val captionText = when {
-        firstRun -> "Surah ${surahNames.firstOrNull() ?: "Al-Fatihah"}"
-        surahNames.size == 1 -> "Surah ${surahNames[0]}"
-        else -> surahNames.joinToString(" · ")
-    }
+    val captionText = "Surah $surahName"
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
     val titleStyle = TextStyle(

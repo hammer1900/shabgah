@@ -42,7 +42,7 @@ A single-purpose night reader: true-black OLED ground, naturally reflowed Arabic
 
 ## Brand Commitments
 
-- Name: Shabgah (Urdu/Persian: place of the night; Urdu شب گاہ). Locked; do not put "Tahajjud" or the package id in product UI.
+- Name: Shabgah (Urdu/Persian: place of the night; Urdu شب گاہ). Locked; do not put "Tahajjud" or the package id in product UI. Sole approved exception (2026-12-22): the static prayer ask on About Shabgah.
 - Final launcher icon (Concept 3, approved 2026-12-16): ivory page-form "crescent made from a page" mark on a #090909 night tile; source in docs/brand/.
 - Existing design locks confirmed binding for this pass: calm, uncluttered, Arabic-is-the-ornament character; no religious clichés (mosque, lantern, beads, arabesque, geometric patterns, gold foil, fake calligraphy); graphite/ivory/celadon palette with true OLED black ground; Literata titles/numerals + Source Sans 3 UI; weights 400/600; sentence case; no gradients, glass, neumorphism, shadows, emoji, decorative dots, card grids, violet or gold.
 - Voice: quiet, plain, factual English chrome; no praise, shaming or motivational copy.

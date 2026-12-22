@@ -35,6 +35,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.hammer1900.shabgah.domain.FeedbackMail
+import io.github.hammer1900.shabgah.domain.SupportLinks
+
+private const val SUPPORT_ASK = "Please remember us in your prayers, especially at Tahajjud."
 
 @Composable
 fun AboutScreen(
@@ -53,8 +56,8 @@ fun AboutScreen(
         val intent = Intent(Intent.ACTION_SENDTO, Uri.parse(FeedbackMail.mailtoUri()))
         try {
             context.startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(context, FeedbackMail.NO_MAIL_APP, Toast.LENGTH_SHORT).show()
+        } catch (ignored: ActivityNotFoundException) {
+            Toast.makeText(context.applicationContext, FeedbackMail.NO_MAIL_APP, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -83,11 +86,30 @@ fun AboutScreen(
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
                 )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = SUPPORT_ASK,
+                    color = Tokens.TextSecondary,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                )
                 Spacer(Modifier.height(24.dp))
                 AboutGroup(
                     rows = listOf(
                         AboutRow("How to use", onHowToUse) { OpenBookIcon(tint = it) },
+                        AboutRow(
+                            label = "Star on GitHub",
+                            onClick = { openExternalLink(context, SupportLinks.GITHUB_REPOSITORY) },
+                            icon = { StarIcon(tint = it) },
+                            external = true,
+                        ),
                         AboutRow("Send feedback", sendFeedback) { EnvelopeIcon(tint = it) },
+                        AboutRow(
+                            label = "Join Discord",
+                            onClick = { openExternalLink(context, SupportLinks.DISCORD_INVITE) },
+                            icon = { ChatBubbleIcon(tint = it) },
+                            external = true,
+                        ),
                         AboutRow("Licences", onLicences) { PageIcon(tint = it) },
                     ),
                 )
@@ -109,9 +131,25 @@ private fun readVersionName(context: Context): String? = runCatching {
     info.versionName
 }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
 
+private fun openExternalLink(context: Context, url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+    try {
+        context.startActivity(intent)
+    } catch (ignored: ActivityNotFoundException) {
+        showNoBrowser(context)
+    } catch (ignored: SecurityException) {
+        showNoBrowser(context)
+    }
+}
+
+private fun showNoBrowser(context: Context) {
+    Toast.makeText(context.applicationContext, SupportLinks.NO_BROWSER_APP, Toast.LENGTH_SHORT).show()
+}
+
 private data class AboutRow(
     val label: String,
     val onClick: () -> Unit,
+    val external: Boolean = false,
     val icon: @Composable (Color) -> Unit,
 )
 
@@ -168,7 +206,11 @@ private fun AboutGroup(
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),
                     )
-                    ThinArrowIcon(tint = Tokens.ArrowTint)
+                    if (row.external) {
+                        ExternalArrowIcon(tint = Tokens.ArrowTint)
+                    } else {
+                        ThinArrowIcon(tint = Tokens.ArrowTint)
+                    }
                 }
             }
         }

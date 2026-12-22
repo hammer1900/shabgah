@@ -24,6 +24,7 @@ data class DisplayMarkerSpan(
     val end: Int,
     val logicalStart: Int,
     val logicalEnd: Int,
+    val logicalTextStart: Int,
 )
 
 data class PresentationBody(
@@ -124,6 +125,80 @@ data class PagePresentation(
         }
         return PresentationAnchor.PageTop
     }
+}
+
+/**
+ * The surah owning the top reading anchor at [logicalOffset] on this page.
+ *
+ * Ownership follows the same anchor the reader uses to save and restore a
+ * place: an opener block owns its verified basmalah and surrounding lead-in,
+ * a Juz header resolves to the content it introduces, and a body belongs to
+ * the surah of its ayah markers. Offsets before the first content clamp to the
+ * page's opening surah; offsets past the last content clamp to its last surah.
+ * Returns null only when the presentation carries no identifiable surah.
+ */
+fun PagePresentation.surahNumberAtOffset(logicalOffset: Int): Int? =
+    when (val anchor = anchorForLogical(logicalOffset)) {
+        PresentationAnchor.PageTop -> firstContentSurah()
+        is PresentationAnchor.OpenerTop -> anchor.opener.surah
+        is PresentationAnchor.BodyOffset -> {
+            val bodyLogical = anchor.body.displayToLogical(anchor.displayOffset)
+            surahForBody(anchor.blockIndex, anchor.body, bodyLogical)
+        }
+    }
+
+private fun PagePresentation.firstContentSurah(): Int? {
+    for (block in blocks) {
+        when (block) {
+            is PageBlock.Opener -> return block.opener.surah
+            is PageBlock.Body -> if (block.body.markers.isNotEmpty()) {
+                return block.body.markers.first().surah
+            }
+            is PageBlock.JuzHeader -> Unit
+        }
+    }
+    return null
+}
+
+private fun PagePresentation.surahForBody(
+    blockIndex: Int,
+    body: PresentationBody,
+    logicalOffset: Int,
+): Int? {
+    if (body.markers.isNotEmpty()) {
+        val markers = body.markers.sortedBy { it.logicalStart }
+        var surah = markers.first().surah
+        val target = logicalOffset.coerceIn(body.logicalStart, body.logicalEnd)
+        for (i in 1 until markers.size) {
+            val previous = markers[i - 1]
+            val marker = markers[i]
+            if (marker.surah != previous.surah) {
+                val boundary = marker.logicalTextStart.coerceIn(body.logicalStart, body.logicalEnd)
+                if (target >= boundary) surah = marker.surah
+            }
+        }
+        return surah
+    }
+    // Fail closed to the nearest identifiable content when a body has no markers.
+    for (i in blockIndex downTo 0) {
+        when (val block = blocks[i]) {
+            is PageBlock.Opener -> return block.opener.surah
+            is PageBlock.Body -> if (block.body.markers.isNotEmpty()) {
+                return block.body.markers.last().surah
+            }
+            is PageBlock.JuzHeader -> Unit
+        }
+    }
+    for (i in blockIndex + 1 until blocks.size) {
+        when (val block = blocks[i]) {
+            is PageBlock.Opener -> return block.opener.surah
+            is PageBlock.Body -> if (block.body.markers.isNotEmpty()) {
+                return block.body.markers.first().surah
+            }
+            is PageBlock.JuzHeader -> Unit
+        }
+    }
+    return null
 }
 
 private fun hasSurahOpening(composed: ComposedPageText): Boolean =
@@ -319,7 +394,15 @@ private fun buildPresentationBody(
         val displayToLogical = IntArray(raw.length + 1) { a + it }
         val logicalToDisplay = IntArray(b - a + 1) { it }
         val displayMarkers = markers.map {
-            DisplayMarkerSpan(it.surah, it.ayah, it.start - a, it.end - a, it.start, it.end)
+            DisplayMarkerSpan(
+                surah = it.surah,
+                ayah = it.ayah,
+                start = it.start - a,
+                end = it.end - a,
+                logicalStart = it.start,
+                logicalEnd = it.end,
+                logicalTextStart = it.textStart,
+            )
         }
         return PresentationBody(
             index = index,
@@ -373,6 +456,7 @@ private fun buildPresentationBody(
                     end = displayEnd,
                     logicalStart = markerStart,
                     logicalEnd = markerEnd,
+                    logicalTextStart = marker.textStart,
                 ),
             )
         }

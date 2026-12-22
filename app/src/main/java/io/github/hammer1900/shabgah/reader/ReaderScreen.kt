@@ -117,6 +117,7 @@ import io.github.hammer1900.shabgah.domain.TourPolicy
 import io.github.hammer1900.shabgah.domain.TourStep
 import io.github.hammer1900.shabgah.domain.composePagePresentation
 import io.github.hammer1900.shabgah.domain.pageNeedsBasmalah
+import io.github.hammer1900.shabgah.domain.surahNumberAtOffset
 import io.github.hammer1900.shabgah.ui.BackArrowIcon
 import io.github.hammer1900.shabgah.ui.CardShape
 import io.github.hammer1900.shabgah.ui.CheckIcon
@@ -144,6 +145,7 @@ import kotlinx.coroutines.launch
 enum class ReaderTrack { MAIN, AL_KAHF }
 
 private val JUZ_DIVIDER_HEIGHT = 44.dp
+private val READER_VIEWPORT_TOP_INSET = 12.dp
 private val READER_STATUS_HEIGHT = 20.dp
 private const val STATUS_NOTICE_MS = 2500L
 
@@ -167,7 +169,6 @@ fun ReaderRoute(
     onTourStarted: () -> Unit = {},
     onTourSeen: () -> Unit = {},
 ) {
-    val localDensity = LocalDensity.current
     val scope = rememberCoroutineScope()
     val stateTrack = if (track == ReaderTrack.MAIN) ReadingTrack.MAIN else ReadingTrack.AL_KAHF
 
@@ -218,6 +219,12 @@ fun ReaderRoute(
     var trackingActive by remember { mutableStateOf(false) }
     var baselinePage by remember { mutableIntStateOf(startPage) }
     var visiblePage by remember { mutableIntStateOf(startPage) }
+    var footerSurah by remember {
+        mutableIntStateOf(
+            if (track == ReaderTrack.AL_KAHF) 18
+            else SurahPages.numbersForPage(startPage).firstOrNull() ?: 1,
+        )
+    }
 
     var panelOpen by remember { mutableStateOf(false) }
     val dimmerState = remember { mutableFloatStateOf(1f) }
@@ -227,7 +234,12 @@ fun ReaderRoute(
     var statusNotice by remember { mutableStateOf<String?>(null) }
     var noticeNonce by remember { mutableIntStateOf(0) }
 
-    val topPadPx = with(localDensity) { 12.dp.toPx() }
+    val expectedRenderKey = renderKeyFor(
+        liveState.script,
+        liveState.font,
+        liveState.textSizeSp,
+        track == ReaderTrack.AL_KAHF,
+    )
 
     fun persist(next: AppState) {
         if (next != stateRef.value) {
@@ -267,6 +279,8 @@ fun ReaderRoute(
         restoreTargetState.value = RestoreTarget(page, snap.place.offset.coerceAtLeast(0), null)
         baselinePage = page
         visiblePage = page
+        footerSurah = if (track == ReaderTrack.AL_KAHF) 18
+        else SurahPages.numbersForPage(page).firstOrNull() ?: 1
         trackingActive = false
         restored = false
     }
@@ -285,7 +299,6 @@ fun ReaderRoute(
             pageOffsetForScroll(
                 state = pageLayouts[page],
                 scrollOffset = listState.firstVisibleItemScrollOffset,
-                topPadPx = topPadPx,
             )
         } else {
             pageLastLineStartOffset(pageLayouts[page])
@@ -376,7 +389,7 @@ fun ReaderRoute(
         val target = when {
             rawOffset <= 0 -> 0
             clipStart != null && rawOffset <= clipStart -> 0
-            else -> pageLineTopForLogicalOffset(pageLayout, rawOffset, topPadPx)
+            else -> pageLineTopForLogicalOffset(pageLayout, rawOffset)
         }
         listState.scrollToItem(restoreTarget.page - firstPage, target.coerceAtLeast(0))
         restored = true
@@ -418,7 +431,6 @@ fun ReaderRoute(
                         val offset = pageOffsetForScroll(
                             state = pageLayouts[page],
                             scrollOffset = listState.firstVisibleItemScrollOffset,
-                            topPadPx = topPadPx,
                         )
                         val next = if (track == ReaderTrack.MAIN) {
                             ReadingEngine.savePosition(stateRef.value, page, offset)
@@ -432,7 +444,6 @@ fun ReaderRoute(
                 val offset = pageOffsetForScroll(
                     state = pageLayouts[page],
                     scrollOffset = listState.firstVisibleItemScrollOffset,
-                    topPadPx = topPadPx,
                 )
                 if (track == ReaderTrack.MAIN) {
                     if (tourActiveState.value) {
@@ -489,7 +500,6 @@ fun ReaderRoute(
                     pageOffsetForScroll(
                         state = pageLayouts[page],
                         scrollOffset = scrollOffset,
-                        topPadPx = topPadPx,
                     )
                 }
                 val next = if (track == ReaderTrack.MAIN) {
@@ -498,6 +508,48 @@ fun ReaderRoute(
                     ReadingEngine.saveAlKahfPosition(stateRef.value, page, offset)
                 }
                 persist(next)
+            }
+    }
+
+    // Footer surah name follows the top reading line's logical anchor; frozen during
+    // a Reading-mode drag until the gesture is accepted or rolled back.
+    LaunchedEffect(
+        track,
+        trackingActive,
+        restored,
+        liveState.script,
+        liveState.font,
+        liveState.textSizeSp,
+        liveState.readingMode,
+    ) {
+        if (!trackingActive) return@LaunchedEffect
+        val readingMode = liveState.readingMode
+        snapshotFlow {
+            Triple(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset, scrollGestureBlocked) to
+                layoutTick
+        }
+            .distinctUntilChanged()
+            .collect { (position, _) ->
+                val (index, scrollOffset, blocked) = position
+                if (readingMode && blocked) return@collect
+                val atFooter = index >= pageCount
+                if (atFooter) {
+                    val layout = pageLayouts[lastPage] ?: return@collect
+                    if (layout.renderKey != expectedRenderKey) return@collect
+                    val surah = layout.presentation
+                        .surahNumberAtOffset(layout.presentation.logicalLength)
+                        ?: return@collect
+                    if (surah != footerSurah) footerSurah = surah
+                    return@collect
+                }
+                val page = (firstPage + index.coerceIn(0, pageCount - 1))
+                    .coerceIn(firstPage, lastPage)
+                val layout = pageLayouts[page] ?: return@collect
+                if (layout.renderKey != expectedRenderKey) return@collect
+                val logicalOffset = pageOffsetForScroll(layout, scrollOffset)
+                val surah = layout.presentation.surahNumberAtOffset(logicalOffset)
+                    ?: return@collect
+                if (surah != footerSurah) footerSurah = surah
             }
     }
 
@@ -510,6 +562,7 @@ fun ReaderRoute(
         persist(next)
         baselinePage = 1
         visiblePage = 1
+        footerSurah = 1
         pageLayouts.clear()
         scope.launch {
             listState.scrollToItem(0, 0)
@@ -557,6 +610,8 @@ fun ReaderRoute(
             pendingAnchor = targetPage to 0
             baselinePage = targetPage
             visiblePage = targetPage
+            footerSurah = if (track == ReaderTrack.AL_KAHF) 18
+            else SurahPages.numbersForPage(targetPage).firstOrNull() ?: 1
             persist(ReadingEngine.setScript(stateRef.value, newScript))
         }
     }
@@ -605,6 +660,7 @@ fun ReaderRoute(
             } else {
                 val activeScript = liveState.script
                 val activeGeneration = scriptGeneration.intValue
+                Spacer(Modifier.height(READER_VIEWPORT_TOP_INSET))
                 LazyColumn(
                     state = listState,
                     modifier = Modifier
@@ -715,7 +771,6 @@ fun ReaderRoute(
                                         pageLineTopForLogicalOffset(
                                             measured,
                                             anchor.second,
-                                            topPadPx,
                                         ).coerceAtLeast(0)
                                     }
                                     scope.launch {
@@ -759,7 +814,7 @@ fun ReaderRoute(
                         )
                     }
                 }
-                ReaderFooter(track = track, visiblePage = visiblePage)
+                ReaderFooter(track = track, visiblePage = visiblePage, surahNumber = footerSurah)
             }
         }
 
@@ -956,10 +1011,18 @@ private fun ReadingModeToggle(
 
 private data class MeasuredPageLayout(
     val presentation: PagePresentation,
+    val renderKey: String,
     val blockTopsPx: FloatArray,
     val blockHeightsPx: FloatArray,
     val bodyLayouts: Map<Int, TextLayoutResult>,
 )
+
+private fun renderKeyFor(
+    script: QuranScript,
+    font: MushafFont,
+    textSizeSp: Int,
+    alKahfTrack: Boolean,
+): String = "${script.name}|${font.name}|$textSizeSp|$alKahfTrack"
 
 @Composable
 private fun PageTextItem(
@@ -1001,13 +1064,17 @@ private fun PageTextItem(
     }
 
     BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 12.dp, bottom = 24.dp),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         val density = LocalDensity.current
         val layoutDirection = LocalLayoutDirection.current
         val measurer = rememberTextMeasurer()
+        val renderKey = renderKeyFor(
+            script,
+            font,
+            textSizeSp,
+            track == ReadingTrack.AL_KAHF,
+        )
         val measured = remember(
             presentation,
             style,
@@ -1016,6 +1083,7 @@ private fun PageTextItem(
             layoutDirection,
             activeEndMark,
             track,
+            renderKey,
         ) {
             presentation?.let {
                 measurePageLayout(
@@ -1027,6 +1095,7 @@ private fun PageTextItem(
                     layoutDirection = layoutDirection,
                     activeEndMark = activeEndMark,
                     track = track,
+                    renderKey = renderKey,
                 )
             }
         }
@@ -1044,8 +1113,8 @@ private fun PageTextItem(
                     when (block) {
                         is PageBlock.JuzHeader -> JuzBoundaryDivider(block.juz)
                         is PageBlock.Opener -> {
-                            val afterHeader = index == 0 ||
-                                presentation.blocks[index - 1] is PageBlock.JuzHeader
+                            val afterHeader =
+                                index > 0 && presentation.blocks[index - 1] is PageBlock.JuzHeader
                             Text(
                                 text = block.opener.basmalah,
                                 style = style.copy(textAlign = TextAlign.Center),
@@ -1084,6 +1153,7 @@ private fun measurePageLayout(
     layoutDirection: LayoutDirection,
     activeEndMark: EndMark?,
     track: ReadingTrack,
+    renderKey: String,
 ): MeasuredPageLayout {
     val blocks = presentation.blocks
     val tops = FloatArray(blocks.size)
@@ -1099,7 +1169,7 @@ private fun measurePageLayout(
         val height = when (block) {
             is PageBlock.JuzHeader -> juzHeight
             is PageBlock.Opener -> {
-                val afterHeader = index == 0 || blocks[index - 1] is PageBlock.JuzHeader
+                val afterHeader = index > 0 && blocks[index - 1] is PageBlock.JuzHeader
                 val topGap = if (afterHeader) 0f else openerTopGap
                 val measured = measurer.measure(
                     text = block.opener.basmalah,
@@ -1128,7 +1198,7 @@ private fun measurePageLayout(
         heights[index] = height
         y += height
     }
-    return MeasuredPageLayout(presentation, tops, heights, bodyLayouts)
+    return MeasuredPageLayout(presentation, renderKey, tops, heights, bodyLayouts)
 }
 
 @Composable
@@ -1307,10 +1377,9 @@ private fun nextContentLogicalOffset(blocks: List<PageBlock>, fromIndex: Int): I
 private fun pageOffsetForScroll(
     state: MeasuredPageLayout?,
     scrollOffset: Int,
-    topPadPx: Float,
 ): Int {
     if (state == null) return 0
-    val y = (scrollOffset - topPadPx).coerceAtLeast(0f)
+    val y = scrollOffset.toFloat().coerceAtLeast(0f)
     val blocks = state.presentation.blocks
     for (i in blocks.indices) {
         val top = state.blockTopsPx[i]
@@ -1354,22 +1423,17 @@ private fun pageLastLineStartOffset(state: MeasuredPageLayout?): Int {
 private fun pageLineTopForLogicalOffset(
     state: MeasuredPageLayout,
     logicalOffset: Int,
-    topPadPx: Float,
 ): Int {
     return when (val anchor = state.presentation.anchorForLogical(logicalOffset)) {
         PresentationAnchor.PageTop -> 0
-        is PresentationAnchor.OpenerTop -> (
-            topPadPx + state.blockTopsPx[anchor.blockIndex]
-            ).roundToInt()
+        is PresentationAnchor.OpenerTop ->
+            state.blockTopsPx[anchor.blockIndex].roundToInt()
         is PresentationAnchor.BodyOffset -> {
-            val layout = state.bodyLayouts[anchor.blockIndex]
-                ?: return topPadPx.roundToInt()
+            val layout = state.bodyLayouts[anchor.blockIndex] ?: return 0
             val length = layout.layoutInput.text.length
             val local = anchor.displayOffset.coerceIn(0, (length - 1).coerceAtLeast(0))
             val line = if (length == 0) 0 else layout.getLineForOffset(local)
-            (
-                topPadPx + state.blockTopsPx[anchor.blockIndex] + layout.getLineTop(line)
-                ).roundToInt()
+            (state.blockTopsPx[anchor.blockIndex] + layout.getLineTop(line)).roundToInt()
         }
     }
 }
@@ -1378,6 +1442,7 @@ private fun pageLineTopForLogicalOffset(
 private fun ReaderFooter(
     track: ReaderTrack,
     visiblePage: Int,
+    surahNumber: Int,
 ) {
     val page = if (track == ReaderTrack.MAIN) {
         visiblePage.coerceIn(1, JuzPages.PAGE_COUNT)
@@ -1390,7 +1455,7 @@ private fun ReaderFooter(
         val pageInJuz = page - range.firstPage + 1
         fraction = pageInJuz.toFloat() / range.pageCount.toFloat()
         val left = range.lastPage - page
-        val surahs = SurahPages.namesForPage(page).joinToString(" · ")
+        val surah = SurahPages.name(surahNumber.coerceIn(1, 114))
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -1404,7 +1469,7 @@ private fun ReaderFooter(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    text = surahs,
+                    text = surah,
                     color = Tokens.TextPrimary,
                     fontSize = 13.sp,
                     lineHeight = 18.sp,

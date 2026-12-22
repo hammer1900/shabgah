@@ -7,10 +7,12 @@ import io.github.hammer1900.shabgah.domain.PagePresentation
 import io.github.hammer1900.shabgah.domain.PresentationAnchor
 import io.github.hammer1900.shabgah.domain.PresentationBody
 import io.github.hammer1900.shabgah.domain.QuranScript
+import io.github.hammer1900.shabgah.domain.SurahPages
 import io.github.hammer1900.shabgah.domain.buildPagePresentation
 import io.github.hammer1900.shabgah.domain.composePagePresentation
 import io.github.hammer1900.shabgah.domain.composePageText
 import io.github.hammer1900.shabgah.domain.pageNeedsBasmalah
+import io.github.hammer1900.shabgah.domain.surahNumberAtOffset
 import java.io.File
 import java.security.MessageDigest
 import org.junit.Assert.assertEquals
@@ -381,6 +383,113 @@ class PagePresentationTest {
                             previous is PageBlock.Body || previous is PageBlock.JuzHeader,
                         )
                     }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `top line surah resolver follows opener and juz ownership in both scripts`() {
+        QuranScript.entries.forEach { script ->
+            val bas = basmalah(script)
+
+            val p106 = mainPresentation(script, 106)
+            val opener5 = p106.openerForSurah(5)!!
+            assertEquals(4, p106.surahNumberAtOffset(0))
+            assertEquals(4, p106.surahNumberAtOffset(opener5.prefixStart - 1))
+            assertEquals(5, p106.surahNumberAtOffset(opener5.prefixStart))
+            assertEquals(5, p106.surahNumberAtOffset(opener5.bodyStart))
+            assertEquals(5, p106.surahNumberAtOffset(p106.logicalLength))
+
+            val p127 = mainPresentation(script, 127)
+            assertEquals(5, p127.surahNumberAtOffset(0))
+            assertEquals(5, p127.surahNumberAtOffset(p127.logicalLength))
+            val p128 = mainPresentation(script, 128)
+            assertEquals(listOf(6), p128.openers.map { it.surah })
+            assertEquals(6, p128.surahNumberAtOffset(0))
+            assertEquals(6, p128.surahNumberAtOffset(p128.logicalLength))
+
+            val p293 = mainPresentation(script, 293)
+            val opener18 = p293.openerForSurah(18)!!
+            assertEquals(17, p293.surahNumberAtOffset(0))
+            assertEquals(17, p293.surahNumberAtOffset(opener18.prefixStart - 1))
+            assertEquals(18, p293.surahNumberAtOffset(opener18.prefixStart))
+            assertEquals(18, p293.surahNumberAtOffset(p293.logicalLength))
+            val alKahfClip = composePagePresentation(
+                page = 293,
+                composed = assets.getValue(script)[292].compose(),
+                basmalah = bas,
+                alKahfTrack = true,
+            )
+            assertEquals(18, alKahfClip.surahNumberAtOffset(0))
+            assertEquals(18, alKahfClip.surahNumberAtOffset(opener18.prefixStart))
+            assertEquals(18, alKahfClip.surahNumberAtOffset(alKahfClip.logicalLength))
+
+            val p304 = mainPresentation(script, 304)
+            assertEquals(18, p304.surahNumberAtOffset(0))
+            assertEquals(18, p304.surahNumberAtOffset(p304.logicalLength))
+
+            val p502 = mainPresentation(script, 502)
+            val opener46 = p502.openerForSurah(46)!!
+            assertEquals(45, p502.surahNumberAtOffset(0))
+            assertEquals(45, p502.surahNumberAtOffset(opener46.prefixStart - 1))
+            assertEquals(46, p502.surahNumberAtOffset(opener46.prefixStart))
+            assertEquals(46, p502.surahNumberAtOffset(p502.logicalLength))
+
+            val p582 = mainPresentation(script, 582)
+            assertEquals(78, p582.surahNumberAtOffset(0))
+
+            val p596 = mainPresentation(script, 596)
+            assertEquals(92, p596.surahNumberAtOffset(0))
+            val opener93 = p596.openerForSurah(93)!!
+            assertEquals(92, p596.surahNumberAtOffset(opener93.prefixStart - 1))
+            assertEquals(93, p596.surahNumberAtOffset(opener93.prefixStart))
+            val opener94 = p596.openerForSurah(94)!!
+            assertEquals(93, p596.surahNumberAtOffset(opener94.prefixStart - 1))
+            assertEquals(94, p596.surahNumberAtOffset(opener94.prefixStart))
+            assertEquals(94, p596.surahNumberAtOffset(p596.logicalLength))
+
+            val p604 = mainPresentation(script, 604)
+            assertEquals(112, p604.surahNumberAtOffset(0))
+            for (surah in listOf(112, 113, 114)) {
+                val opener = p604.openerForSurah(surah)!!
+                assertEquals(surah, p604.surahNumberAtOffset(opener.prefixStart))
+            }
+            assertEquals(114, p604.surahNumberAtOffset(p604.logicalLength))
+
+            assertEquals(1, mainPresentation(script, 1).surahNumberAtOffset(0))
+        }
+    }
+
+    @Test
+    fun `every verified page resolves a valid surah across its logical range`() {
+        QuranScript.entries.forEach { script ->
+            val bas = basmalah(script)
+            for (page in 1..JuzPages.PAGE_COUNT) {
+                val presentation = composePagePresentation(
+                    page = page,
+                    composed = assets.getValue(script)[page - 1].compose(),
+                    basmalah = bas,
+                    alKahfTrack = false,
+                )
+                val numbers = SurahPages.numbersForPage(page)
+                assertEquals("$script p$page first surah", numbers.first(), presentation.surahNumberAtOffset(0))
+                assertEquals(
+                    "$script p$page last surah",
+                    numbers.last(),
+                    presentation.surahNumberAtOffset(presentation.logicalLength),
+                )
+                presentation.openers.forEach { opener ->
+                    assertEquals(
+                        "$script p$page opener ${opener.surah}",
+                        opener.surah,
+                        presentation.surahNumberAtOffset(opener.prefixStart),
+                    )
+                }
+                for (offset in 0..presentation.logicalLength) {
+                    val surah = presentation.surahNumberAtOffset(offset)
+                    assertNotNull("$script p$page offset $offset", surah)
+                    assertTrue("$script p$page offset $offset", surah!! in 1..114)
                 }
             }
         }

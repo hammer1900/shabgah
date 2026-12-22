@@ -1,6 +1,6 @@
 # Shabgah — state
 
-Last updated 2026-12-19. The app implements **ADR 0006 + ADR 0007 + ADR 0008 +
+Last updated 2026-12-22. The app implements **ADR 0006 + ADR 0007 + ADR 0008 +
 ADR 0009 + ADR 0010 + ADR 0011** (plus 2026-12-19 basmalah-opener and Progress
 hybrid amendments): the continuous vertical-scroll reader with one saved
 position plus a persistent resume mark (marker highlight visible in both modes,
@@ -24,10 +24,12 @@ Ledger hybrid implemented 2026-12-19:** Progress is a pure reading report
 with no utility footer (no `How to use` / `Send feedback` / `Licences` rows);
 Home's index gains a fifth `About` row (info outline, `heightIn(min = 56.dp)`
 rows) opening the `About Shabgah` detail (runtime `versionName` meta line,
-`How to use`, `Send feedback` mailto row with address only in
-`FeedbackMail.kt` never in UI, and minimal `Licences` replacing rich
-`Sources & credits`; `Licences` back label `About Shabgah`; About rows
-`heightIn(min = 64.dp)`). Long source prose stays in repo docs (licence files
+one static prayer ask `Please remember us in your prayers, especially at
+Tahajjud.`, and five 64dp-min rows: `How to use`, `Star on GitHub`,
+`Send feedback` mailto row with address only in `FeedbackMail.kt` never in UI,
+`Join Discord`, and minimal `Licences` replacing rich `Sources & credits`;
+`Licences` back label `About Shabgah`; external URLs only in pure
+`domain/SupportLinks.kt`). Long source prose stays in repo docs (licence files
 stay bundled and required notices stay visible). A one-time practice-only
 contextual hands-on tour (ADR 0011) runs on the first **Continue** tap from
 Home on a fresh install (the main reader opens directly into practice Reading
@@ -43,7 +45,7 @@ mapping, Juz, counting, khatm, plan and Al-Kahf tracks. State schema is **v4**
 (unchanged; readingMode + endMark; v1–v3 migrate with readingMode false/
 endMark null and v3 offsets kept); page assets are schema 2 under
 `assets/quran/{uthmani,indopak}/pages`; manifest is schema 2. Build and tests
-are green (**65 JVM tests**), asset validation passes (both scripts, licences,
+are green (**72 JVM tests**), asset validation passes (both scripts, licences,
 checksums; asset size reported with no hard cap per user request), APK has no
 INTERNET and the packaged KFGQPC OTF hash matches the pinned source. Emulator
 smoke checks ran on API 30/35; the TECNO (Android 13) on-device pass checked
@@ -79,6 +81,42 @@ TECNO still owes the full dark-room acceptance; the Orion first release is
 held until manual/TECNO acceptance of the basmalah-opener spacing and earlier
 reader/UI changes and the owner gives the final go-ahead. See decision log and
 feedback log at the end.
+
+**2026-12-22 page seams + offset-aware footer surah name (open item 16) —
+IMPLEMENTED after Qwen + DeepSeek grills:** page-seam 36dp blanks removed for
+seamless continuous flow (fixed non-scrolling 12dp viewport top inset; zero
+item top padding; unified 8dp/4dp opener spacing, 0 above after a Juz divider);
+footer surah name follows the single top-reading-line logical anchor via pure
+`PagePresentation.surahNumberAtOffset` (p106 single An-Nisa until the
+Al-Ma'idah opener lead-in reaches the top, then single Al-Ma'idah; p127→p128
+clean page-top swap preserved; JuzHeader resolves to following content; footer
+frozen during Reading-mode drag rejection; Juz/Page counters stay page-based);
+Home Continue card uses the same anchor for its single surah name/Arabic title;
+schema v4, frozen logical text, assets, counts and permissions unchanged;
+67 JVM tests green. Reconciliation recorded in
+`docs/bugs/footer-surah-name-lag-2026-12-21/README.md` and the decision log
+below; TECNO visual acceptance of seam spacing and footer timing still owed.
+
+**2026-12-22 quiet Support ask + five-row About Shabgah — IMPLEMENTED after
+Qwen + DeepSeek grills:** About Shabgah gains one static immutable prayer line
+under the version meta (`Please remember us in your prayers, especially at
+Tahajjud.`, 14/20 TextSecondary, no tap/button/icon; sole approved product-UI
+exception for "Tahajjud") and its index becomes five 64dp-min rows in fixed
+order `How to use`, `Star on GitHub`, `Send feedback`, `Join Discord`,
+`Licences` (ranking governs support asks only). `Star on GitHub` opens bare
+`https://github.com/hammer1900/shabgah` and `Join Discord` opens bare
+`https://discord.gg/C4tnfaMdmk` via `ACTION_VIEW` from `SupportLinks.kt` (no
+auto-star/auto-join/success claim; no `<queries>`, no preflight; catch only
+`ActivityNotFoundException`/`SecurityException` → `No browser found`; external
+handler may be browser or installed app). External rows use a quiet outline
+external-arrow glyph; `Send feedback`/`How to use`/`Licences` keep thin arrow,
+behavior, address isolation and back map. No new assets/dependencies/
+permissions/schema/count changes; 72 JVM tests green; asset validator passes;
+debug APK has no INTERNET and manifest has no `<queries>`; local signed release
+APK rebuilt and verified, not published. Owed TECNO visual pass: prayer ask
+wrapping, five rows, 320dp/200% font, scroll to Licences with bottom padding,
+external rows opening handler, and no-handler fallback. README and open item
+17 untouched.
 
 **2026-12-16 UI/UX pass (Impeccable):** installed Impeccable globally for
 OpenCode, wrote `PRODUCT.md`, ran a native design review and redesigned the
@@ -152,8 +190,9 @@ superseded. Design rules: [`design.md`](design.md). Terms:
 
 - Four destinations: **Home**, **Reader** (Quran and Al-Kahf), **Choose Juz**,
   **Progress**; Home has a fifth `About` row opening `About Shabgah` detail
-  (`How to use`, `Send feedback`, minimal `Licences`; Licences is a detail
-  from About, ADR 0010/0011/0006 amended 2026-12-19). No Licences origin is
+  (static prayer ask + `How to use`, `Star on GitHub`, `Send feedback`,
+  `Join Discord`, minimal `Licences`; Licences is a detail from About,
+  ADR 0010/0011/0006 amended 2026-12-19 and 2026-12-22). No Licences origin is
   persisted: an old or restored `LICENCES` returns About Shabgah.
 - One primary action per screen. **Home button always goes Home**; system back
   mirrors the visible back control with an explicit safe map: `ABOUT -> HOME`,
@@ -272,24 +311,38 @@ superseded. Design rules: [`design.md`](design.md). Terms:
   plain non-clickable ledger rows `heightIn(min = 28.dp)` 16/24 (grow/wrap,
   no fixed clip), zero-night rows styled like any other; dividers 1dp
   `#2C3134` with 20dp before / 18dp after. No utilities on Progress.
-- **About Shabgah (implemented 2026-12-19):** detail from Home's fifth
-  `About` row (info outline; Home index rows `heightIn(min = 56.dp)`). Ground
-  `#000000`, safeDrawingPadding, one verticalScroll, 24dp margins, 32dp
-  bottom padding; title `About Shabgah` Literata 28/34; meta 14/20
-  TextSecondary `Offline Quran reader · version 0.1.0` where version comes
-  from runtime `PackageManager` `versionName` (API 33/26 branches; omit
-  version if null/blank; no BuildConfig/hard-code); 18dp title→meta, 24dp
-  meta→group; one Home-style index group (Surface, 1dp BorderStrongTint, 12dp
-  radius, three `heightIn(min = 64.dp)` rows, 24dp inner padding, inset
-  dividers, labels 16/24 SemiBold, icons `IconTint`, thin arrows `ArrowTint`,
-  pressed `#232A2C`): `How to use` (open book, tour replay), `Send feedback`
-  (envelope, mailto address only in `FeedbackMail.kt`, fallback
-  `No email app found`), `Licences` (page icon, existing minimal notice
-  screen, back label `About Shabgah`). Icons/arrows decorative; rows one ≥48dp
-  target with accessible names from labels; focus order back → How to use →
-  Send feedback → Licences. Scope guard: version meta + exactly these three
-  rows; no settings creep. Row heights deliberately differ: Home 56dp min vs
-  About 64dp min.
+- **About Shabgah (implemented 2026-12-19; Support ask + five rows 2026-12-22):**
+  detail from Home's fifth `About` row (info outline; Home index rows
+  `heightIn(min = 56.dp)`). Ground `#000000`, safeDrawingPadding, one
+  verticalScroll, 24dp margins, 32dp bottom padding; title `About Shabgah`
+  Literata 28/34; meta 14/20 TextSecondary
+  `Offline Quran reader · version 0.1.0` where version comes from runtime
+  `PackageManager` `versionName` (API 33/26 branches; omit version if
+  null/blank; no BuildConfig/hard-code); 18dp title→meta, 8dp meta→static
+  prayer ask, 24dp ask→group. Static ask is plain immutable 14/20 TextSecondary
+  `Please remember us in your prayers, especially at Tahajjud.` (no button,
+  icon, chevron, tap role, close or dismiss; sole approved product-UI
+  exception for "Tahajjud"). One Home-style index group (Surface, 1dp
+  BorderStrongTint, 12dp radius, five `heightIn(min = 64.dp)` rows, 24dp inner
+  padding, inset dividers, wrapping labels 16/24 SemiBold, icons `IconTint`,
+  trailing 20dp `ArrowTint` — `ThinArrowIcon` internal, outline
+  `ExternalArrowIcon` external, pressed `#232A2C`): fixed order `How to use`
+  (open book, tour replay), `Star on GitHub` (outline star, external
+  `ACTION_VIEW` `SupportLinks.GITHUB_REPOSITORY`, no auto-star/success state),
+  `Send feedback` (envelope, mailto address only in `FeedbackMail.kt`,
+  fallback `No email app found`), `Join Discord` (outline speech bubble,
+  external `ACTION_VIEW` `SupportLinks.DISCORD_INVITE`, secondary community,
+  no auto-join), `Licences` (page icon, existing minimal notice screen, back
+  label `About Shabgah`). External fallback is only `No browser found`; catch
+  only `ActivityNotFoundException`/`SecurityException`; direct startActivity,
+  no `<queries>`/preflight/WebView/social SDK/INTERNET; bare canonical URLs
+  only in pure `domain/SupportLinks.kt`, never in UI/logs/Toasts.
+  Icons/arrows decorative; rows one ≥48dp target with accessible names from
+  labels; focus order back → How to use → Star on GitHub → Send feedback →
+  Join Discord → Licences. Scope guard: version meta + one static prayer ask +
+  exactly these five rows; no settings creep; donations/website/in-app
+  browser/social SDK/network permission permanently excluded. Row heights
+  deliberately differ: Home 56dp min vs About 64dp min.
 - Last 7 nights includes tonight and zero rows styled like any other; average
   = total ÷ 7. Plan nights calendar-anchored from plan-start night; switching
   plan restarts night count. Copy: `Night 12 of 30`, `About 30 pages a night to
@@ -734,6 +787,61 @@ decisions before code:
     process-death restore, tour replay via About exits Home, Send feedback
     with/without mail app (address never in UI), TalkBack focus order,
     reduced-motion crossfade, keep-awake/immersive bars unchanged.
+16. **Reader footer surah name lag + blank page-seam gaps — RESOLVED/
+    IMPLEMENTED 2026-12-22 (after owner calls + Qwen domain + DeepSeek build
+    grills).** Owner decisions: footer surah = single surah owning the TOP
+    READING LINE; seamless pages with the 36dp seam padding removed (no page
+    marker); Home Continue card uses the same anchor; Juz/Page/pages-left
+    counters stay page-based (only the surah name is offset-aware). Implemented:
+    pure `PagePresentation.surahNumberAtOffset` (opener lead-in/tail owns the
+    opener surah, JuzHeader resolves to following content matching
+    `nextContentLogicalOffset`, body markers/`logicalTextStart` resolve
+    transitions, start/end clamp; Al-Kahf clipped p293 resolves Al-Kahf, main
+    p293 Al-Isra → Al-Kahf; p304 pure Al-Kahf), `ReaderScreen` footer resolves
+    from the existing top-line offset mapping with fixed 12dp non-scrolling
+    viewport top inset, zero item top padding, render-key keyed measured layouts,
+    frozen footer during Reading-mode rejected drag, opener spacing 8dp above /
+    4dp below (0 above after a Juz divider; supersedes page-top 0), no seam
+    padding/marker, page counters unchanged; `HomeScreen` resolves the same
+    main endMark (valid `endMark.surah` wins) / saved place target with single
+    name + Arabic title and calm single-name fallback; `Surahs` adds
+    `numbersForPage`. No schema/asset/logical-text/count/permission change.
+    67 JVM tests green (2 new resolver tests covering both scripts on p106,
+    p127/128, p293 main/clip, p304, p502, p582, p596, p604, p1 and every
+    logical offset of all 604 pages); validator OK. Accepted mismatches
+    documented: surah may lead page-based Juz/counter on shared pages; Juz may
+    lead top-line text on p62/121/201/502; legacy invalid mark surahs still
+    prefer stored surah; p106 capture with An-Nisa last line at the very top
+    reads An-Nisa alone until that line leaves the top. Overruled: majority/
+    mid-screen surah switching, keep-preceding through JuzHeader, merging page
+    items, offset-aware Juz counters, seam markers, Home Kahf label (not
+    applicable). TECNO visual pass for seams/footer timing still owed. Full
+    rationale in the bug README; decision log 2026-12-22 below.
+
+17. **Reading mode On at every regular Continue — REQUEST LOGGED
+    2026-12-21, not implemented.** Owner (own words): "the reader mode
+    is turned on my default when user hits the continue button...I
+    don't know much about the tour side of it...but I want it whenever
+    user hits continue in their regular life". Verified current
+    behaviour: persisted `readingMode` defaults Off and a regular
+    (post-tour) Continue opens with the persisted value; the On
+    the owner saw is the one-time fresh-install tour only
+    (`TourPolicy.shouldStartOnContinue` when `tourSeen == false` ->
+    `ReaderScreen.startTour`, practice-only in-memory copy with
+    `readingMode = true`, snapshot restored on exit; About `How to
+    use` replay is the same practice path). Request as logged: every
+    Home Continue in regular life opens the main reader with Reading
+    mode On. Open decisions before implementing (needs owner call +
+    grills per repo policy): persisted vs per-entry force-On (if the
+    user toggles Off mid-session, does the next Continue turn it back
+    On?); scope — Home Continue only, or also Choose Juz -> reader
+    and the Al-Kahf entry; must not retrigger the tour, must not
+    clear the persistent resume mark (tour's in-memory mark clearing
+    must not leak into the regular path), and no schema change is
+    assumed until decided. Note this flips the owner's own regular
+    sessions (all 2026-12-21 captures show `Reading mode Off`) to
+    On, with its no-fling / >45%-swipe-rejection behaviour. See the
+    2026-12-21 feedback log at the end.
 
 ## Release gates — 2026-12-19 (complete; owner go-ahead given; released v0.1.0)
 
@@ -1687,3 +1795,288 @@ On-device inspection showed the zero-space display tightening around ayah marker
 ## Decision log — 2026-12-19 (tour trigger moved to Continue)
 
 Owner feedback after fresh-install validation: a new user will not know Reading mode is required or that turning it On triggers the tour. Changed trigger: on a fresh unseen install, the first **Continue** tap from Home sets the tour request and opens the main reader directly into the practice tour (practice state still sets Reading mode On in memory and restores the pre-tour snapshot on exit). Reading mode On no longer starts the tour; About `How to use` replay is unchanged. `TourPolicy` now exposes `shouldStartOnContinue`; `ReaderRoute` drops `tourEligible`; tests/docs updated. `./gradlew --no-daemon testDebugUnitTest assembleDebug` green (65 tests).
+
+## User feedback log — 2026-12-21 (footer surah name lags scroll — LOGGED, open item 16)
+
+Owner, reading Al-Ma'idah on device (own words): "I am in on the surah
+maida right now their is literal bismillah being shown but at the bottom
+i still see An nisa -maida it will continue to show this until the page
+count pages...and when finally the page count changed it changed the
+surah name as well...it's a bug". Asked for the report to be logged with
+the images saved for reference; no fix made in this pass.
+
+- **What the captures show:**
+  `docs/bugs/footer-surah-name-lag-2026-12-21/02-page-5-an-nisa-al-maidah-basmalah-opener.jpg`
+  — global page 106 (Juz 6, `Page 5 of 19`, `14 pages left`): An-Nisa tail
+  only peeking at the top, centered Al-Ma'idah basmalah opener, then
+  5:1–5:2 (marker ١ visible); footer `An-Nisa · Al-Ma'idah`.
+  `01-page-6-al-maidah-only.jpg` — global page 107 (`Page 6 of 19`,
+  `13 pages left`), 5:3–5:4 on screen; footer now `Al-Ma'idah` only,
+  changed in the same step as the page counter.
+- **Cause (verified in source):** `ReaderFooter` shows
+  `SurahPages.namesForPage(visiblePage)` and `visiblePage` is updated
+  only from `listState.firstVisibleItemIndex` (whole-page items), so the
+  name is page-granular and cannot drop `An-Nisa` mid-page after the
+  opener. Full repro, suspected cause and open fix decisions (anchor for
+  "current surah", boundary transition, mid-page Juz footer pages
+  62/121/201/502, page counter granularity) are in the bug README;
+  tracked as open item 16 above. No code, schema or asset change.
+- **Comparison case added later 2026-12-21 (owner words):** "here the
+  surah name changes from maidah to al an'am in a very good manner i
+  meant its not perfect but it's much better than what I saw in nisa
+  and ma'aidah". Captures `03-page-8-al-anam-clean-swap.jpg` /
+  `04-page-7-al-maidah-anam-opener-lower-half.jpg` saved in the same bug
+  folder. Why: Al-An'am starts at the top of page 128 (Al-Ma'idah
+  106–127), so `namesForPage` is single-name on both sides and the
+  footer swaps cleanly at the page flip; the lag in capture 04 (footer
+  still `Al-Ma'idah` / `Page 7 of 21` while the lower half already
+  shows the Al-An'am opener + 6:1–2) is the "not perfect" residue.
+  The severe case remains the mid-page shared page 106
+  (An-Nisa 77–106 → Al-Ma'idah 106–127), where the both-names label
+  persists a whole page too long. Fix scoping note added to the bug
+  README: repair the mid-page case without regressing the page-top
+  swap. Still logged only; no code change.
+- **Blank page-seam gaps (asked 2026-12-21, same session):** owner
+  noticed the blank space "representing the next page" feels
+  inconsistent and asked if it ties to the footer bug. Answer logged
+  in the bug README: yes, seams are page changes (36dp fixed blank per
+  whole-page item; capture 05 at 6:18|19, p129→130); inconsistency is
+  from neighbouring content (openers/dividers/short last lines), not
+  varying seam size. Same architecture, separable fix; seam-marker
+  decision folded into open item 16. No code change.
+- **Reading mode On whenever the user hits Continue in regular life —
+  REQUEST LOGGED 2026-12-21 (open item 17, not implemented).** Owner:
+  "the reader mode is turned on my default when user hits the continue
+  button...I don't know much about the tour side of it...but I want it
+  whenever user hits continue in their regular life". Clarification
+  recorded for the fix decision: today that On-at-Continue behaviour
+  exists only as the one-time fresh-install tour (practice-only,
+  in-memory, restored on exit; persisted default is Off, and every
+  regular-session capture in this log shows `Reading mode Off`).
+  The request is to make it the regular behaviour. Decisions pending
+  (persisted vs per-entry, entry scope, tour/mark separation) are in
+  open item 17. No code change in this pass.
+
+
+## Decision log — 2026-12-22 (open item 16: page seams + footer surah name; grills reconciled, implemented)
+
+Owner calls locked before grills: (A) footer surah = single surah of the top
+reading line; (B) remove the page-seam blank entirely for seamless flow; (C)
+Home Continue card uses the same anchor-based surah name; (D) Juz/Page counters
+stay page-based. Qwen (domain/UX/scope) and DeepSeek (build/Android mechanics)
+attacked the brief; each hit was checked against repo assets/source.
+
+**Verified from assets (both scripts):** p106 contains An-Nisa 4:176 +
+Al-Ma'idah 5:1–2 (mid-page opener); p127 only Al-Ma'idah 5:114–120 and p128
+starts Al-An'am 6:1–8 (capture 04 showed p127 tail + p128 top together);
+p293 main has 17:105–111 + 18:1–4 and clipped Al-Kahf starts at 18:1; p304 is
+pure 18:98–110; p502 45:33–37 + 46:1–5; p582 78:1–30; p596 92:15–21 + 93:1–11
++ 94:1–8; p604 112:1–4 + 113:1–5 + 114:1–6.
+
+**Accepted from grills:** explicit block ownership/clamping (opener owns
+lead-in/tail and switches at its top; openerless surah switches at first body
+offset; 27:30 never an opener; JuzHeader surah-neutral; trailing/end clamp);
+same logical resolver for footer/save/restore/Home; fix p106 expectation
+documented (An-Nisa single while its last line is top); page-top opener lead-in
+inside opener block keeps p128 simultaneous page/surah swap; surah-vs-counter
+and later-Juz mismatches accepted/documented, Juz never derives surah; single
+item per page retained; 12dp top breathing as fixed non-scrolling viewport
+inset outside items (not scrolling contentPadding), zero item top padding,
+remove `topPadPx` everywhere; two-phase restore already exists, re-anchor after
+measurement; measured layouts keyed by render key (script/font/textSize/track)
+with generation guards and last-single-surah fail-safe; footer frozen during
+Reading-mode drag rejection; live update when allowed; logical offsets remain
+the truth so no migration; uniform 8/4 opener spacing + 44dp divider's
+internal spacing; Home resolves exact main Continue target (endMark.surah
+wins; otherwise target place offset via presentation), single-name fallback,
+Arabic only when unambiguous, stable single-name/no two-name transient; copy
+stays `Surah <Name>`, no separator, counters unchanged; Al-Kahf footer constant
+and p293 clip resolver input; no schema/asset/logical-text/count/permission/
+serialization changes; tests cover resolver edge cases across both scripts.
+
+**Overruled / refined:** Qwen's "keep preceding surah through JuzHeader" —
+JuzHeader resolves to following content so p502 switches to Al-Ahqaf at the
+divider top, matching existing `nextContentLogicalOffset` save anchor and
+avoiding cross-page state; mid-surah dividers 62/121/201 unchanged. Qwen's
+p127 "check whether opener is p127 or p128" — verified from assets, p127 has
+only Al-Ma'idah; capture 04 is p127 tail + p128 top. Qwen's Home Kahf label —
+Home Continue card labels only the main track target (Friday/Al-Kahf entries
+have no surah-name row). Qwen's "keep all namesForPage paths" — data helper
+`namesForPage` stays tested, but no UI path joins two names. DeepSeek's
+suggestion to publish only on settled fling was narrowed to freeze during
+Reading-mode rejected drag while allowing live allowed-scroll updates; no extra
+gesture/timing complexity. Page merging / offset-aware Juz counters / seam
+markers / p106 majority rule rejected as scope/consistency violations.
+
+**Implemented files:** `domain/PagePresentation.kt` (`DisplayMarkerSpan
+.logicalTextStart`, `surahNumberAtOffset`, body/Juz/clip ownership),
+`domain/SurahPages.kt` (`numbersForPage`), `reader/ReaderScreen.kt` (seamless
+item padding removal, fixed 12dp top inset, unified opener gaps, zero item
+top-padding offset/restore helpers, render-keyed layouts, top-line footer
+resolver, Home-facing `surahNumberAtOffset` import, page counters/visiblePage
+unchanged), `ui/HomeScreen.kt` (target/anchor-based single surah name +
+Arabic title with async asset load and calm fallback), `PagePresentationTest.kt`
+(2 new tests, 67 total), `README.md` Discord + star-repo Community links;
+bug README, ADR 0006 amendment, `docs/design.md`, `AGENTS.md`, this state.
+No commits/pushes/tags/releases/submissions made. TECNO visual acceptance for
+seamless seams/footer timing remains manual follow-up.
+
+## Decision log — 2026-12-22 (quiet Support ask + five-row About Shabgah; grills reconciled, implemented)
+
+Owner priority order: (1) prayer ask — remember us in their prayers, especially
+at Tahajjud, static quiet text with no button; (2) star the repository on
+GitHub; (3) send feedback; Discord secondary community link. Tentative layout:
+static prayer line under version meta, then five-row index group `How to use`,
+`Star on GitHub`, `Send feedback`, `Join Discord`, `Licences`. Qwen
+(domain/UX/scope) and DeepSeek (build/Android mechanics) attacked the brief;
+each hit was reconciled against the repo (including the earlier `Tahajjud`
+copy lock in `docs/design.md` and PRODUCT.md).
+
+**Accepted from grills:** single unconditional prayer sentence with no action
+verbs, no GitHub/feedback/Discord mention, no "support" framing, no
+tap/button/icon/chevron/close semantics, immutable content; owner's fixed row
+order (ranking governs support asks only — `How to use` stays first as
+utility, Discord fourth, Licences last); keep `Star on GitHub` and
+`Join Discord` labels while forbidding auto-star, star API/state, return
+detection, success toasts and auto-join/success claims; distinct quiet outline
+external-arrow glyph in the same 20dp box/`ArrowTint` for the two external
+rows, internal rows keep `ThinArrowIcon`; direct `ACTION_VIEW` from Compose
+Activity `LocalContext`, no `<queries>`, no `resolveActivity` preflight, no
+WebView/Custom Tabs/social SDK; catch only `ActivityNotFoundException` and
+`SecurityException`, generic `No browser found` Toast via
+`applicationContext` (no URL/retry UI); bare canonical URLs only in pure
+`domain/SupportLinks.kt`, never in UI/logs/Toasts, matching README Community
+links; explicit contract that `ACTION_VIEW` opens an external handler
+(browser or installed app), not guaranteed browser-only, with no connectivity
+check/dialog/in-app fallback; plain `Column` (no nested scroll/lazy), labels
+wrap without `maxLines = 1`; rows stay one button target with visible-label
+name; external rows add no in-app destination/back-stack entry; scope guard
+restated as version meta + one static prayer ask + exactly five rows, no
+settings creep, donations/website/in-app browser/social SDK/network permission
+permanently excluded.
+
+**Overruled / refined with reason:** Qwen's conditional prayer wording
+("If Shabgah helps your Tahajjud...") — drops the owner's explicit "especially
+at Tahajjud" and makes the ask transactional; DeepSeek's unconditional
+two-sentence copy adding "star the repository... or send feedback" — duplicates
+rows and reads transactional; Qwen's `Discord community` rename and
+DeepSeek's `Open GitHub to star` rename — the tentatively chosen labels already
+name the user's action and the no-auto-star/no-auto-join contract handles the
+risk; DeepSeek's Star-first reorder and Discord-below-group move — breaks the
+owner's fixed layout and misreads utility/licence rows as support asks; Qwen's
+"single sentence only" vs DeepSeek's "prayer first then optional actions" —
+single static ask chosen, actions are the rows; catch-all `runCatching`/
+`Exception` rejected (masks real defects); no Robolectric/new test dependency
+(URL + audit tests are the JVM boundary; fallback manual check owed). Found
+and amended a repo contradiction: `docs/design.md` (and PRODUCT.md) banned
+"Tahajjud" in product UI; the approved static prayer ask is now the sole
+named exception.
+
+**Implemented files:** new `domain/SupportLinks.kt` (`GITHUB_REPOSITORY`,
+`DISCORD_INVITE`, `NO_BROWSER_APP`); `ui/AboutScreen.kt` (static `SUPPORT_ASK`,
+8dp/24dp gaps, five-row group, `openExternalLink` + `showNoBrowser`,
+`AboutRow.external`); `ui/Icons.kt` (`StarIcon`, `ChatBubbleIcon`,
+`ExternalArrowIcon`); new `domain/SupportLinksTest.kt` (5 tests: bare URLs,
+no URL in fallback, helper-only URL storage, README match); docs ADR 0010
+amendment, `docs/design.md`, `AGENTS.md`, `PRODUCT.md` exception, this state.
+No README, schema, asset, count, navigation, dependency or signing changes;
+open item 17 untouched.
+
+**Verification:** `./gradlew --no-daemon testDebugUnitTest assembleDebug
+assembleRelease` green — **72 JVM tests**, 0 failures; `python3
+tools/validate_quran_assets.py` passes unchanged; debug and signed release
+APKs have no `INTERNET` permission and the merged manifest has no `<queries>`;
+version bumped to **0.2.0 / versionCode 2** (published baseline is 0.1.0 /
+versionCode 1); release manifest `allowBackup=false`; local signed release APK
+rebuilt (`app-release.apk`, 11,769,585 bytes, SHA-256
+`b84b37a1eeab32c0bb10b7650d806dbb09fe585dc99d9ce0e6fa10315e21885c`,
+signer cert SHA-256 `773330ea4f1dd451a8e6e0d42f1977ccbedb2bf3042eac4acd5ef51ef6c7822a`;
+debug `app-debug.apk` 16,043,139 bytes, SHA-256
+`2a269ddbb0209f3c821517b0becbf6410c440fd4039cd093f50877d99ee6acd3`);
+released as **v0.2.0** on GitHub 2026-12-22 — release gates, emulator/phone
+evidence and remaining manual debt are recorded in the Release gates section
+below and `docs/releases/v0.2.0.md`.
+
+## Release gates — 2026-12-22 (v0.2.0; complete, published)
+
+Owner go-ahead given 2026-12-22 ("check things on your end and then ship it")
+after installing the build on the physical TECNO and confirming it works
+("working perfectly"); owner said phone testing is okay / don't worry about
+further phone checks. No separate agent TECNO matrix ran in this gate pass;
+phone-only baseline debt (dark-room hardware feel/LCD floor, exhaustive Arabic
+faces × 20/30/44sp, OEM gesture/keyboard edge cases) remains listed as before
+and no accessibility/Screen-reader claim is made (TalkBack not a gate, owner
+decision 2026-12-19).
+
+- **Identity / artifact:** `0.2.0`, versionCode `2`; previous published
+  `v0.1.0` / versionCode `1`; signed release `app-release.apk`, 11,769,585
+  bytes, SHA-256
+  `b84b37a1eeab32c0bb10b7650d806dbb09fe585dc99d9ce0e6fa10315e21885c`; signer
+  cert SHA-256
+  `773330ea4f1dd451a8e6e0d42f1977ccbedb2bf3042eac4acd5ef51ef6c7822a` (matches
+  published v0.1.0 key). GitHub asset name `shabgah-v0.2.0-release.apk` (same
+  bytes).
+- **Green gate / manifest:** `./gradlew --no-daemon testDebugUnitTest
+  assembleDebug assembleRelease` green — **72 JVM tests**, 0 failures;
+  `python3 tools/validate_quran_assets.py` OK; debug and release APKs have no
+  `INTERNET`; merged manifests have no `<queries>`; release manifest
+  `allowBackup=false`; only expected signature permission
+  `io.github.hammer1900.shabgah.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`;
+  `minSdk 26`, `target/compileSdk 36`.
+- **Emulator smoke** (signed release, default x86_64 images, `-gpu software`,
+  headless `-no-window -no-audio -no-boot-anim -no-snapshot -wipe-data`):
+  - API 26 `Android/sdk_phone_x86_64/generic_x86_64:8.0.0/OSR1.180418.004/4931640:userdebug/test-keys`:
+    clean install → Home/tour/long-swipe notice/Display + script switch/
+    scroll Page 2/force-stop relaunch resume without tour/Choose Juz 4/Al-Kahf
+    opener + 18:1/Witr/Progress no utilities/About 0.2.0 prayer ask + five rows
+    + Licences back chain/Send feedback no-handler fallback/reader hides bars
+    and restores on Home all pass. External rows opened the image's system
+    WebView Browser Tester (which crashes because that bare image has no
+    WebView provider); app itself did not crash and returned cleanly. Synthetic
+    150ms swipe was intermittent on the API 26 emulator; 400ms long swipe
+    reliably showed `Long swipe ignored` (2/2).
+  - API 33 `Android/sdk_phone64_x86_64/emulator64_x86_64:13/TE1A.220922.034/10940250:userdebug/test-keys`:
+    full smoke all pass including About prayer/five rows, Licences/back,
+    external rows opening handlers, bars hidden/restored. Install-over exact
+    published `v0.1.0` asset (downloaded from GitHub, SHA-256 `d43c6766…`
+    matching published) → `v0.2.0` update succeeded: saved `Page 2 of 21`
+    resumed, About showed 0.2.0 + prayer ask + five rows. Seeded fixtures
+    (root injection on userdebug release build; release phones cannot inject):
+    v2→v4 INDOPAK page 70 offset reset font/text/plan/nights kept; v3→v4
+    UTHMANI/Amiri/28sp offset kept (1194), readingMode false/endMark null; v1
+    migrates page 70; v4 intact canonical Progress values and Continue prefers
+    endMark with Reading mode On; corrupt blob backed up raw + fresh v4;
+    schema 99 primary blob byte-preserved (read-only). v4 fixture dates were
+    shifted to the 2026-12-22 gate date (Night 12 of 30, Tonight 8/62, average
+    6, projection `late-March 2027` because projection is date-relative; design
+    canonical `mid-March 2027` corresponds to 2026-12-19).
+  - API 35 `Android/sdk_phone64_x86_64/emu64x:15/AE3A.240806.019/12368160:userdebug/test-keys`:
+    full smoke all pass; layout canary 320dp/200% (`wm density 540`,
+    `font_scale 2.0`) and 800dp landscape 1.0 (`density 384`): Home, tour,
+    reader, Display sheet Done pinned, About prayer ask + all five rows to
+    Licences with clean bounds, Licences, Progress, Witr all pass. Rotation
+    mid-flow: reader page 2 preserved landscape/portrait with Display Done
+    pinned; About preserved through landscape↔portrait and reaches Licences in
+    landscape; back Home passes.
+  - API 36 `Android/sdk_phone64_x86_64/emu64x:16/BE2A.250530.026.D1/13818094:userdebug/test-keys`:
+    first smoke run blocked by the known System UI ANR dialog (emulator image,
+    same as v0.1.0 gate); dismissed and clean rerun passed all smoke checks
+    including About prayer/five rows, external rows, bars hidden/restored.
+    Seeded opener pages on release: p293 scroll shows Al-Isra tail → centered
+    basmalah opener → 18:1; p502 scroll shows tail → Juz 26 divider → opener;
+    p582/601/602/603/604 show 1/2/2/3/3 openers. Process death
+    (`always_finish_activities=1`): About and Licences routes survive
+    background destroy/relaunch with 0.2.0 prayer/five rows present. Long
+    session: 30 swipes advanced to `Page 6 of 21` without crash.
+    No-handler fallback: disabled the single emulator VIEW handler; tapping
+    `Star on GitHub` left the app on About with no crash and showed
+    `No browser found` (toast captured/OCR); handler re-enabled.
+- **Store screenshots / channels:** `docs/images/` screenshots unchanged; the
+  new About prayer ask/five rows and external rows are not in the screenshot
+  set, and existing Home/reader captures remain representative for the shown
+  states. GitHub release `v0.2.0` is the published artifact; per parent
+  `../AGENTS.md` (updated 2026-12-22) Orion automatically tracks the latest
+  GitHub release/APK, so no Orion issue/client action was taken and no v0.2.0
+  Orion payload is needed (`docs/releases/orion-v0.1.0.json` remains history).
+- **Known non-blocking:** Progress `1 pages` copy quirk from v0.1.0 remains
+  open; manual dark-room/hardware acceptance items remain baseline debt.
