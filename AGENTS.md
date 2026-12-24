@@ -170,6 +170,10 @@ before saying there is no device.
 
 - Core flow: Home → Continue/Choose Juz → continuous reading → saved
   position/Progress.
+- Expected permissions: none declared by the app; no `INTERNET`; only
+  AndroidX's signature
+  `io.github.hammer1900.shabgah.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`
+  (last release 0.2.0).
 
 - Stack: Kotlin 2.2.20, Jetpack Compose (BOM 2026.01.01), AGP 8.13.2, Gradle
   8.14.7 wrapper, compile/target SDK 36, minSdk 26, JDK 21 running Gradle with
