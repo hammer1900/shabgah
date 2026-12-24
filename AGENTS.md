@@ -168,6 +168,9 @@ before saying there is no device.
 
 ## Build and verify
 
+- Core flow: Home → Continue/Choose Juz → continuous reading → saved
+  position/Progress.
+
 - Stack: Kotlin 2.2.20, Jetpack Compose (BOM 2026.01.01), AGP 8.13.2, Gradle
   8.14.7 wrapper, compile/target SDK 36, minSdk 26, JDK 21 running Gradle with
   Java/Kotlin target 17. Single module `:app`; pure-Kotlin domain package
@@ -246,6 +249,7 @@ before saying there is no device.
 
 ## Release
 
+- Follow the tiered QA policy and release order in [`../AGENTS.md`](../AGENTS.md).
 - Files to bump: `versionCode`, `versionName`, changelog.
 - Tag command (greenfield, plain tags): `git tag -a vX.Y.Z -m "<Name> X.Y.Z"`,
   push one tag by name; never `git push --tags`. A tag is immutable once
