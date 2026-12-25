@@ -188,7 +188,7 @@ fun ReaderRoute(
     val lastPage = if (track == ReaderTrack.MAIN) JuzPages.PAGE_COUNT else AlKahfEngine.LAST_PAGE
     val pageCount = lastPage - firstPage + 1
     val initialMark = if (preferEndMark) {
-        state.endMark
+        state.endMarkFor(stateTrack)
             ?.takeIf { it.track == stateTrack && it.page in firstPage..lastPage }
             ?.let { if (stateTrack == ReadingTrack.AL_KAHF) AlKahfEngine.normalizeEndMark(it) else it }
     } else {
@@ -297,7 +297,7 @@ fun ReaderRoute(
         scrollGestureBlocked = false
         // Practice-only state stays in memory; repository state is untouched
         // until the tour ends and the snapshot is restored.
-        stateRef.value = snapshot.copy(readingMode = true, endMark = null)
+        stateRef.value = snapshot.copy(readingMode = true, endMark = null, alKahfEndMark = null)
         onTourSeen()
         onTourStarted()
     }
@@ -381,8 +381,8 @@ fun ReaderRoute(
         } else {
             raw
         }
-        if (stateRef.value.endMark == mark) {
-            persist(ReadingEngine.setEndMark(stateRef.value, null))
+        if (stateRef.value.endMarkFor(stateTrack) == mark) {
+            persist(ReadingEngine.clearEndMark(stateRef.value, stateTrack))
             return
         }
         persist(ReadingEngine.setEndMark(stateRef.value, mark))
@@ -698,7 +698,7 @@ fun ReaderRoute(
     }
 
     val readingMode = liveState.readingMode
-    val activeEndMark = liveState.endMark?.takeIf { it.track == stateTrack }
+    val activeEndMark = liveState.endMarkFor(stateTrack)?.takeIf { it.track == stateTrack }
     val readingFlingBehavior: FlingBehavior =
         if (readingMode) NoFlingBehavior else ScrollableDefaults.flingBehavior()
 

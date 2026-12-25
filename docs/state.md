@@ -2289,3 +2289,19 @@ schema v6), ruku/hizb/rub/manzil signs, Duas index (verified texts
 pending), adaptive/monochrome icon, licence TBD. Next release must use a
 new version (0.3.0/code 3 recommended); Tier 2 gates plus insets checks
 apply to this code/UI scope.
+
+
+## Decision log — 2026-12-25 (hotfix: per-track resume marks, schema v6)
+
+Owner-reported after 0.3.0: marking an ayah in Al-Kahf overwrote the single
+shared `endMark`, so main Continue lost its pinned resume point. Supersedes
+ADR 0010's single-field decision (see its 2026-12-25 amendment). Schema v6:
+`endMark` (main) + `alKahfEndMark` independent; `setEndMark`/`clearEndMark`
+touch only their track; v≤5 single marks migrate by stored track (main
+place/offsets/progress preserved). Regression tests: Kahf mark/clear never
+steals or clears the main mark and main resume still lands on it; codec
+round-trips both marks and migrates v5 MAIN/AL_KAHF singles. 89 JVM tests
+green, validator OK. Emulator (API 36, debug): marked 2:1 in main
+(highlighted), marked 18:1 in Al-Kahf (auto-Off), Home Continue still
+shows Al-Baqarah and the 2:1 highlight remains. Ships as the next patch
+release (0.3.1) once owner confirms.

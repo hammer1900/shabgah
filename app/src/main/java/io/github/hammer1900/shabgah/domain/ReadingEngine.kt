@@ -26,29 +26,36 @@ object ReadingEngine {
 
     /**
      * Marking, moving or clearing the resume ayah is only possible while
-     * reading mode is on. The mark persists until replaced, explicitly cleared
-     * while reading mode is on, or a new cycle starts; setting one auto-turns
-     * reading mode off. Clearing falls back to the marked page so Continue
-     * never jumps to an unrelated stale scroll position.
+     * reading mode is on. Each track keeps its own mark (schema v6): setting
+     * a mark in one track never touches the other track's mark, so an
+     * Al-Kahf mark can no longer steal main Continue's resume point. Setting
+     * a mark auto-turns reading mode off; clearing falls back to the marked
+     * page so Continue never jumps to an unrelated stale scroll position.
      */
-    fun setEndMark(app: AppState, mark: EndMark?): AppState {
+    fun setEndMark(app: AppState, mark: EndMark): AppState {
         if (!app.readingMode) return app
-        if (mark == null) {
-            val existing = app.endMark ?: return app
-            val next = when (existing.track) {
-                ReadingTrack.MAIN -> app.copy(
-                    endMark = null,
-                    place = if (app.place.page == existing.page) app.place else Place(existing.page, 0),
-                )
-                ReadingTrack.AL_KAHF -> app.copy(
-                    endMark = null,
-                    alKahfPlace = if (app.alKahfPlace.page == existing.page) app.alKahfPlace else Place(existing.page, 0),
-                )
-            }
-            return if (next == app) app else next
-        }
         val normalized = AlKahfEngine.normalizeEndMark(mark)
-        val next = app.copy(endMark = normalized, readingMode = false)
+        val next = when (normalized.track) {
+            ReadingTrack.MAIN -> app.copy(endMark = normalized, readingMode = false)
+            ReadingTrack.AL_KAHF -> app.copy(alKahfEndMark = normalized, readingMode = false)
+        }
+        return if (next == app) app else next
+    }
+
+    /** Clears only [track]'s mark (the other track's mark is untouched). */
+    fun clearEndMark(app: AppState, track: ReadingTrack): AppState {
+        if (!app.readingMode) return app
+        val existing = app.endMarkFor(track) ?: return app
+        val next = when (track) {
+            ReadingTrack.MAIN -> app.copy(
+                endMark = null,
+                place = if (app.place.page == existing.page) app.place else Place(existing.page, 0),
+            )
+            ReadingTrack.AL_KAHF -> app.copy(
+                alKahfEndMark = null,
+                alKahfPlace = if (app.alKahfPlace.page == existing.page) app.alKahfPlace else Place(existing.page, 0),
+            )
+        }
         return if (next == app) app else next
     }
 
@@ -61,7 +68,7 @@ object ReadingEngine {
         track: ReadingTrack,
         offset: Int,
     ): AppState {
-        val mark = app.endMark?.takeIf { it.track == track } ?: return app
+        val mark = app.endMarkFor(track)?.takeIf { it.track == track } ?: return app
         val safeOffset = offset.coerceAtLeast(0)
         return when (track) {
             ReadingTrack.MAIN -> app.copy(
@@ -130,6 +137,7 @@ object ReadingEngine {
         plan = KhatmPlan.NONE,
         planStartNight = null,
         endMark = null,
+        alKahfEndMark = null,
     )
 
     private fun completeOnePage(

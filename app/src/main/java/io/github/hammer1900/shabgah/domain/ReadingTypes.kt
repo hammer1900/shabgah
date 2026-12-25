@@ -154,10 +154,19 @@ data class AppState(
     val plan: KhatmPlan = KhatmPlan.NONE,
     val planStartNight: String? = null,
     val readingMode: Boolean = false,
+    /** Main-track resume mark. Al-Kahf has its own mark below (schema v6):
+     *  marking in one track must never overwrite the other track's mark. */
     val endMark: EndMark? = null,
+    val alKahfEndMark: EndMark? = null,
 ) {
+    /** The resume mark for [track] (MAIN -> [endMark], AL_KAHF -> [alKahfEndMark]). */
+    fun endMarkFor(track: ReadingTrack): EndMark? = when (track) {
+        ReadingTrack.MAIN -> endMark
+        ReadingTrack.AL_KAHF -> alKahfEndMark
+    }
+
     companion object {
-        const val SCHEMA_VERSION = 5
+        const val SCHEMA_VERSION = 6
     }
 }
 

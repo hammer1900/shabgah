@@ -133,19 +133,19 @@ class ReadingEngineTest {
         // With reading mode off, a mark cannot be created, moved or cleared.
         val off = AppState(readingMode = false)
         assertSame(off, ReadingEngine.setEndMark(off, mark))
-        assertSame(off, ReadingEngine.setEndMark(off, null))
+        assertSame(off, ReadingEngine.clearEndMark(off, ReadingTrack.MAIN))
         assertSame(marked, ReadingEngine.setEndMark(marked, mark))
-        assertSame(marked, ReadingEngine.setEndMark(marked, null))
+        assertSame(marked, ReadingEngine.clearEndMark(marked, ReadingTrack.MAIN))
 
         // Turning reading mode on again lets the same marker clear the mark.
-        val cleared = ReadingEngine.setEndMark(marked.copy(readingMode = true), null)
+        val cleared = ReadingEngine.clearEndMark(marked.copy(readingMode = true), ReadingTrack.MAIN)
         assertEquals(null, cleared.endMark)
         assertTrue(cleared.readingMode)
         assertEquals(Place(70, 10), cleared.place)
 
         // A mark set away from the saved place clears back to the marked page.
         val far = ReadingEngine.setEndMark(AppState(readingMode = true, place = Place(20, 5)), mark)
-        val clearedFar = ReadingEngine.setEndMark(far.copy(readingMode = true), null)
+        val clearedFar = ReadingEngine.clearEndMark(far.copy(readingMode = true), ReadingTrack.MAIN)
         assertEquals(Place(70, 0), clearedFar.place)
 
         // The persistent mark survives scroll saves and script switches.
@@ -153,9 +153,9 @@ class ReadingEngineTest {
         assertEquals(mark, moved.endMark)
         assertEquals(Place(70, 44), moved.place)
         val alKahfMark = EndMark(ReadingTrack.AL_KAHF, 300, 18, 10)
-        val cross = AppState(endMark = alKahfMark)
-        assertEquals(alKahfMark, ReadingEngine.savePosition(cross, 70, 50).endMark)
-        assertEquals(alKahfMark, ReadingEngine.saveAlKahfPosition(cross, 300, 99).endMark)
+        val cross = AppState(alKahfEndMark = alKahfMark)
+        assertEquals(alKahfMark, ReadingEngine.savePosition(cross, 70, 50).alKahfEndMark)
+        assertEquals(alKahfMark, ReadingEngine.saveAlKahfPosition(cross, 300, 99).alKahfEndMark)
         assertEquals(mark, ReadingEngine.setScript(marked, QuranScript.UTHMANI).endMark)
         assertEquals(0, ReadingEngine.setScript(marked, QuranScript.UTHMANI).place.offset)
     }
@@ -178,12 +178,12 @@ class ReadingEngineTest {
 
         // The mark is track-scoped: an Al-Kahf mark never moves main Continue.
         val alKahfMark = EndMark(ReadingTrack.AL_KAHF, 300, 18, 10)
-        val alKahfState = AppState(place = Place(20, 5), endMark = alKahfMark)
+        val alKahfState = AppState(place = Place(20, 5), alKahfEndMark = alKahfMark)
         assertSame(alKahfState, ReadingEngine.resumeAtEndMark(alKahfState, ReadingTrack.MAIN, 50))
         val resumedKahf = ReadingEngine.resumeAtEndMark(alKahfState, ReadingTrack.AL_KAHF, 50)
         assertEquals(Place(300, 50), resumedKahf.alKahfPlace)
         assertEquals(Place(20, 5), resumedKahf.place)
-        assertEquals(alKahfMark, resumedKahf.endMark)
+        assertEquals(alKahfMark, resumedKahf.alKahfEndMark)
 
         val mainMark = EndMark(ReadingTrack.MAIN, 70, 4, 13)
         val mainState = AppState(endMark = mainMark)
@@ -197,8 +197,12 @@ class ReadingEngineTest {
         assertEquals(Place(82, 0), jumped.place)
         assertEquals(mainMark, jumped.endMark)
         val alKahfMark = EndMark(ReadingTrack.AL_KAHF, 300, 18, 10)
-        assertEquals(alKahfMark, ReadingEngine.jumpTo(AppState(endMark = alKahfMark), 82).endMark)
-        assertEquals(null, ReadingEngine.startNewCycle(AppState(endMark = mainMark)).endMark)
+        assertEquals(alKahfMark, ReadingEngine.jumpTo(AppState(alKahfEndMark = alKahfMark), 82).alKahfEndMark)
+        val cycled = ReadingEngine.startNewCycle(
+            AppState(endMark = mainMark, alKahfEndMark = alKahfMark),
+        )
+        assertEquals(null, cycled.endMark)
+        assertEquals(null, cycled.alKahfEndMark)
         // Surah-picker jumps land on a non-zero ayah-1 offset without
         // crediting skipped pages or touching the Al-Kahf place.
         val surahJump = ReadingEngine.jumpTo(
@@ -215,7 +219,49 @@ class ReadingEngineTest {
             AppState(readingMode = true),
             EndMark(ReadingTrack.AL_KAHF, 293, 17, 105),
         )
-        assertEquals(EndMark(ReadingTrack.AL_KAHF, 293, 18, 1), normalized.endMark)
+        assertEquals(EndMark(ReadingTrack.AL_KAHF, 293, 18, 1), normalized.alKahfEndMark)
+        assertEquals(null, normalized.endMark)
+    }
+
+    @Test
+    fun `al kahf mark never steals the main resume mark`() {
+        // Regression: with one shared mark field, marking an ayah in the
+        // Al-Kahf track overwrote the main mark and main Continue lost its
+        // pinned resume point. Each track now keeps its own mark (schema v6).
+        val mainMark = EndMark(ReadingTrack.MAIN, 70, 4, 13)
+        val kahfMark = EndMark(ReadingTrack.AL_KAHF, 300, 18, 10)
+        val withMain = ReadingEngine.setEndMark(
+            AppState(readingMode = true, place = Place(70, 10)),
+            mainMark,
+        )
+        // Marking in Al-Kahf (reading mode back on) leaves the main mark alone.
+        val withBoth = ReadingEngine.setEndMark(
+            withMain.copy(readingMode = true, alKahfPlace = Place(300, 5)),
+            kahfMark,
+        )
+        assertEquals(mainMark, withBoth.endMark)
+        assertEquals(kahfMark, withBoth.alKahfEndMark)
+        assertEquals(Place(70, 10), withBoth.place)
+        // Main Continue still resumes at the main mark, not the Al-Kahf one.
+        val resumedMain = ReadingEngine.resumeAtEndMark(withBoth, ReadingTrack.MAIN, 321)
+        assertEquals(Place(70, 321), resumedMain.place)
+        assertEquals(mainMark, resumedMain.endMark)
+        // Al-Kahf entry resumes at its own mark and leaves main place alone.
+        val resumedKahf = ReadingEngine.resumeAtEndMark(withBoth, ReadingTrack.AL_KAHF, 77)
+        assertEquals(Place(300, 77), resumedKahf.alKahfPlace)
+        assertEquals(Place(70, 10), resumedKahf.place)
+        // Clearing the Al-Kahf mark does not clear the main mark.
+        val clearedKahf = ReadingEngine.clearEndMark(
+            withBoth.copy(readingMode = true),
+            ReadingTrack.AL_KAHF,
+        )
+        assertEquals(null, clearedKahf.alKahfEndMark)
+        assertEquals(mainMark, clearedKahf.endMark)
+        // And setting a new main mark does not clear the Al-Kahf mark.
+        val newMain = EndMark(ReadingTrack.MAIN, 82, 5, 1)
+        val remarked = ReadingEngine.setEndMark(withBoth.copy(readingMode = true), newMain)
+        assertEquals(newMain, remarked.endMark)
+        assertEquals(kahfMark, remarked.alKahfEndMark)
     }
 
     @Test

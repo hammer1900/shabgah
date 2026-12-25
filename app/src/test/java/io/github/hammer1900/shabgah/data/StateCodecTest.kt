@@ -18,7 +18,7 @@ import org.junit.Test
 
 class StateCodecTest {
     @Test
-    fun `state codec round trips schema v5 state for both scripts`() {
+    fun `state codec round trips schema v6 state for both scripts`() {
         val state = AppState(
             place = Place(70, 1234),
             alKahfPlace = Place(295, 42),
@@ -35,6 +35,7 @@ class StateCodecTest {
             planStartNight = "2026-12-04",
             readingMode = true,
             endMark = EndMark(ReadingTrack.MAIN, 70, 4, 13),
+            alKahfEndMark = EndMark(ReadingTrack.AL_KAHF, 300, 18, 10),
         )
         val raw = StateCodec.encode(state)
         val decoded = StateCodec.decode(raw)
@@ -42,6 +43,7 @@ class StateCodecTest {
         assertEquals(QuranScript.UTHMANI, decoded.script)
         assertTrue(decoded.readingMode)
         assertEquals(EndMark(ReadingTrack.MAIN, 70, 4, 13), decoded.endMark)
+        assertEquals(EndMark(ReadingTrack.AL_KAHF, 300, 18, 10), decoded.alKahfEndMark)
 
         val indopak = state.copy(script = QuranScript.INDOPAK)
         assertEquals(indopak, StateCodec.decode(StateCodec.encode(indopak)))
@@ -100,13 +102,14 @@ class StateCodecTest {
             }
         """.trimIndent()
         val decoded = StateCodec.decode(legacy)
-        assertEquals(5, decoded.schemaVersion)
+        assertEquals(6, decoded.schemaVersion)
         assertEquals(QuranScript.UTHMANI, decoded.script)
         assertEquals(Place(70, 0), decoded.place)
         assertEquals(Place(295, 0), decoded.alKahfPlace)
         assertEquals(MushafFont.KFGQPC_HAFS, decoded.font)
         assertFalse(decoded.readingMode)
         assertEquals(null, decoded.endMark)
+        assertEquals(null, decoded.alKahfEndMark)
     }
 
     @Test
@@ -114,30 +117,70 @@ class StateCodecTest {
         val raw = StateCodec.encode(
             AppState(
                 readingMode = false,
-                endMark = EndMark(ReadingTrack.AL_KAHF, 293, 17, 105),
+                alKahfEndMark = EndMark(ReadingTrack.AL_KAHF, 293, 17, 105),
             ),
         )
         assertEquals(
             EndMark(ReadingTrack.AL_KAHF, 293, 18, 1),
-            StateCodec.decode(raw).endMark,
+            StateCodec.decode(raw).alKahfEndMark,
         )
+        assertEquals(null, StateCodec.decode(raw).endMark)
         val normal = StateCodec.encode(
-            AppState(endMark = EndMark(ReadingTrack.AL_KAHF, 300, 18, 10)),
+            AppState(alKahfEndMark = EndMark(ReadingTrack.AL_KAHF, 300, 18, 10)),
         )
         assertEquals(
             EndMark(ReadingTrack.AL_KAHF, 300, 18, 10),
-            StateCodec.decode(normal).endMark,
+            StateCodec.decode(normal).alKahfEndMark,
         )
+    }
+
+    @Test
+    fun `schema v5 single mark migrates to its own track field`() {
+        val base = """
+            {
+              "schemaVersion": 5,
+              "placePage": 70,
+              "placeOffset": 1234,
+              "alKahfPage": 300,
+              "alKahfOffset": 42,
+              "completedPagesHex": "${PageBitset.ofPages(listOf(1, 62, 70)).toHex()}",
+              "khatmLatched": false,
+              "textSizeSp": 28,
+              "font": "KFGQPC_HAFS",
+              "script": "INDOPAK",
+              "plan": "THIRTY_NIGHTS",
+              "planStartNight": "2026-12-04",
+              "nights": {"2026-12-15": {"pages": 2, "ayat": 12}},
+              "readingMode": true,
+              "endMark": {"track": "TRACK", "page": PAGE, "surah": SURAH, "ayah": AYAH}
+            }
+        """.trimIndent()
+        val main = StateCodec.decode(
+            base.replace("TRACK", "MAIN").replace("PAGE", "70")
+                .replace("SURAH", "4").replace("AYAH", "13"),
+        )
+        assertEquals(6, main.schemaVersion)
+        assertEquals(EndMark(ReadingTrack.MAIN, 70, 4, 13), main.endMark)
+        assertEquals(null, main.alKahfEndMark)
+        assertEquals(Place(70, 1234), main.place)
+
+        val kahf = StateCodec.decode(
+            base.replace("TRACK", "AL_KAHF").replace("PAGE", "300")
+                .replace("SURAH", "18").replace("AYAH", "10"),
+        )
+        assertEquals(null, kahf.endMark)
+        assertEquals(EndMark(ReadingTrack.AL_KAHF, 300, 18, 10), kahf.alKahfEndMark)
+        assertEquals(Place(300, 42), kahf.alKahfPlace)
     }
 
     @Test
     fun `invalid end mark track or page is corrupt`() {
         val good = StateCodec.encode(
-            AppState(endMark = EndMark(ReadingTrack.AL_KAHF, 300, 18, 10)),
+            AppState(alKahfEndMark = EndMark(ReadingTrack.AL_KAHF, 300, 18, 10)),
         )
         assertEquals(
             EndMark(ReadingTrack.AL_KAHF, 300, 18, 10),
-            StateCodec.decode(good).endMark,
+            StateCodec.decode(good).alKahfEndMark,
         )
         assertThrows(CorruptStateException::class.java) {
             StateCodec.decode(good.replace("\"AL_KAHF\"", "\"FUTURE_TRACK\""))
@@ -214,7 +257,7 @@ class StateCodecTest {
             }
         """.trimIndent()
         val uthmani = StateCodec.decode(base.replace("SCRIPT", "UTHMANI"))
-        assertEquals(5, uthmani.schemaVersion)
+        assertEquals(6, uthmani.schemaVersion)
         assertEquals(Place(70, 0), uthmani.place)
         assertEquals(Place(295, 0), uthmani.alKahfPlace)
         assertEquals(MushafFont.KFGQPC_HAFS, uthmani.font)
@@ -222,7 +265,7 @@ class StateCodecTest {
         assertTrue(uthmani.readingMode)
 
         val indopak = StateCodec.decode(base.replace("SCRIPT", "INDOPAK"))
-        assertEquals(5, indopak.schemaVersion)
+        assertEquals(6, indopak.schemaVersion)
         assertEquals(Place(70, 1234), indopak.place)
         assertEquals(Place(295, 42), indopak.alKahfPlace)
         assertEquals(MushafFont.KFGQPC_HAFS, indopak.font)
@@ -239,7 +282,7 @@ class StateCodecTest {
             ),
         ).replace("\"font\":\"SCHEHERAZADE\"", "\"font\":\"NOTO_NASKH\"")
         val decoded = StateCodec.decode(raw)
-        assertEquals(5, decoded.schemaVersion)
+        assertEquals(6, decoded.schemaVersion)
         assertEquals(MushafFont.KFGQPC_HAFS, decoded.font)
         assertEquals(Place(70, 1234), decoded.place)
         assertEquals(EndMark(ReadingTrack.MAIN, 70, 4, 13), decoded.endMark)

@@ -417,8 +417,11 @@ before saying there is no device.
   while it exists; mark visible in both Reading mode On and Off; clears only
   on new mark, explicit clear while On, or new cycle; Choose Juz/script
   switch/Continue keep it. No persistent status label; the marker highlight is
-  the only cue and the status slot shows transient notices only. Single mark
-  field, schema v4 (no per-track v5).
+  the only cue and the status slot shows transient notices only. One mark
+  per track since schema v6 (2026-12-25 hotfix): `endMark` (main) and
+  `alKahfEndMark` are independent — marking/clearing in Al-Kahf must never
+  overwrite the main mark (the old single-field design lost main Continue's
+  resume point; v≤5 single marks migrate by their stored track).
 - **Licences & feedback (ADR 0010, amended 2026-12-19 and 2026-12-22):** rich `Sources & credits` is retired;
   minimal `Licences` screen stays because Tanzil terms require source + link
   to tanzil.net and copyright notice, and KFGQPC EULA accompanies the font.

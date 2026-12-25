@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hammer1900/shabgah/releases/tag/v0.3.0"><img src="https://img.shields.io/github/v/release/hammer1900/shabgah?style=flat-square&label=release&labelColor=141719&color=3E6558" alt="Latest release"></a>
-  <a href="https://github.com/hammer1900/shabgah/releases/download/v0.3.0/shabgah-v0.3.0-release.apk"><img src="https://img.shields.io/badge/APK-11.2%20MB-3E6558?style=flat-square&labelColor=141719" alt="Signed APK size: 11.2 MB"></a>
+  <a href="https://github.com/hammer1900/shabgah/releases/tag/v0.3.1"><img src="https://img.shields.io/github/v/release/hammer1900/shabgah?style=flat-square&label=release&labelColor=141719&color=3E6558" alt="Latest release"></a>
+  <a href="https://github.com/hammer1900/shabgah/releases/download/v0.3.1/shabgah-v0.3.1-release.apk"><img src="https://img.shields.io/badge/APK-11.2%20MB-3E6558?style=flat-square&labelColor=141719" alt="Signed APK size: 11.2 MB"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3E6558?style=flat-square&labelColor=141719" alt="Android 8.0 or newer">
   <img src="https://img.shields.io/badge/Offline-no%20network%20permission-3E6558?style=flat-square&labelColor=141719" alt="Offline, no network permission">
 </p>
@@ -91,7 +91,7 @@ Tonight's pages and ayat, completed Juz, a 7-night average that includes zero ni
 
 ## Small, offline and stripped back
 
-The signed v0.3.0 APK is **11.2 MB**, with both scripts and all 604 pages bundled offline. It asks for no `INTERNET` permission and sets `allowBackup=false`.
+The signed v0.3.1 APK is **11.2 MB**, with both scripts and all 604 pages bundled offline. It asks for no `INTERNET` permission and sets `allowBackup=false`.
 
 Everything else is left out on purpose: translation, transliteration, tafsir, audio, tajweed colouring, accounts, cloud sync, ads, analytics, notifications, reminders, streaks, badges, leaderboards, sharing, settings screens, bottom navigation, prayer times and Qibla. Arabic only.
 
@@ -99,11 +99,11 @@ The first Continue on a fresh install starts a short hands-on tour covering Read
 
 ## Download
 
-- [Download the signed APK (11.2 MB)](https://github.com/hammer1900/shabgah/releases/download/v0.3.0/shabgah-v0.3.0-release.apk)
-- [Release notes](https://github.com/hammer1900/shabgah/releases/tag/v0.3.0)
-- [Release record](docs/releases/v0.3.0.md)
+- [Download the signed APK (11.2 MB)](https://github.com/hammer1900/shabgah/releases/download/v0.3.1/shabgah-v0.3.1-release.apk)
+- [Release notes](https://github.com/hammer1900/shabgah/releases/tag/v0.3.1)
+- [Release record](docs/releases/v0.3.1.md)
 
-Android 8.0 or newer (minSdk 26, compile/target SDK 36). 87 JVM tests pass, the 604-page asset validator passes for both scripts, and this release was checked by installing over the published v0.2.0 on API 26 and API 36 emulators.
+Android 8.0 or newer (minSdk 26, compile/target SDK 36). 89 JVM tests pass, the 604-page asset validator passes for both scripts, and this release was checked by installing over the published v0.3.0 on API 26 and API 36 emulators.
 
 ## Community
 
@@ -136,6 +136,7 @@ Night-first: true-black OLED ground, neutral graphite surfaces, warm ivory text 
 - [State and next steps](docs/state.md)
 - [Design reference](docs/design.md)
 - [Screenshot notes](docs/images/README.md)
+- [Release record 0.3.1](docs/releases/v0.3.1.md)
 - [Release record 0.3.0](docs/releases/v0.3.0.md)
 - [Release record 0.2.0](docs/releases/v0.2.0.md)
 - [Pinned Quran data sources](tools/sources/SOURCES.md)

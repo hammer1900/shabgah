@@ -31,6 +31,19 @@ class CorruptStateException(message: String, cause: Throwable? = null) : Excepti
 object StateCodec {
     private const val LEGACY_SCHEMA = 1
 
+    private fun kotlinx.serialization.json.JsonObjectBuilder.putMark(key: String, mark: EndMark?) {
+        if (mark == null) {
+            put(key, JsonNull)
+        } else {
+            putJsonObject(key) {
+                put("track", mark.track.name)
+                put("page", mark.page)
+                put("surah", mark.surah)
+                put("ayah", mark.ayah)
+            }
+        }
+    }
+
     fun encode(state: AppState): String {
         val root = buildJsonObject {
             put("schemaVersion", state.schemaVersion)
@@ -57,17 +70,9 @@ object StateCodec {
                 }
             }
             put("readingMode", state.readingMode)
-            val mark = state.endMark
-            if (mark == null) {
-                put("endMark", JsonNull)
-            } else {
-                putJsonObject("endMark") {
-                    put("track", mark.track.name)
-                    put("page", mark.page)
-                    put("surah", mark.surah)
-                    put("ayah", mark.ayah)
-                }
-            }
+            // Schema v6: one resume mark per track (endMark = main track).
+            putMark("endMark", state.endMark)
+            putMark("alKahfEndMark", state.alKahfEndMark)
         }
         return root.toString()
     }
@@ -124,25 +129,35 @@ object StateCodec {
             } else {
                 false
             }
-            val endMark = if (version >= 4) {
-                val value = root["endMark"] ?: JsonNull
-                if (value is JsonNull) {
-                    null
-                } else {
-                    val obj = value.jsonObject
-                    val trackName = obj.getValue("track").jsonPrimitive.content
-                    val track = ReadingTrack.entries.firstOrNull { it.name == trackName }
-                        ?: throw CorruptStateException("Unknown end mark track: $trackName")
-                    EndMark(
-                        track = track,
-                        page = obj.getValue("page").jsonPrimitive.int,
-                        surah = obj.getValue("surah").jsonPrimitive.int,
-                        ayah = obj.getValue("ayah").jsonPrimitive.int,
-                    )
-                }
-            } else {
-                null
+            fun parseMark(value: kotlinx.serialization.json.JsonElement?): EndMark? {
+                if (value == null || value is JsonNull) return null
+                val obj = value.jsonObject
+                val trackName = obj.getValue("track").jsonPrimitive.content
+                val track = ReadingTrack.entries.firstOrNull { it.name == trackName }
+                    ?: throw CorruptStateException("Unknown end mark track: $trackName")
+                return EndMark(
+                    track = track,
+                    page = obj.getValue("page").jsonPrimitive.int,
+                    surah = obj.getValue("surah").jsonPrimitive.int,
+                    ayah = obj.getValue("ayah").jsonPrimitive.int,
+                )
             }
+            // Schema v6 keeps one mark per track. v4/v5 stored a single mark:
+            // it migrates to the field for its stored track, so a main mark
+            // survives an Al-Kahf mark and vice versa from then on.
+            val legacyMark = if (version >= 4) parseMark(root["endMark"]) else null
+            var mainMark: EndMark? = legacyMark?.takeIf { it.track == ReadingTrack.MAIN }
+            var kahfMark: EndMark? = legacyMark?.takeIf { it.track == ReadingTrack.AL_KAHF }
+            if (version >= 6) {
+                parseMark(root["endMark"])?.let { parsed ->
+                    if (parsed.track == ReadingTrack.MAIN) mainMark = parsed else kahfMark = parsed
+                }
+                parseMark(root["alKahfEndMark"])?.let { parsed ->
+                    if (parsed.track == ReadingTrack.AL_KAHF) kahfMark = parsed else mainMark = parsed
+                }
+            }
+            val endMark = mainMark
+            val alKahfEndMark = kahfMark
             return AppState(
                 schemaVersion = AppState.SCHEMA_VERSION,
                 place = place,
@@ -157,6 +172,7 @@ object StateCodec {
                 planStartNight = planStartNight,
                 readingMode = readingMode,
                 endMark = endMark?.let { AlKahfEngine.normalizeEndMark(it) },
+                alKahfEndMark = alKahfEndMark?.let { AlKahfEngine.normalizeEndMark(it) },
             )
         } catch (e: UnsupportedSchemaException) {
             throw e
