@@ -49,12 +49,11 @@ enum class QuranScript(val label: String, val assetDir: String) {
 }
 
 enum class MushafFont(val label: String) {
-    NOTO_NASKH("Noto Naskh"),
-    AMIRI_QURAN("Amiri Quran"),
+    KFGQPC_HAFS("KFGQPC Hafs"),
     SCHEHERAZADE("Scheherazade New");
 
     companion object {
-        val DEFAULT = NOTO_NASKH
+        val DEFAULT = KFGQPC_HAFS
 
         fun fromName(name: String?): MushafFont =
             entries.firstOrNull { it.name == name } ?: DEFAULT
@@ -158,7 +157,7 @@ data class AppState(
     val endMark: EndMark? = null,
 ) {
     companion object {
-        const val SCHEMA_VERSION = 4
+        const val SCHEMA_VERSION = 5
     }
 }
 

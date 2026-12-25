@@ -1,6 +1,7 @@
 package io.github.hammer1900.shabgah.reader
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -58,8 +60,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -83,6 +87,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -100,6 +105,9 @@ import io.github.hammer1900.shabgah.domain.AlKahfEngine
 import io.github.hammer1900.shabgah.domain.AppState
 import io.github.hammer1900.shabgah.domain.DimmerPolicy
 import io.github.hammer1900.shabgah.domain.DisplayMarkerSpan
+import io.github.hammer1900.shabgah.domain.DisplaySajdaSpan
+import io.github.hammer1900.shabgah.domain.EdgeRailMath
+import io.github.hammer1900.shabgah.domain.EdgeRailModel
 import io.github.hammer1900.shabgah.domain.EndMark
 import io.github.hammer1900.shabgah.domain.JuzPages
 import io.github.hammer1900.shabgah.domain.MushafFont
@@ -114,12 +122,14 @@ import io.github.hammer1900.shabgah.domain.ReadingTrack
 import io.github.hammer1900.shabgah.domain.SurahPages
 import io.github.hammer1900.shabgah.domain.TextSize
 import io.github.hammer1900.shabgah.domain.TourPolicy
+import io.github.hammer1900.shabgah.domain.resolveSurahStartFromComposed
 import io.github.hammer1900.shabgah.domain.TourStep
 import io.github.hammer1900.shabgah.domain.composePagePresentation
 import io.github.hammer1900.shabgah.domain.pageNeedsBasmalah
 import io.github.hammer1900.shabgah.domain.surahNumberAtOffset
 import io.github.hammer1900.shabgah.ui.BackArrowIcon
 import io.github.hammer1900.shabgah.ui.CardShape
+import io.github.hammer1900.shabgah.ui.ChevronDownIcon
 import io.github.hammer1900.shabgah.ui.CheckIcon
 import io.github.hammer1900.shabgah.ui.IconLabelButton
 import io.github.hammer1900.shabgah.ui.Pressable
@@ -166,6 +176,8 @@ fun ReaderRoute(
     onExit: () -> Unit,
     preferEndMark: Boolean = false,
     startTourOnOpen: Boolean = false,
+    forceReadingModeOn: Boolean = false,
+    onForceReadingModeConsumed: () -> Unit = {},
     onTourStarted: () -> Unit = {},
     onTourSeen: () -> Unit = {},
 ) {
@@ -185,7 +197,15 @@ fun ReaderRoute(
     val startPage = (initialMark?.page ?: initialPage).coerceIn(firstPage, lastPage)
     val startInitialOffset = if (initialMark != null) 0 else initialOffset
 
-    val stateRef = remember { mutableStateOf(state) }
+    // Regular-life Home Continue (open item 17): open Reading mode On for this
+    // entry only. Initialising stateRef here avoids a visible Off frame; the
+    // tour path already forces its own practice-only On and never reaches this.
+    val entryForceOn = forceReadingModeOn && !startTourOnOpen
+    val stateRef = remember {
+        mutableStateOf(
+            if (entryForceOn) ReadingEngine.setReadingMode(state, true) else state,
+        )
+    }
     val liveState = stateRef.value
     val tourActiveState = remember { mutableStateOf(false) }
     val tourStepState = remember { mutableStateOf(TourStep.MODE_ON_HINT) }
@@ -194,6 +214,9 @@ fun ReaderRoute(
         mutableStateOf(RestoreTarget(startPage, startInitialOffset, initialMark))
     }
     val toggleBoundsState = remember { mutableStateOf<Rect?>(null) }
+    val displayBoundsState = remember { mutableStateOf<Rect?>(null) }
+    val surahBoundsState = remember { mutableStateOf<Rect?>(null) }
+    val edgeRailBoundsState = remember { mutableStateOf<Rect?>(null) }
     val contentBoundsState = remember { mutableStateOf<Rect?>(null) }
     LaunchedEffect(state) {
         if (!tourActiveState.value) stateRef.value = state
@@ -227,6 +250,7 @@ fun ReaderRoute(
     }
 
     var panelOpen by remember { mutableStateOf(false) }
+    var surahPickerOpen by remember { mutableStateOf(false) }
     val dimmerState = remember { mutableFloatStateOf(1f) }
     var pendingTextSize by remember { mutableIntStateOf(liveState.textSizeSp) }
     var pendingAnchor by remember { mutableStateOf<Pair<Int, Int>?>(null) }
@@ -248,6 +272,16 @@ fun ReaderRoute(
         }
     }
 
+    // Persist the Continue-entry force-On through the normal save path. This
+    // runs after the state sync above, so it wins over the still-Off saved
+    // state, and is a no-op when the mode was already on.
+    LaunchedEffect(Unit) {
+        if (entryForceOn) {
+            persist(ReadingEngine.setReadingMode(stateRef.value, true))
+            onForceReadingModeConsumed()
+        }
+    }
+
     fun showNotice(text: String) {
         statusNotice = text
         noticeNonce += 1
@@ -258,6 +292,7 @@ fun ReaderRoute(
         tourActiveState.value = true
         tourStepState.value = TourStep.MODE_ON_HINT
         panelOpen = false
+        surahPickerOpen = false
         statusNotice = null
         scrollGestureBlocked = false
         // Practice-only state stays in memory; repository state is untouched
@@ -272,6 +307,7 @@ fun ReaderRoute(
         tourActiveState.value = false
         tourSnapshotState.value = null
         tourStepState.value = TourStep.MODE_ON_HINT
+        surahPickerOpen = false
         statusNotice = null
         scrollGestureBlocked = false
         stateRef.value = snap
@@ -333,6 +369,7 @@ fun ReaderRoute(
         }
         flushPosition()
         panelOpen = false
+        surahPickerOpen = false
         onExit()
     }
 
@@ -616,9 +653,45 @@ fun ReaderRoute(
         }
     }
 
+    /**
+     * Open item 20: jump the main reader to a surah's ayah-1 start. Matches
+     * Choose Juz accounting (no skipped pages credited) and preserves the
+     * persistent resume mark. Main track only: surah 18 opens the main track
+     * at 18:1, never the Al-Kahf track.
+     */
+    fun jumpToSurah(surah: Int) {
+        if (track != ReaderTrack.MAIN || tourActiveState.value) return
+        if (surah !in 1..114) return
+        scope.launch {
+            val span = SurahPages.spans[surah - 1]
+            val script = stateRef.value.script
+            val asset = pageRepository.peek(script, span.firstPage)
+                ?: pageRepository.load(script, span.firstPage)
+                ?: return@launch
+            if (stateRef.value.script != script) return@launch
+            val start = resolveSurahStartFromComposed(surah, span.firstPage, asset.compose())
+            surahPickerOpen = false
+            panelOpen = false
+            persist(ReadingEngine.jumpTo(stateRef.value, start.page, start.logicalOffset))
+            scriptGeneration.intValue += 1
+            pageLayouts.clear()
+            trackingActive = false
+            restored = false
+            restoreTargetState.value = RestoreTarget(start.page, start.logicalOffset, null)
+            baselinePage = start.page
+            visiblePage = start.page
+            footerSurah = surah
+            pendingAnchor = null
+            statusNotice = null
+            scrollGestureBlocked = false
+            listState.scrollToItem(start.page - firstPage, 0)
+        }
+    }
+
     BackHandler {
         when {
             tourActiveState.value -> finishTour()
+            surahPickerOpen -> surahPickerOpen = false
             panelOpen -> closePanel()
             else -> exitReader()
         }
@@ -637,7 +710,10 @@ fun ReaderRoute(
         Column(Modifier.fillMaxSize()) {
             ReaderTopBar(
                 onHome = ::exitReader,
-                onDisplay = { panelOpen = true },
+                onDisplay = {
+                    surahPickerOpen = false
+                    panelOpen = true
+                },
                 readingMode = readingMode,
                 onReadingModeChange = { enabled ->
                     statusNotice = null
@@ -645,6 +721,7 @@ fun ReaderRoute(
                     persist(ReadingEngine.setReadingMode(stateRef.value, enabled))
                 },
                 onToggleBounds = { toggleBoundsState.value = it },
+                onDisplayBounds = { displayBoundsState.value = it },
             )
 
             val showKhatm = track == ReaderTrack.MAIN && liveState.khatmLatched && !tourActiveState.value
@@ -660,8 +737,10 @@ fun ReaderRoute(
             } else {
                 val activeScript = liveState.script
                 val activeGeneration = scriptGeneration.intValue
-                Spacer(Modifier.height(READER_VIEWPORT_TOP_INSET))
-                LazyColumn(
+                Box(Modifier.fillMaxWidth().weight(1f)) {
+                    Column(Modifier.fillMaxSize()) {
+                        Spacer(Modifier.height(READER_VIEWPORT_TOP_INSET))
+                        LazyColumn(
                     state = listState,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -791,6 +870,27 @@ fun ReaderRoute(
                             EndOfKahfFooter()
                         }
                     }
+                        }
+                    }
+                    // Passive Juz/track-local page-boundary rail (open item 18):
+                    // draw-only, never a touch target, inside the existing gutter.
+                    EdgeProgressRail(
+                        model = remember(stateTrack, visiblePage) {
+                            EdgeRailMath.forTrack(stateTrack, visiblePage)
+                        },
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .fillMaxHeight()
+                            .padding(
+                                top = READER_VIEWPORT_TOP_INSET + 10.dp,
+                                end = 6.dp,
+                                bottom = 10.dp,
+                            )
+                            .width(12.dp)
+                            .onGloballyPositioned {
+                                edgeRailBoundsState.value = it.boundsInRoot()
+                            },
+                    )
                 }
                 Box(
                     modifier = Modifier
@@ -814,7 +914,22 @@ fun ReaderRoute(
                         )
                     }
                 }
-                ReaderFooter(track = track, visiblePage = visiblePage, surahNumber = footerSurah)
+                ReaderFooter(
+                    track = track,
+                    visiblePage = visiblePage,
+                    surahNumber = footerSurah,
+                    onSurahBounds = { surahBoundsState.value = it },
+                    onSurahClick = if (track == ReaderTrack.MAIN) {
+                        {
+                            if (!tourActiveState.value) {
+                                panelOpen = false
+                                surahPickerOpen = true
+                            }
+                        }
+                    } else {
+                        null
+                    },
+                )
             }
         }
 
@@ -846,11 +961,25 @@ fun ReaderRoute(
             )
         }
 
+        if (surahPickerOpen && track == ReaderTrack.MAIN) {
+            SurahPickerSheet(
+                currentSurah = footerSurah.coerceIn(1, 114),
+                mushafFontFamily = mushafFontFamily(liveState.script, liveState.font),
+                onSelectSurah = ::jumpToSurah,
+                onDone = { surahPickerOpen = false },
+                onScrimClick = { surahPickerOpen = false },
+            )
+        }
+
         if (tourActiveState.value) {
             val step = tourStepState.value
             val cutout = when (step) {
                 TourStep.MODE_ON_HINT, TourStep.MARK_HINT -> contentBoundsState.value
                 TourStep.MODE_OFF_HINT -> toggleBoundsState.value
+                TourStep.EDGE_RAIL_HINT -> edgeRailBoundsState.value
+                TourStep.SURAH_PICKER_HINT -> surahBoundsState.value
+                TourStep.DISPLAY_HINT -> displayBoundsState.value
+                TourStep.STATUS_BARS_HINT -> null
                 TourStep.FINISH -> null
             }
             TourOverlay(
@@ -877,6 +1006,7 @@ private fun ReaderTopBar(
     readingMode: Boolean,
     onReadingModeChange: (Boolean) -> Unit,
     onToggleBounds: (Rect) -> Unit,
+    onDisplayBounds: (Rect) -> Unit = {},
 ) {
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(
@@ -909,6 +1039,9 @@ private fun ReaderTopBar(
                         onClick = onDisplay,
                         icon = { SunIcon(tint = it) },
                         tint = Tokens.TextPrimary,
+                        modifier = Modifier.onGloballyPositioned {
+                            onDisplayBounds(it.boundsInRoot())
+                        },
                     )
                 }
                 ReadingModeToggle(
@@ -945,6 +1078,9 @@ private fun ReaderTopBar(
                     onClick = onDisplay,
                     icon = { SunIcon(tint = it) },
                     tint = Tokens.TextPrimary,
+                    modifier = Modifier.onGloballyPositioned {
+                        onDisplayBounds(it.boundsInRoot())
+                    },
                 )
             }
         }
@@ -1228,6 +1364,7 @@ private fun PageBodyText(
                     val hit = findMarkerAtPoint(
                         layout = currentLayout,
                         markers = body.markers,
+                        sajdaSpans = body.sajdaSpans,
                         point = position,
                         tolerancePx = tolerancePx,
                     )
@@ -1294,6 +1431,22 @@ private fun buildSegmentText(
     track: ReadingTrack,
 ): AnnotatedString = buildAnnotatedString {
     append(body.displayText)
+    body.sajdaSpans.forEach { span ->
+        if (span.signEnd > span.signStart) {
+            addStyle(
+                SpanStyle(color = Tokens.TextSecondary),
+                span.signStart.coerceIn(0, body.displayText.length),
+                span.signEnd.coerceIn(0, body.displayText.length),
+            )
+        }
+        if (span.labelEnd > span.labelStart) {
+            addStyle(
+                SpanStyle(color = Tokens.TextSecondary),
+                span.labelStart.coerceIn(0, body.displayText.length),
+                span.labelEnd.coerceIn(0, body.displayText.length),
+            )
+        }
+    }
     if (mark == null || mark.track != track) return@buildAnnotatedString
     body.markers.forEach { marker ->
         if (marker.surah == mark.surah && marker.ayah == mark.ayah) {
@@ -1317,6 +1470,7 @@ private fun buildSegmentText(
 private fun findMarkerAtPoint(
     layout: TextLayoutResult,
     markers: List<DisplayMarkerSpan>,
+    sajdaSpans: List<DisplaySajdaSpan>,
     point: Offset,
     tolerancePx: Float,
 ): DisplayMarkerSpan? {
@@ -1324,8 +1478,9 @@ private fun findMarkerAtPoint(
     var bestDistance = Float.MAX_VALUE
     val length = layout.layoutInput.text.length
     for (marker in markers) {
-        val start = marker.start
-        val end = marker.end
+        val sajda = sajdaSpans.firstOrNull { it.surah == marker.surah && it.ayah == marker.ayah }
+        val start = if (sajda != null) minOf(marker.start, sajda.signStart) else marker.start
+        val end = if (sajda != null) maxOf(marker.end, sajda.labelEnd) else marker.end
         if (start < 0 || end <= start || start >= length) continue
         val startBox = layout.getBoundingBox(start)
         val endBox = layout.getBoundingBox((end - 1).coerceAtMost(length - 1).coerceAtLeast(start))
@@ -1443,6 +1598,8 @@ private fun ReaderFooter(
     track: ReaderTrack,
     visiblePage: Int,
     surahNumber: Int,
+    onSurahClick: (() -> Unit)? = null,
+    onSurahBounds: ((Rect) -> Unit)? = null,
 ) {
     val page = if (track == ReaderTrack.MAIN) {
         visiblePage.coerceIn(1, JuzPages.PAGE_COUNT)
@@ -1468,15 +1625,53 @@ private fun ReaderFooter(
                     .padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text(
-                    text = surah,
-                    color = Tokens.TextPrimary,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                if (onSurahClick != null) {
+                    // Visible tap-only target (open item 20): the surah name
+                    // opens the picker. No hidden gesture, no long-press.
+                    Pressable(
+                        onClick = onSurahClick,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .onGloballyPositioned {
+                                onSurahBounds?.invoke(it.boundsInRoot())
+                            }
+                            .semantics {
+                                contentDescription = "Surah $surah, open surah list"
+                            },
+                        shape = RoundedCornerShape(10.dp),
+                        restingColor = Color.Transparent,
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                        ) {
+                            Text(
+                                text = surah,
+                                color = Tokens.TextPrimary,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            ChevronDownIcon(tint = Tokens.TextSecondary)
+                        }
+                    }
+                } else {
+                    Text(
+                        text = surah,
+                        color = Tokens.TextPrimary,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 Spacer(Modifier.height(2.dp))
                 FooterFactsRow(
                     start = "Juz ${range.juz}",
@@ -1631,6 +1826,188 @@ private fun KhatmComplete(
             label = "Start a new cycle",
             onClick = onStartNewCycle,
         )
+    }
+}
+
+/**
+ * Passive edge progress rail (open item 18, chosen mock B): a hairline track
+ * with one tick per page boundary in the current Juz (or the Al-Kahf track)
+ * and a rounded celadon segment for the current page. Draw-only by design:
+ * no pointer input, no semantics, no height added, footer unchanged.
+ */
+@Composable
+private fun EdgeProgressRail(
+    model: EdgeRailModel,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier.clearAndSetSemantics { }) {
+        val trackWidth = 1.dp.toPx()
+        val tickLength = 4.dp.toPx()
+        val segmentWidth = 3.dp.toPx()
+        val trackX = size.width - trackWidth / 2f
+        drawLine(
+            color = Tokens.BorderSubtle,
+            start = Offset(trackX, 0f),
+            end = Offset(trackX, size.height),
+            strokeWidth = trackWidth,
+        )
+        model.tickFractions().forEach { fraction ->
+            val y = size.height * fraction
+            drawLine(
+                color = Tokens.BorderStrong,
+                start = Offset(trackX - tickLength, y),
+                end = Offset(trackX, y),
+                strokeWidth = trackWidth,
+            )
+        }
+        val segmentTop = size.height * model.segmentStartFraction
+        val segmentHeight = size.height * (model.segmentEndFraction - model.segmentStartFraction)
+        drawRoundRect(
+            color = Tokens.Accent,
+            topLeft = Offset(size.width - segmentWidth, segmentTop),
+            size = Size(segmentWidth, segmentHeight),
+            cornerRadius = CornerRadius(1.5.dp.toPx(), 1.5.dp.toPx()),
+        )
+    }
+}
+
+/** Bottom-sheet surah picker (open item 20): tap a row to jump to its ayah 1. */
+@Composable
+private fun SurahPickerSheet(
+    currentSurah: Int,
+    mushafFontFamily: FontFamily,
+    onSelectSurah: (Int) -> Unit,
+    onDone: () -> Unit,
+    onScrimClick: () -> Unit,
+) {
+    val sheetShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = (currentSurah - 1).coerceIn(0, 113),
+    )
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Tokens.Scrim)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onScrimClick,
+                ),
+        )
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .fillMaxHeight(0.85f)
+                .background(Tokens.SurfaceRaised, sheetShape)
+                .border(1.dp, Tokens.BorderSubtle, sheetShape)
+                .pointerInput(Unit) { detectTapGestures { } }
+                .semantics { contentDescription = "Go to surah" },
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = "Go to surah",
+                    color = Tokens.TextPrimary,
+                    fontSize = 20.sp,
+                    lineHeight = 26.sp,
+                    fontFamily = SerifFontFamily,
+                )
+                Pressable(
+                    onClick = onDone,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    restingColor = Color.Transparent,
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Done",
+                        color = Tokens.Accent,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                }
+            }
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = 20.dp),
+                contentPadding = PaddingValues(bottom = 16.dp),
+            ) {
+                items(SurahPages.spans.size, key = { SurahPages.spans[it].number }) { index ->
+                    val span = SurahPages.spans[index]
+                    val current = span.number == currentSurah
+                    Pressable(
+                        onClick = { onSelectSurah(span.number) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .semantics {
+                                selected = current
+                                contentDescription = if (current) {
+                                    "Surah ${span.number}, ${span.name}, current"
+                                } else {
+                                    "Surah ${span.number}, ${span.name}"
+                                }
+                            },
+                        shape = RoundedCornerShape(10.dp),
+                        restingColor = if (current) Tokens.AccentSoft else Color.Transparent,
+                        pressedColor = Tokens.Pressed,
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = span.number.toString(),
+                                color = Tokens.TextSecondary,
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp,
+                                modifier = Modifier.width(36.dp),
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = span.name,
+                                    color = if (current) Tokens.TextPrimary else Tokens.TextPrimary,
+                                    fontSize = 15.sp,
+                                    lineHeight = 20.sp,
+                                    fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
+                                )
+                                Text(
+                                    text = span.arabicName,
+                                    color = Tokens.TextSecondary,
+                                    fontSize = 16.sp,
+                                    lineHeight = 22.sp,
+                                    fontFamily = mushafFontFamily,
+                                )
+                            }
+                            if (current) {
+                                Text(
+                                    text = "Current",
+                                    color = Tokens.Accent,
+                                    fontSize = 13.sp,
+                                    lineHeight = 18.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(start = 12.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -44,12 +44,11 @@ data class PageAsset(
         const val SCHEMA_VERSION = 2
         private val ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩"
 
+        /** KFGQPC Hafs and KFGQPC Nastaleeq draw Arabic-Indic digits as medallions. */
         fun ayahMarker(ayah: Int): String =
-            "\uFD3F" + ayah.toString().map { ARABIC_DIGITS[it.digitToInt()] }.joinToString("") + "\uFD3E"
-
-        /** KFGQPC Nastaleeq renders Arabic-Indic digits as its ayah medallion. */
-        fun indopakAyahMarker(ayah: Int): String =
             ayah.toString().map { ARABIC_DIGITS[it.digitToInt()] }.joinToString("")
+
+        fun indopakAyahMarker(ayah: Int): String = ayahMarker(ayah)
 
         fun parse(raw: String, expectedScript: QuranScript): PageAsset {
             val root = Json.parseToJsonElement(raw).jsonObject

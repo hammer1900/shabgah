@@ -10,7 +10,8 @@ from bisect import bisect_right
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-TANZIL_SOURCE = REPO_ROOT / "tools" / "sources" / "tanzil" / "tanzil-uthmani-v1.1.txt"
+QPC_HAFS_SOURCE = REPO_ROOT / "tools" / "sources" / "qpc-hafs" / "qpc-hafs.json"
+QPC_HAFS_VERSION = "QUL qpc-hafs (2025-05-27)"
 QURANPEDIA_SOURCE = (
     REPO_ROOT
     / "tools"
@@ -34,19 +35,10 @@ JUZ_PAGES_KT = (
     / "domain"
     / "JuzPages.kt"
 )
-FONT_SOURCE = REPO_ROOT / "app" / "src" / "main" / "res" / "font" / "amiri_quran.ttf"
 KFGQPC_FONT_SOURCE = (
     REPO_ROOT / "app" / "src" / "main" / "res" / "font" / "kfgqpc_nastaleeq.otf"
 )
 MUSHAF_FONT_SOURCES = {
-    "Noto Naskh Arabic": REPO_ROOT
-    / "app"
-    / "src"
-    / "main"
-    / "res"
-    / "font"
-    / "noto_naskh_arabic.ttf",
-    "Amiri Quran": FONT_SOURCE,
     "Scheherazade New": REPO_ROOT
     / "app"
     / "src"
@@ -77,6 +69,7 @@ LICENSES_DIR = ASSETS_ROOT / "licenses"
 MANIFEST_PATH = QURAN_DIR / "manifest.json"
 CHECKSUMS_PATH = REPO_ROOT / "tools" / "sources" / "CHECKSUMS.sha256"
 FONTS_DIR = REPO_ROOT / "app" / "src" / "main" / "res" / "font"
+UTHMANIC_HAFS_FONT_SOURCE = FONTS_DIR / "uthmanic_hafs.ttf"
 
 ARABIC_INDIC_DIGITS = "٠١٢٣٤٥٦٧٨٩"
 MAX_LINE_SLOTS = 15
@@ -111,21 +104,14 @@ def arabic_digits(number: int) -> str:
     return "".join(ARABIC_INDIC_DIGITS[int(d)] for d in str(number))
 
 
-def ayah_marker_text(ayah: int) -> str:
-    # Typographic end marker, not part of the verbatim Tanzil text.
-    return "\uFD3F" + arabic_digits(ayah) + "\uFD3E"
-
-
 def indopak_marker_text(ayah: int) -> str:
-    # KFGQPC Nastaleeq renders Arabic-Indic digits as ayah medallions; the
-    # font does not contain U+FD3E/U+FD3F, and the source text contains no digits.
+    # KFGQPC Nastaleeq and KFGQPC Hafs render Arabic-Indic digits as compact
+    # ayah medallions; both source texts contain no standalone digits.
     return arabic_digits(ayah)
 
 
 def script_marker_text(script: str, ayah: int) -> str:
-    if script == "uthmani":
-        return ayah_marker_text(ayah)
-    if script == "indopak":
+    if script in ("uthmani", "indopak"):
         return indopak_marker_text(ayah)
     raise ValidationError(f"Unknown script: {script}")
 
@@ -140,42 +126,77 @@ def _is_forbidden_indopak_char(ch: str) -> bool:
     )
 
 
-def parse_tanzil(path: Path = TANZIL_SOURCE) -> dict[tuple[int, int], str]:
-    """Parse the pinned Tanzil Uthmani v1.1 file (surah|ayah|text lines)."""
+def _is_forbidden_uthmani_source_char(ch: str) -> bool:
+    cp = ord(ch)
+    return (
+        0x0660 <= cp <= 0x0669  # Arabic-Indic digits (markers are stripped)
+        or cp == 0x06DD  # Arabic end of ayah rosette (not used in our markers)
+        or cp in (0xFD3E, 0xFD3F)  # ornate parentheses (replaced by digit markers)
+        or 0xE000 <= cp <= 0xF8FF  # private use
+        or cp == 0x00A0  # internal NBSP separators are normalised to spaces
+    )
 
-    raw = path.read_text(encoding="utf-8")
-    notice = False
+
+def parse_qpc_hafs(path: Path = QPC_HAFS_SOURCE) -> dict[str, object]:
+    """Parse the pinned QUL QPC Hafs ayah-by-ayah JSON (Uthmani script).
+
+    The QUL ayah text carries a trailing separator (NBSP; one record uses a
+    plain space) plus Arabic-Indic ayah number; both are stripped. Internal NBSP separators after U+06DE are normalised to plain
+    spaces. No Quran letter or mark is changed.
+    """
+    try:
+        dump = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise ValidationError(f"Could not read QPC Hafs JSON: {exc}") from exc
+    if not isinstance(dump, dict) or len(dump) != AYAH_COUNT:
+        raise ValidationError(
+            f"Expected {AYAH_COUNT} QPC Hafs records, found {len(dump) if isinstance(dump, dict) else '?'}"
+        )
     ayat: dict[tuple[int, int], str] = {}
     surah_counts: dict[int, int] = {}
     last_ayah_for_surah: dict[int, int] = {}
-    for line in raw.splitlines():
-        if line.startswith("#"):
-            if "Tanzil Quran Text" in line or "PLEASE DO NOT REMOVE" in line:
-                notice = True
-            continue
-        if not line:
-            continue
-        match = re.match(r"^(\d+)\|(\d+)\|(.*)$", line)
+    ids: list[int] = []
+    for key, row in dump.items():
+        if not isinstance(row, dict):
+            raise ValidationError(f"QPC Hafs row {key!r} is not an object")
+        if row.get("verse_key") != key:
+            raise ValidationError(f"QPC Hafs verse_key mismatch at {key!r}")
+        match = re.fullmatch(r"(\d+):(\d+)", str(key))
         if not match:
-            raise ValidationError(f"Unexpected Tanzil line: {line[:60]!r}")
-        surah, ayah, text = int(match.group(1)), int(match.group(2)), match.group(3)
-        if not text or text != " ".join(text.split()):
-            raise ValidationError(
-                f"Tanzil text is empty or has non-single-space whitespace at {surah}:{ayah}"
-            )
+            raise ValidationError(f"Unexpected QPC Hafs key {key!r}")
+        surah, ayah = int(match.group(1)), int(match.group(2))
+        if row.get("surah") != surah or row.get("ayah") != ayah:
+            raise ValidationError(f"QPC Hafs surah/ayah mismatch at {key!r}")
+        if isinstance(row.get("id"), int):
+            ids.append(row["id"])
+        text = row.get("text")
+        if not isinstance(text, str) or not text:
+            raise ValidationError(f"QPC Hafs text missing at {key!r}")
+        marker_match = re.fullmatch(r"(.*)[\u00a0 ]([\u0660-\u0669]+)", text, re.S)
+        if not marker_match:
+            raise ValidationError(f"QPC Hafs text lacks NBSP+digit marker at {key!r}")
+        body, marker = marker_match.group(1), marker_match.group(2)
+        if marker != arabic_digits(ayah):
+            raise ValidationError(f"QPC Hafs marker {marker!r} does not match {key!r}")
+        body = body.replace("\u00a0", " ")
+        if not body or body != " ".join(body.split()):
+            raise ValidationError(f"QPC Hafs text has irregular whitespace at {key!r}")
+        for ch in body:
+            if _is_forbidden_uthmani_source_char(ch):
+                raise ValidationError(
+                    f"Forbidden character U+{ord(ch):04X} in QPC Hafs source at {key!r}"
+                )
         previous = last_ayah_for_surah.get(surah, 0)
         if ayah != previous + 1:
             raise ValidationError(
-                f"Non-contiguous ayah numbering at {surah}:{ayah}, previous {previous}"
+                f"Non-contiguous ayah numbering at {key!r}, previous {previous}"
             )
         last_ayah_for_surah[surah] = ayah
         surah_counts[surah] = surah_counts.get(surah, 0) + 1
-        if (surah, ayah) in ayat:
-            raise ValidationError(f"Duplicate ayah {surah}:{ayah}")
-        ayat[(surah, ayah)] = text
+        ayat[(surah, ayah)] = body
 
-    if not notice:
-        raise ValidationError("Tanzil copyright/terms block is missing")
+    if ids != list(range(1, AYAH_COUNT + 1)):
+        raise ValidationError("QPC Hafs id sequence is not 1..6236")
     if len(ayat) != AYAH_COUNT:
         raise ValidationError(f"Expected {AYAH_COUNT} ayat, found {len(ayat)}")
     if len(surah_counts) != SURAH_COUNT or sorted(surah_counts) != list(
@@ -184,7 +205,37 @@ def parse_tanzil(path: Path = TANZIL_SOURCE) -> dict[tuple[int, int], str]:
         raise ValidationError("Expected surahs 1..114")
     if sum(surah_counts.values()) != AYAH_COUNT:
         raise ValidationError("Surah ayah counts do not sum to 6236")
-    return ayat
+
+    basmalah = ayat[(1, 1)]
+    if not basmalah or any(_is_forbidden_uthmani_source_char(c) for c in basmalah):
+        raise ValidationError("Invalid QPC Hafs basmalah in 1:1")
+    for surah in range(2, SURAH_COUNT + 1):
+        first = ayat[(surah, 1)]
+        if surah != 9 and first.startswith(basmalah):
+            raise ValidationError(f"QPC Hafs {surah}:1 already starts with basmalah")
+    if basmalah not in ayat[(27, 30)]:
+        raise ValidationError("QPC Hafs 27:30 is missing its in-text basmalah")
+    sajda = sum(text.count("\u06E9") for text in ayat.values())
+    if sajda != 15:
+        raise ValidationError(f"Expected 15 QPC Hafs sajda signs, found {sajda}")
+    return {
+        "ayat": ayat,
+        "basmalah": basmalah,
+        "version": QPC_HAFS_VERSION,
+    }
+
+
+def effective_qpc_hafs_ayat(parsed: dict[str, object]) -> dict[tuple[int, int], str]:
+    """QPC Hafs ayat with the documented basmalah prefix for surahs 2..114 except 9."""
+    source = parsed["ayat"]
+    assert isinstance(source, dict)
+    basmalah = str(parsed["basmalah"])
+    effective: dict[tuple[int, int], str] = {}
+    for (surah, ayah), text in source.items():
+        if ayah == 1 and surah not in (1, 9):
+            text = basmalah + " " + text
+        effective[(surah, ayah)] = text
+    return effective
 
 
 def parse_quranpedia(path: Path = QURANPEDIA_SOURCE) -> dict[str, object]:
@@ -428,7 +479,8 @@ def validate_source_invariants() -> tuple[
     dict[str, object],
     list[tuple[int, int, int]],
 ]:
-    ayat = parse_tanzil()
+    qpc_parsed = parse_qpc_hafs()
+    ayat = effective_qpc_hafs_ayat(qpc_parsed)
     meta = parse_quran_meta()
     ranges = parse_juz_pages_kt()
     pages = page_ayat(meta)

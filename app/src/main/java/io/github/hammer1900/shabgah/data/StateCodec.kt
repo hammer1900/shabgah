@@ -81,24 +81,26 @@ object StateCodec {
                 throw CorruptStateException("Unsupported state version $version")
             }
             val legacy = version < 2
+            val script = if (version >= 3) {
+                val name = root["script"]?.jsonPrimitive?.contentOrNullSafe()
+                QuranScript.fromName(name)
+                    ?: throw CorruptStateException("Missing or unknown state script: $name")
+            } else {
+                // v1/v2 only had Uthmani text; the migration opens the default Indo-Pak script.
+                QuranScript.INDOPAK
+            }
+            // v4 Uthmani offsets are into Tanzil page text; v5 switches Uthmani
+            // to QPC Hafs text and resets those offsets to the saved page top.
+            // Indo-Pak offsets (unchanged Quranpedia text) and EndMark survive.
+            val resetUthmaniOffsets = version < 5 && script == QuranScript.UTHMANI
+            val keepOffsets = version >= 3 && !resetUthmaniOffsets
             val place = Place(
                 page = root.getValue("placePage").jsonPrimitive.int,
-                // v1 had no offsets; v2 offsets are into Uthmani text and the
-                // v2 -> v3 migration switches to Indo-Pak, so both offsets reset.
-                // v3+ offsets are script-tagged composed text offsets and survive v4.
-                offset = if (version >= 3) {
-                    root.getValue("placeOffset").jsonPrimitive.int
-                } else {
-                    0
-                },
+                offset = if (keepOffsets) root.getValue("placeOffset").jsonPrimitive.int else 0,
             )
             val alKahf = Place(
                 page = root.getValue("alKahfPage").jsonPrimitive.int,
-                offset = if (version >= 3) {
-                    root.getValue("alKahfOffset").jsonPrimitive.int
-                } else {
-                    0
-                },
+                offset = if (keepOffsets) root.getValue("alKahfOffset").jsonPrimitive.int else 0,
             )
             val bits = PageBitset.fromHex(root.getValue("completedPagesHex").jsonPrimitive.content)
             val latched = root.getValue("khatmLatched").jsonPrimitive.content.toBooleanStrict()
@@ -107,14 +109,6 @@ object StateCodec {
                 MushafFont.fromName(root["font"]?.jsonPrimitive?.contentOrNullSafe())
             } else {
                 MushafFont.DEFAULT
-            }
-            val script = if (version >= 3) {
-                val name = root["script"]?.jsonPrimitive?.contentOrNullSafe()
-                QuranScript.fromName(name)
-                    ?: throw CorruptStateException("Missing or unknown state script: $name")
-            } else {
-                // v1/v2 only had Uthmani text; the migration opens the default Indo-Pak script.
-                QuranScript.INDOPAK
             }
             val plan = KhatmPlan.valueOf(root.getValue("plan").jsonPrimitive.content)
             val planStartNight = root["planStartNight"]?.takeUnless { it is JsonNull }?.jsonPrimitive?.content

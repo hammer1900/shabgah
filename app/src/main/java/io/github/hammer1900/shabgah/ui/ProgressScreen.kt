@@ -59,7 +59,7 @@ fun ProgressScreen(
                 SectionLabel("Tonight")
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "${summary.tonightPages} pages",
+                    text = if (summary.tonightPages == 1) "1 page" else "${summary.tonightPages} pages",
                     color = Tokens.TextPrimary,
                     fontSize = 32.sp,
                     lineHeight = 38.sp,
@@ -147,7 +147,11 @@ fun ProgressScreen(
                     if (plan.pagesPerNight != null) {
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "About ${plan.pagesPerNight} pages a night to finish on plan",
+                            text = if (plan.pagesPerNight == 1) {
+                                "About 1 page a night to finish on plan"
+                            } else {
+                                "About ${plan.pagesPerNight} pages a night to finish on plan"
+                            },
                             color = Tokens.TextSecondary,
                             fontSize = 14.sp,
                             lineHeight = 20.sp,

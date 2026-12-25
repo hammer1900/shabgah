@@ -48,14 +48,16 @@ fun LicencesScreen(
                 modifier = Modifier.padding(horizontal = 24.dp),
             ) {
                 LicenceSection(
-                    title = "Tanzil Quran Text (Uthmani)",
+                    title = "QPC Hafs Quran Script (Uthmani)",
                     lines = listOf(
-                        "Copyright (C) 2007-2026 Tanzil Project",
-                        "Creative Commons Attribution 3.0. Used verbatim; Shabgah adds only ayah markers.",
+                        "Copyright (c) 2010 King Fahd Glorious Quran Printing Complex. KFGQPC font licence.",
+                        "Used verbatim; Shabgah adds only its basmalah prefix and own ayah markers.",
                     ),
                 )
                 Spacer(Modifier.height(4.dp))
-                LinkText("https://tanzil.net/") { uriHandler.openUri("https://tanzil.net/") }
+                LinkText("https://qul.tarteel.ai/resources/quran-script/qpc-hafs-script-ayah-by-ayah") {
+                    uriHandler.openUri("https://qul.tarteel.ai/resources/quran-script/qpc-hafs-script-ayah-by-ayah")
+                }
 
                 Spacer(Modifier.height(18.dp))
                 LicenceSection(
@@ -84,7 +86,8 @@ fun LicencesScreen(
                     title = "Arabic fonts",
                     lines = listOf(
                         "KFGQPC Nastaleeq — Copyright (c) 2010 King Fahd Glorious Quran Printing Complex. Embedded EULA included with this app.",
-                        "Noto Naskh Arabic, Amiri Quran, Scheherazade New — SIL Open Font License 1.1.",
+                        "KFGQPC Hafs (Uthmani) — Copyright (c) 2010 King Fahd Glorious Quran Printing Complex. Embedded EULA included with this app.",
+                        "Scheherazade New — SIL Open Font License 1.1.",
                         "Literata, Source Sans 3 — SIL Open Font License 1.1.",
                     ),
                 )

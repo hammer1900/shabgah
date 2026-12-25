@@ -36,9 +36,11 @@ import androidx.compose.ui.unit.sp
 import io.github.hammer1900.shabgah.domain.TourStep
 
 /**
- * Calm one-time coach-mark card over the real reader. Only the cutout region
+ * Calm one-time coach-mark cards over the real reader. Only the cutout region
  * passes touches through to the actual control; the four scrim regions consume
- * pointers. Skip is always available; no animation, pulse or timer.
+ * pointers. Skip is always available; no animation, pulse or timer. Steps
+ * teach Reading mode, the resume mark, the edge rail, the surah picker,
+ * Display options, and the hidden system bars.
  */
 @Composable
 fun TourOverlay(
@@ -141,13 +143,21 @@ fun TourOverlay(
 
 private fun tourMessage(step: TourStep): String = when (step) {
     TourStep.MODE_ON_HINT ->
-        "Reading mode is on. No fling, and long swipes are ignored — on purpose. Try a short drag."
+        "Reading mode is on — Continue opens this way too. No fling, and long swipes are ignored — on purpose. Try a short drag."
     TourStep.MARK_HINT ->
         "Press and hold an ayah number to mark where you'll resume."
     TourStep.MODE_OFF_HINT ->
         "Marking a verse turns Reading mode off automatically."
+    TourStep.EDGE_RAIL_HINT ->
+        "The thin line at the right edge is your page guide for this Juz (Al-Kahf: its 12 pages). Each tick is a page boundary; the celadon segment is the page you're on. It never responds to touches."
+    TourStep.SURAH_PICKER_HINT ->
+        "Tap the surah name at the bottom to jump to any surah. Jumping doesn't count skipped pages, and your resume mark stays put."
+    TourStep.DISPLAY_HINT ->
+        "Tap Display to adjust the Dimmer, text size, script (Indo-Pak or Uthmani), and Arabic font."
+    TourStep.STATUS_BARS_HINT ->
+        "While you're reading, the status and navigation bars hide for a quiet screen. Swipe from the top to peek; leaving the reader brings them back."
     TourStep.FINISH ->
-        "Practice only — your place and mark are unchanged. Without a mark, Continue opens your last saved place. A mark pins Continue to that ayah until you replace or clear it."
+        "Practice only — your place and mark are unchanged. Without a mark, Continue opens your last saved place, with Reading mode on. A mark pins Continue to that ayah until you replace or clear it."
 }
 
 @Composable

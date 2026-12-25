@@ -29,6 +29,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import io.github.hammer1900.shabgah.domain.AlKahfEngine
 import io.github.hammer1900.shabgah.domain.AppState
+import io.github.hammer1900.shabgah.domain.ContinueEntryDecision
 import io.github.hammer1900.shabgah.domain.JuzPages
 import io.github.hammer1900.shabgah.domain.MotionPolicy
 import io.github.hammer1900.shabgah.domain.TourPolicy
@@ -58,6 +59,7 @@ class MainActivity : ComponentActivity() {
                 var screenName by rememberSaveable { mutableStateOf(AppScreen.HOME.name) }
                 var readerPage by rememberSaveable { mutableIntStateOf(-1) }
                 var guideRequested by rememberSaveable { mutableStateOf(false) }
+                var forceReadingModeOn by rememberSaveable { mutableStateOf(false) }
                 val state = stateFlow
                 val screen = BackNavigationPolicy.restore(screenName)
 
@@ -132,9 +134,21 @@ class MainActivity : ComponentActivity() {
                             state = state,
                             pageRepository = app.pageRepository,
                             onOpenReader = {
-                                guideRequested = TourPolicy.shouldStartOnContinue(tourSeen)
-                                readerPage = -1
-                                screenName = AppScreen.READER.name
+                                when (TourPolicy.continueEntryDecision(tourSeen)) {
+                                    ContinueEntryDecision.WAIT -> Unit
+                                    ContinueEntryDecision.START_TOUR -> {
+                                        guideRequested = true
+                                        forceReadingModeOn = false
+                                        readerPage = -1
+                                        screenName = AppScreen.READER.name
+                                    }
+                                    ContinueEntryDecision.OPEN_READING_MODE_ON -> {
+                                        guideRequested = false
+                                        forceReadingModeOn = true
+                                        readerPage = -1
+                                        screenName = AppScreen.READER.name
+                                    }
+                                }
                             },
                             onChooseJuz = { screenName = AppScreen.CHOOSE_JUZ.name },
                             onAlKahf = { screenName = AppScreen.AL_KAHF.name },
@@ -159,6 +173,8 @@ class MainActivity : ComponentActivity() {
                                 },
                                 preferEndMark = readerPage !in 1..JuzPages.PAGE_COUNT,
                                 startTourOnOpen = guideRequested,
+                                forceReadingModeOn = forceReadingModeOn,
+                                onForceReadingModeConsumed = { forceReadingModeOn = false },
                                 onTourStarted = { guideRequested = false },
                                 onTourSeen = app.repository::markTourSeen,
                             )
@@ -179,6 +195,7 @@ class MainActivity : ComponentActivity() {
                             state = state,
                             onHome = { screenName = AppScreen.HOME.name },
                             onSelectJuz = { juz ->
+                                forceReadingModeOn = false
                                 readerPage = JuzPages.range(juz).firstPage
                                 screenName = AppScreen.READER.name
                             },
@@ -194,6 +211,7 @@ class MainActivity : ComponentActivity() {
                             onHome = { screenName = AppScreen.HOME.name },
                             onHowToUse = {
                                 guideRequested = true
+                                forceReadingModeOn = false
                                 readerPage = -1
                                 screenName = AppScreen.READER.name
                             },

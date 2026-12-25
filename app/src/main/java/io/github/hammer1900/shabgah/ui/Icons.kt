@@ -398,6 +398,32 @@ fun ChatBubbleIcon(
     }
 }
 
+/** Small downward chevron: the reader footer surah name opens the surah picker. */
+@Composable
+fun ChevronDownIcon(
+    tint: Color = Tokens.TextSecondary,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier.size(20.dp)) {
+        val w = size.width
+        val h = size.height
+        val path = Path().apply {
+            moveTo(w * 0.28f, h * 0.4f)
+            lineTo(w * 0.5f, h * 0.62f)
+            lineTo(w * 0.72f, h * 0.4f)
+        }
+        drawPath(
+            path = path,
+            color = tint,
+            style = Stroke(
+                width = 1.7.dp.toPx(),
+                cap = StrokeCap.Round,
+                join = StrokeJoin.Round,
+            ),
+        )
+    }
+}
+
 /**
  * Quiet "opens externally" arrow in the same 20dp box as ThinArrowIcon:
  * a partial outline box with an arrow leaving its top-right corner.

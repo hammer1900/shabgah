@@ -18,7 +18,7 @@ import org.junit.Test
 
 class StateCodecTest {
     @Test
-    fun `state codec round trips schema v4 state for both scripts`() {
+    fun `state codec round trips schema v5 state for both scripts`() {
         val state = AppState(
             place = Place(70, 1234),
             alKahfPlace = Place(295, 42),
@@ -100,11 +100,11 @@ class StateCodecTest {
             }
         """.trimIndent()
         val decoded = StateCodec.decode(legacy)
-        assertEquals(4, decoded.schemaVersion)
+        assertEquals(5, decoded.schemaVersion)
         assertEquals(QuranScript.UTHMANI, decoded.script)
-        assertEquals(Place(70, 1234), decoded.place)
-        assertEquals(Place(295, 42), decoded.alKahfPlace)
-        assertEquals(MushafFont.AMIRI_QURAN, decoded.font)
+        assertEquals(Place(70, 0), decoded.place)
+        assertEquals(Place(295, 0), decoded.alKahfPlace)
+        assertEquals(MushafFont.KFGQPC_HAFS, decoded.font)
         assertFalse(decoded.readingMode)
         assertEquals(null, decoded.endMark)
     }
@@ -160,7 +160,7 @@ class StateCodecTest {
             StateCodec.decode(unknown)
         }
         val badFont = StateCodec.encode(AppState())
-            .replace("\"font\":\"NOTO_NASKH\"", "\"font\":\"FUTURE_FONT\"")
+            .replace("\"font\":\"KFGQPC_HAFS\"", "\"font\":\"FUTURE_FONT\"")
         assertEquals(MushafFont.DEFAULT, StateCodec.decode(badFont).font)
     }
 
@@ -190,6 +190,60 @@ class StateCodecTest {
         assertEquals(2, decoded.completedPages.count)
         assertEquals(28, decoded.textSizeSp)
         assertEquals(NightCounts(2, 12), decoded.nights["2026-12-15"])
+    }
+
+    @Test
+    fun `schema v4 uthmani offsets reset to page top and indopak offsets survive`() {
+        val base = """
+            {
+              "schemaVersion": 4,
+              "placePage": 70,
+              "placeOffset": 1234,
+              "alKahfPage": 295,
+              "alKahfOffset": 42,
+              "completedPagesHex": "${PageBitset.ofPages(listOf(1, 62, 70)).toHex()}",
+              "khatmLatched": false,
+              "textSizeSp": 28,
+              "font": "AMIRI_QURAN",
+              "script": "SCRIPT",
+              "plan": "THIRTY_NIGHTS",
+              "planStartNight": "2026-12-04",
+              "nights": {"2026-12-15": {"pages": 2, "ayat": 12}},
+              "readingMode": true,
+              "endMark": {"track": "MAIN", "page": 70, "surah": 4, "ayah": 13}
+            }
+        """.trimIndent()
+        val uthmani = StateCodec.decode(base.replace("SCRIPT", "UTHMANI"))
+        assertEquals(5, uthmani.schemaVersion)
+        assertEquals(Place(70, 0), uthmani.place)
+        assertEquals(Place(295, 0), uthmani.alKahfPlace)
+        assertEquals(MushafFont.KFGQPC_HAFS, uthmani.font)
+        assertEquals(EndMark(ReadingTrack.MAIN, 70, 4, 13), uthmani.endMark)
+        assertTrue(uthmani.readingMode)
+
+        val indopak = StateCodec.decode(base.replace("SCRIPT", "INDOPAK"))
+        assertEquals(5, indopak.schemaVersion)
+        assertEquals(Place(70, 1234), indopak.place)
+        assertEquals(Place(295, 42), indopak.alKahfPlace)
+        assertEquals(MushafFont.KFGQPC_HAFS, indopak.font)
+    }
+
+    @Test
+    fun `saved noto naskh preference falls back to kfgqpc hafs`() {
+        val raw = StateCodec.encode(
+            AppState(
+                place = Place(70, 1234),
+                font = MushafFont.SCHEHERAZADE,
+                script = QuranScript.UTHMANI,
+                endMark = EndMark(ReadingTrack.MAIN, 70, 4, 13),
+            ),
+        ).replace("\"font\":\"SCHEHERAZADE\"", "\"font\":\"NOTO_NASKH\"")
+        val decoded = StateCodec.decode(raw)
+        assertEquals(5, decoded.schemaVersion)
+        assertEquals(MushafFont.KFGQPC_HAFS, decoded.font)
+        assertEquals(Place(70, 1234), decoded.place)
+        assertEquals(EndMark(ReadingTrack.MAIN, 70, 4, 13), decoded.endMark)
+        assertTrue(StateCodec.encode(decoded).contains("\"font\":\"KFGQPC_HAFS\""))
     }
 
     @Test
@@ -223,15 +277,15 @@ class StateCodecTest {
     fun `text size decodes clamped and unknown font falls back`() {
         val raw = StateCodec.encode(AppState(textSizeSp = 30))
             .replace("\"textSizeSp\":30", "\"textSizeSp\":999")
-            .replace("\"font\":\"NOTO_NASKH\"", "\"font\":\"FUTURE_FONT\"")
+            .replace("\"font\":\"KFGQPC_HAFS\"", "\"font\":\"FUTURE_FONT\"")
         val decoded = StateCodec.decode(raw)
         assertEquals(TextSize.MAX_SP, decoded.textSizeSp)
         assertEquals(MushafFont.DEFAULT, decoded.font)
     }
 
     @Test
-    fun `page asset marker uses arabic digits and ornate parentheses`() {
-        assertEquals("\uFD3F١٢٣\uFD3E", PageAsset.ayahMarker(123))
+    fun `page asset marker uses bare arabic digits for both scripts`() {
+        assertEquals("١٢٣", PageAsset.ayahMarker(123))
     }
 
     @Test

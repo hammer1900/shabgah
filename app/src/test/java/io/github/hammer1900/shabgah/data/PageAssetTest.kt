@@ -26,7 +26,7 @@ class PageAssetTest {
             val asset = PageAsset.parse(assetFile(script, 1).readText(), script)
             val basmalah = asset.basmalah()
             assertNotNull("$script page 1 basmalah", basmalah)
-            assertTrue(basmalah!!.startsWith("بِسْمِ "))
+            assertTrue(basmalah!!.startsWith("بِس"))
             assertTrue(basmalah.length < 64)
         }
     }

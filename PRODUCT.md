@@ -51,7 +51,7 @@ A single-purpose night reader: true-black OLED ground, naturally reflowed Arabic
 ## Evidence on Hand
 
 - Verified Quran page assets for both scripts under app/src/main/assets/quran/{indopak,uthmani}/pages/, manifest schema 2, bundled licences under assets/licenses/.
-- Bundled fonts: kfgqpc_nastaleeq.otf (Indo-Pak default), noto_naskh_arabic, amiri_quran, scheherazade_new (Uthmani), literata + source_sans_3 (UI) under app/src/main/res/font/.
+- Bundled fonts: kfgqpc_nastaleeq.otf (Indo-Pak default), uthmanic_hafs (Uthmani default), scheherazade_new (Uthmani), literata + source_sans_3 (UI) under app/src/main/res/font/.
 - Real reference device connected via adb (TECNO Spark 20 Pro, Android 13); emulator AVDs cs30/cs35 exist (screenshots from ATD images are black).
 - 29 JVM tests and offline asset validator; no user testimonials, analytics or other invented evidence exist.
 

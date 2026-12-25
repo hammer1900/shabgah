@@ -44,28 +44,33 @@ before saying there is no device.
   `SupportLinks`, minimal `Licences` screen replacing rich credits), Progress
   Quiet Ledger report with no utility footer, and a
   one-time practice-only contextual hands-on tour on first Continue from Home
-  on a fresh install (4 cards with practice Reading mode On, Skip/Next, About
-  `How to use` replay; later Reading mode On does not trigger), with the
+  on a fresh install (8 cards: practice Reading mode On/default Continue,
+  resume mark, edge rail, surah picker, Display options, hidden bars;
+  Skip/Next, About `How to use` replay; later Reading mode On does not
+  trigger), with the
   graphite/ivory/celadon palette. **2026-12-19 basmalah opener + ayah spacing:**
   every surah opening (2–114 except 9) in both scripts shows a separate
   centered unnumbered opener rendered from the verified source prefix
   (`PagePresentation.kt`; page-top 0, mid-page 8dp above, 4dp below, divider
-  then opener then body; Uthmani 95/97 retain their verified extra shadda;
-  Al-Fatiha 1:1 numbered, surah 9 none, 27:30 untouched); display spacing
+  then opener then body; Al-Fatiha 1:1 numbered, surah 9 none, 27:30
+  untouched); display spacing
   around ayah markers is tightened (no space before, one stored space after
-  kept as a line-break opportunity) while frozen logical text/offsets/schema
-  v4 are unchanged;
+  kept as a line-break opportunity) while frozen logical text/offsets stay
+  frozen (state schema v5 after the 2026-12-25 QPC Hafs Uthmani migration);
   Al-Kahf p293 uses the same generic pipeline/clip and main p293 shows
   Al-Isra tail → opener → 18:1. **Indo-Pak is the fresh default:** pinned
   Quranpedia Hafs Nastaliq dump (version 2026-12-16) + unmodified KFGQPC
-  Nastaleeq font; Uthmani keeps Tanzil v1.1 + Noto/Amiri/Scheherazade. Both
-  scripts share the 604-page Madani mapping; page JSON schema 2 under
-  `assets/quran/{uthmani,indopak}/pages`, manifest schema 2, state schema
-  **v4** (unchanged; readingMode/endMark; v1–v3 migrate with
-  readingMode=false/endMark=null, v1/v2 offsets reset to 0, v3 offsets kept).
-  Offline pipeline validated; **72 JVM tests pass**; APK has no INTERNET and
-  its `res/font/kfgqpc_nastaleeq.otf` entry hash equals the pinned source
-  (unmodified EULA compliance). Emulator API 30/35 smoke tests done; TECNO
+  Nastaleeq font; Uthmani uses pinned QUL QPC Hafs text + KFGQPC Hafs
+  (default) / Scheherazade New, with bare Arabic-Indic digit
+  markers (KFGQPC Hafs medallions). Both scripts share the 604-page Madani
+  mapping; page JSON schema 2 under `assets/quran/{uthmani,indopak}/pages`,
+  manifest schema 2, state schema **v5** (v1–v4 migrate; v3/v4 Uthmani
+  offsets reset to saved page top for the QPC text switch; Indo-Pak offsets
+  and EndMark survive; legacy Amiri Quran / Noto Naskh preferences fall back
+  to KFGQPC Hafs).
+  Offline pipeline validated; **79 JVM tests pass**; APK has no INTERNET and
+  bundled KFGQPC font entry hashes equal pinned sources (unmodified EULA
+  compliance). Emulator API 30/35 smoke tests done; TECNO
   on-device pass checked migration/script switch/scrolling/Al-Kahf 30sp &
   44sp/landscape sheet (pinned header fix). Remaining manual/TECNO dark-room
   checks: new top-bar toggle, overlay Dimmer extremes (content dims, LCD
@@ -148,9 +153,9 @@ before saying there is no device.
   GitHub release automatically (no store action needed). Remaining work:
   1) TECNO/manual dark-room acceptance items still open (dimmer adaptive/LCD,
   transitions/reduced motion, Witr glyphs, About/Licences/feedback, Al-Kahf/
-  basmalah pages, all Arabic faces/sizes, process death). 2) Uthmani crispness
-  (KFGQPC Uthmanic Hafs Unicode font + typography tuning; EULA allows
-  unmodified redistribution + credit; QF account active, no app created).
+  basmalah pages, all Arabic faces/sizes, process death). 2) Uthmani
+  typography tuning (KFGQPC Hafs v2.2 bundled; EULA allows unmodified
+  redistribution + credit; QF account active, no app created).
   3) Non-Witr duas/Duas index pending verified texts. Final logo (Concept 3)
   approved and mipmaps updated. See `docs/state.md`.
 - Target design: four destinations (Home, Reader, Choose Juz, Progress);
@@ -163,7 +168,8 @@ before saying there is no device.
   Witr one tap from Home. Detail and open items:
   [`docs/state.md`](docs/state.md).
 - Grill policy (per `../AGENTS.md`): no local grill agents. Two web-only
-  grillers — Qwen (domain/UX/scope) and DeepSeek (build/Android mechanics).
+  grillers — Claude (build/Android mechanics) and DeepSeek or Qwen
+  (domain/UX/scope).
   Run only when the user explicitly asks; prompts dropped in chat.
 
 ## Build and verify
@@ -299,7 +305,7 @@ before saying there is no device.
   from `PagePresentation.surahNumberAtOffset` at the top-line logical anchor.
 - `.../domain/ReadingTypes.kt` — Place (page + character offset), ReadingTrack,
   EndMark (canonical track/page/surah/ayah), QuranScript (INDOPAK default /
-  UTHMANI), MushafFont (Uthmani), PageBitset (604-bit), AppState schema v4
+  UTHMANI), MushafFont (Uthmani), PageBitset (604-bit), AppState schema v5
   (readingMode/endMark), TextSize bounds, night key.
 - `.../domain/ReadingEngine.kt` — position save/jump, sequential page/ayah
   completion, khatm latch/new cycle, reading mode toggle, persistent resume
@@ -332,9 +338,10 @@ before saying there is no device.
 - `.../data/PageAsset.kt`, `PageRepository.kt` — per-script lazy page JSON
   loading/cache (schema 2, script-tagged, script-specific markers);
   `PageAsset.basmalah()` extracts the verified 1:1 line from page 1 for Home.
-- `.../data/StateCodec.kt`, `ShabgahRepository.kt` — schema v4 JSON blob codec
-  (v1/v2 -> Indo-Pak, offsets reset; v3 offsets kept; v3->v4 defaults
-  readingMode false/endMark null; strict script/track; corrupt backup;
+- `.../data/StateCodec.kt`, `ShabgahRepository.kt` — schema v5 JSON blob codec
+  (v1/v2 -> Indo-Pak, offsets reset; v3 offsets kept except Uthmani reset in
+  v5 QPC swap; v3->v4 readingMode false/endMark null; v4->v5 Uthmani offsets
+  reset on same page, legacy Amiri -> KFGQPC Hafs; strict script/track; corrupt backup;
   newer-version refusal) and DataStore persistence.
 - `.../reader/ReaderScreen.kt` — continuous `LazyColumn` reader for Quran/Al-Kahf (quiet top-bar Reading mode toggle; overlay Dimmer; generic surah opener/ordered block rendering with premeasured heights; Al-Kahf p293 clip; On-gated persistent resume mark visible both modes via marker highlight (no status line); distance-only guard),
   saved logical-offset restore + mark-target resume keeping mark, scroll counting,
@@ -372,11 +379,11 @@ before saying there is no device.
   generated page assets (schema 2; line breaks metadata only);
   `assets/quran/manifest.json` schema 2; `assets/licenses/`.
 - `app/src/main/res/font/` — `kfgqpc_nastaleeq.otf` (Indo-Pak default,
-  unmodified KFGQPC), `noto_naskh_arabic.ttf`, `amiri_quran.ttf`,
-  `scheherazade_new.ttf` (Uthmani), `literata.ttf`, `source_sans_3.ttf`.
+  unmodified KFGQPC), `uthmanic_hafs.ttf` (Uthmani default), `scheherazade_new.ttf`
+  (Uthmani), `literata.ttf`, `source_sans_3.ttf`.
 - `tools/build_quran_assets.py`, `tools/validate_quran_assets.py`,
   `tools/quran_common.py`, `tools/sources/` — dual-script data pipeline, pinned
-  sources (Tanzil, Quranpedia, quran-meta), checksums and `SOURCES.md`.
+  sources (QPC Hafs, Quranpedia, quran-meta), checksums and `SOURCES.md`.
 - `app/src/main/res/mipmap-*` — final Concept 3 launcher icon PNGs (36–192px,
   full-bleed night background); source files in `docs/brand/`.
 - `docs/state.md` — resumption point and open items.
@@ -521,11 +528,10 @@ before saying there is no device.
   khatm, plan and Al-Kahf pages. Fresh state and v1/v2 migration are Indo-Pak
   (offset 0, page kept). Script switch keeps pages, zeroes both place offsets
   (`setScript`), preloads target page, aborts if missing, uses script+generation
-  guards against stale layout/scroll saves. Markers: Uthmani `FD3F digits FD3E`;
-  Indo-Pak Arabic-Indic digits alone (KFGQPC medallion; font lacks FD3E/FD3F).
-  Source has no digits/06DD/PUA; validator enforces. Uthmani lines/`ayahEnds`
-  stay semantically identical to preserve saved offsets. Indo-Pak line height
-  2.05× vs Uthmani 1.7×.
+  guards against stale layout/scroll saves. Markers: Arabic-Indic digits alone
+  for both scripts (KFGQPC Hafs / KFGQPC Nastaleeq draw compact medallions; no
+  FD3E/FD3F). Sources have no bare digits/06DD/PUA; validator enforces.
+  Indo-Pak line height 2.05× vs Uthmani 1.7×.
 - **Palette:** neutral graphite `#141719`/`#1E2224` on true black `#000000`,
   warm ivory text `#F1EDE5`/`#ECE5D9`, muted celadon accent `#8FBFAE` only for
   progress/selection; border strong `#5F6B70` for control outlines; no old
@@ -543,15 +549,16 @@ before saying there is no device.
 - **Fonts/data:** bundled verified sources — Indo-Pak: Quranpedia Hafs
   Nastaliq dump (version 2026-12-16, sha256 `b9d9ed60…`) + unmodified KFGQPC
   Nastaleeq OTF (embedded EULA free use/copy/distribute, no selling/modifying;
-  ship with EULA + credit; no subsetting; app stays free); Uthmani: Tanzil
-  Uthmani v1.1 (CC BY 3.0 verbatim, attribution + link + copyright notice) +
-  quran-meta Hafs lists (MIT) + Noto Naskh / Amiri Quran / Scheherazade New
-  (OFL). Quranpedia needs credit + dump version when data is redistributed as
-  a dataset (credit shown in Credits/licence notice). **Quran Foundation/
-  Quran.com API data and QPC V2 page/glyph fonts cannot ship** (terms bar
-  offline bundles; Content Sync needs online refresh; size/licence unclear);
-  Ahsanul Bayan fonts need permission. Adding Uthmanic Hafs for Uthmani
-  crispness is a separate next pass. No unlicensed asset/font/Quran data
+  ship with EULA + credit; no subsetting; app stays free); Uthmani: QUL QPC
+  Hafs Quran Script JSON (KFGQPC font licence; QUL attribution + notice) +
+  quran-meta Hafs lists (MIT) + KFGQPC Hafs v2.2 EULA (default) /
+  Scheherazade New (OFL); Amiri Quran removed (lacks U+065E), Noto Naskh
+  Arabic removed 2026-12-25. Quranpedia needs
+  credit + dump version when data is redistributed as a dataset (credit shown
+  in Credits/licence notice). **Quran Foundation/Quran.com API data and QPC V2
+  page/glyph fonts cannot ship** (terms bar offline bundles; Content Sync
+  needs online refresh; size/licence unclear); Ahsanul Bayan fonts need
+  permission. No unlicensed asset/font/Quran data
   without source/version/licence/checksum. Never generate/alter Quran, hadith
   or dua text with a model or by hand (only documented basmalah prefix + own
   markers); user checks verified Arabic. Asset size is reported, no hard 10 MB

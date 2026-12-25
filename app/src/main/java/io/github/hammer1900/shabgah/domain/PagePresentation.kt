@@ -27,6 +27,16 @@ data class DisplayMarkerSpan(
     val logicalTextStart: Int,
 )
 
+/** Display-only sajdah sign + label ranges for one sajdah ayah. */
+data class DisplaySajdaSpan(
+    val surah: Int,
+    val ayah: Int,
+    val signStart: Int,
+    val signEnd: Int,
+    val labelStart: Int,
+    val labelEnd: Int,
+)
+
 data class PresentationBody(
     val index: Int,
     val logicalStart: Int,
@@ -34,6 +44,7 @@ data class PresentationBody(
     val displayText: String,
     val a11yText: String,
     val markers: List<DisplayMarkerSpan>,
+    val sajdaSpans: List<DisplaySajdaSpan> = emptyList(),
     private val displayToLogicalMap: IntArray,
     private val logicalToDisplayMap: IntArray,
 ) {
@@ -344,8 +355,8 @@ fun pageNeedsBasmalah(composed: ComposedPageText): Boolean = hasSurahOpening(com
  * exclusive end of the prefix plus its single separator space, or null.
  *
  * Exact verbatim matches are the rule. Two verified Uthmani assets (95:1 and
- * 97:1) carry an extra shadda on the first letter in the pinned Tanzil
- * Uthmani text; only extra U+0651 marks are accepted there and the opener
+ * 97:1 in the historical Tanzil source carried an extra shadda on the first
+ * letter; only extra U+0651 marks were accepted there and the opener
  * keeps the source substring verbatim. No letter, vowel or mark is ever
  * dropped or substituted; anything else fails closed.
  */
@@ -432,7 +443,13 @@ private fun buildPresentationBody(
         }
     }
 
+    fun appendInserted(value: Char, logicalIndex: Int) {
+        display.append(value)
+        displayLogical.add(logicalIndex)
+    }
+
     val displayMarkers = ArrayList<DisplayMarkerSpan>()
+    val sajdaSpans = ArrayList<DisplaySajdaSpan>()
     var cursor = a
     for (marker in markers) {
         val markerStart = marker.start.coerceIn(a, b)
@@ -443,7 +460,50 @@ private fun buildPresentationBody(
         // oversized glued tokens form. The logical string above is never edited.
         var beforeEnd = markerStart
         while (beforeEnd > cursor && text[beforeEnd - 1].isWhitespace()) beforeEnd--
+        val isSajda = SajdaAyahs.isSajda(marker.surah, marker.ayah)
         if (beforeEnd > cursor) appendLogical(cursor, beforeEnd)
+        if (isSajda) {
+            // Uthmani already carries the frozen U+06E9 before its marker; keep
+            // it and add only the label. Indo-Pak has no sign in the source, so
+            // both the sign and the label are presentation-only insertions.
+            val hasExistingSign = beforeEnd > cursor &&
+                text[beforeEnd - 1] == SajdaAyahs.SIGN[0]
+            val signStart: Int
+            val signEnd: Int
+            if (hasExistingSign) {
+                val signDisplay = charDisplay[beforeEnd - 1 - a]
+                signStart = signDisplay
+                signEnd = signDisplay + 1
+                if (beforeEnd < markerStart) {
+                    appendLogical(beforeEnd, beforeEnd + 1)
+                } else {
+                    appendInserted(' ', markerStart)
+                }
+            } else {
+                if (beforeEnd < markerStart) {
+                    appendLogical(beforeEnd, beforeEnd + 1)
+                } else {
+                    appendInserted(' ', markerStart)
+                }
+                signStart = display.length
+                appendInserted(SajdaAyahs.SIGN[0], markerStart)
+                signEnd = display.length
+                appendInserted(' ', markerStart)
+            }
+            val labelStart = display.length
+            SajdaAyahs.LABEL.forEach { appendInserted(it, markerStart) }
+            val labelEnd = display.length
+            sajdaSpans.add(
+                DisplaySajdaSpan(
+                    surah = marker.surah,
+                    ayah = marker.ayah,
+                    signStart = signStart,
+                    signEnd = signEnd,
+                    labelStart = labelStart,
+                    labelEnd = labelEnd,
+                )
+            )
+        }
         val displayStart = display.length
         if (markerEnd > markerStart) appendLogical(markerStart, markerEnd)
         val displayEnd = display.length
@@ -457,7 +517,7 @@ private fun buildPresentationBody(
                     logicalStart = markerStart,
                     logicalEnd = markerEnd,
                     logicalTextStart = marker.textStart,
-                ),
+                )
             )
         }
         cursor = markerEnd
@@ -485,9 +545,39 @@ private fun buildPresentationBody(
         logicalStart = a,
         logicalEnd = b,
         displayText = displayText,
-        a11yText = text.substring(a, b).trim(),
+        a11yText = buildSajdaA11yText(text, a, b, markers),
         markers = displayMarkers,
+        sajdaSpans = sajdaSpans,
         displayToLogicalMap = displayToLogical,
         logicalToDisplayMap = logicalToDisplay,
     )
+}
+
+private fun buildSajdaA11yText(
+    text: String,
+    a: Int,
+    b: Int,
+    markers: List<AyahMarkerSpan>,
+): String {
+    val sajdaMarkers = markers.filter {
+        SajdaAyahs.isSajda(it.surah, it.ayah) && it.start >= a && it.end <= b
+    }
+    if (sajdaMarkers.isEmpty()) return text.substring(a, b).trim()
+    val base = StringBuilder(text.substring(a, b))
+    sajdaMarkers.sortedByDescending { it.start }.forEach { marker ->
+        val markerStart = (marker.start - a).coerceIn(0, base.length)
+        var whitespaceStart = markerStart
+        while (whitespaceStart > 0 && base[whitespaceStart - 1].isWhitespace()) {
+            whitespaceStart--
+        }
+        val hasSign = whitespaceStart > 0 &&
+            base[whitespaceStart - 1] == SajdaAyahs.SIGN[0]
+        val replacement = if (hasSign) {
+            " ${SajdaAyahs.LABEL}"
+        } else {
+            " ${SajdaAyahs.SIGN} ${SajdaAyahs.LABEL}"
+        }
+        base.replace(whitespaceStart, markerStart, replacement)
+    }
+    return base.toString().trim()
 }

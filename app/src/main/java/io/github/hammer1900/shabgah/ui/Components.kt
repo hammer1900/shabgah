@@ -222,9 +222,9 @@ fun DividerLine(modifier: Modifier = Modifier) {
 fun IconLabelButton(
     label: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
     icon: @Composable (Color) -> Unit,
     tint: Color = Tokens.TextPrimary,
+    modifier: Modifier = Modifier,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()

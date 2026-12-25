@@ -68,7 +68,12 @@ class PageTextTest {
         assertEquals(32, TextSize.clamp(31))
         assertEquals(30, TextSize.clamp(30))
         assertEquals(MushafFont.DEFAULT, MushafFont.fromName("unknown"))
-        assertEquals(MushafFont.AMIRI_QURAN, MushafFont.fromName("AMIRI_QURAN"))
+        assertEquals(MushafFont.KFGQPC_HAFS, MushafFont.fromName("NOTO_NASKH"))
+        assertEquals(MushafFont.KFGQPC_HAFS, MushafFont.fromName("KFGQPC_HAFS"))
+        assertEquals(MushafFont.SCHEHERAZADE, MushafFont.fromName("SCHEHERAZADE"))
+        MushafFont.entries.forEach { assertEquals(it, MushafFont.fromName(it.name)) }
+        assertEquals(MushafFont.DEFAULT, MushafFont.fromName("AMIRI_QURAN"))
+        assertEquals(MushafFont.KFGQPC_HAFS, MushafFont.DEFAULT)
     }
 
     @Test

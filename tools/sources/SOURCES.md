@@ -5,25 +5,35 @@ here. Checksums are enforced by `tools/validate_quran_assets.py` and recorded
 again in `app/src/main/assets/quran/manifest.json`. Runtime/licence notices are
 bundled in `app/src/main/assets/licenses/`.
 
-Two scripts share the 604-page Madani mapping: Uthmani (Tanzil + Amiri Quran
-layout reference) and Indo-Pak (Quranpedia Hafs Nastaliq + KFGQPC Nastaleeq),
-per ADR 0007.
+Two scripts share the 604-page Madani mapping: Uthmani (QUL QPC Hafs text +
+KFGQPC Hafs) and Indo-Pak (Quranpedia Hafs Nastaliq + KFGQPC Nastaleeq), per
+ADR 0007 as amended 2026-12-25 (Tanzil v1.1 removed after the QPC migration).
 
-## Tanzil Quran Text (Uthmani, Version 1.1)
+## QPC Hafs Quran Script (Uthmani, QUL ayah-by-ayah JSON)
 
-- File: `tools/sources/tanzil/tanzil-uthmani-v1.1.txt`
-- Source: https://tanzil.net/ (download page https://tanzil.net/download/)
-- Retrieved: 2026-12-15
-- Options used: Uthmani, output `txt` with aya numbers (prefix `surah|ayah|`),
-  pause marks included, sajdah signs included, tatweel included.
-- License: Creative Commons Attribution 3.0 (verbatim copies only; copyright
-  and terms block kept in the file; attribution + link to tanzil.net + notice
-  shipped in `app/src/main/assets/licenses/Tanzil-Quran-Text.txt`).
-- SHA-256: `6933e133dd56db778c801bf738848454e43648105a151e8d84d86a7cae39ec5f`
-
-The generated page layout is derived from this text verbatim (only logical line
-breaks and typographic ayah end markers are added; text words/symbols are
-unchanged). Validation reconstructs every page's tokens against this source.
+- File: `tools/sources/qpc-hafs/qpc-hafs.json`
+- Source: QUL (Quranic Universal Library) resource
+  https://qul.tarteel.ai/resources/quran-script/qpc-hafs-script-ayah-by-ayah
+  (download `/resources/quran-script/qpc-hafs-script-ayah-by-ayah/download/143`);
+  retrieved 2026-12-24; QUL version/update 2025-05-27.
+- Document: QPC Hafs Quran Script, ayah by ayah; 114 surahs / 6236 ayat;
+  records keyed `surah:ayah` with id 1..6236; Unicode text from the King Fahd
+  Glorious Quran Printing Complex.
+- License: KFGQPC font licence (King Fahd Glorious Quran Printing Complex,
+  https://qurancomplex.gov.sa/fonts) — free use, copy and distribution
+  including in apps; may not be sold or modified; keep the text unmodified and
+  credit KFGQPC. Notice shipped in
+  `app/src/main/assets/licenses/QPC-Hafs-Text.txt`.
+- SHA-256: `93864197a949dac54f324875f41348875455bb138b7abdfde43daefe87230403`
+- Used: verse text verbatim after mechanical layout preparation: the trailing
+  embedded separator (NBSP; one record uses a plain space) + Arabic-Indic ayah
+  number is stripped (replaced by Shabgah's own bare digit markers), internal
+  NBSP separators after `U+06DE` are normalized to ordinary spaces, and the
+  verbatim 1:1 basmalah is prepended before ayah 1 of exactly 112 surahs
+  (2..114 except 9; 27:30 in-text basmalah untouched). QPC text has zero
+  `U+06DF`, 15 `U+06E9` sajda signs, 199 `U+06DE` rub ornaments and no PUA.
+  All page line breaks are generated; every page's tokens reconstruct this
+  source plus the normalized prefix.
 
 ## Quranpedia Hafs Nastaliq text (Indo-Pak, dump version 2026-12-16)
 
@@ -91,30 +101,6 @@ unchanged). Validation reconstructs every page's tokens against this source.
 - `LICENSE` SHA-256:
   `be86fd2adaf7924b2670cb20ef8984f72fc83ae1eae8bd1abc91b33bbab54381`
 
-## Amiri Quran font
-
-- File bundled at `app/src/main/res/font/amiri_quran.ttf`
-- Upstream: https://www.amirifont.org / https://github.com/aliftype/amiri
-- Local unmodified copy from Debian package `fonts-hosny-amiri` version
-  `1.000-1` (`/usr/share/fonts/opentype/fonts-hosny-amiri/AmiriQuran.ttf`).
-- Font metadata version: `1.000`; Copyright 2010-2022 The Amiri Project
-  Authors.
-- License: SIL Open Font License 1.1 (full text in
-  `app/src/main/assets/licenses/AmiriQuran-OFL.txt`).
-- SHA-256: `ed4be0345b66d092294140096e10296ba829e6de4f12dbeb1d882c2acc4571cc`
-- Plain monochrome only; never the Colored/tajweed variant. No KFGQPC/QPC or
-  Ahsanul Bayan font/data is bundled.
-
-## Noto Naskh Arabic font
-
-- File bundled at `app/src/main/res/font/noto_naskh_arabic.ttf`
-- Upstream: https://github.com/notofonts/arabic (Debian package
-  `fonts-noto-core`, unmodified `NotoNaskhArabic-Regular.ttf`).
-- Font metadata version: `2.004`; Copyright 2019-2020 Google LLC.
-- License: SIL Open Font License 1.1 (full text in
-  `app/src/main/assets/licenses/NotoNaskhArabic-OFL.txt`).
-- SHA-256: `8c67eaa2f0086872628fc3f7f760386f83c8be5c5e9a1ba3a38891237b2ac7cb` (see CHECKSUMS).
-
 ## Scheherazade New font
 
 - File bundled at `app/src/main/res/font/scheherazade_new.ttf`
@@ -125,6 +111,23 @@ unchanged). Validation reconstructs every page's tokens against this source.
 - License: SIL Open Font License 1.1 (full text in
   `app/src/main/assets/licenses/ScheherazadeNew-OFL.txt`).
 - SHA-256: `794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3`
+
+## KFGQPC HAFS Uthmanic Script v2.2 (Uthmani face)
+
+- File bundled at `app/src/main/res/font/uthmanic_hafs.ttf` (297,700 bytes).
+- Source: QUL (Quranic Universal Library) KFGQPC Hafs font resource
+  (`https://qul.tarteel.ai/resources/font/qpc-hafs-font`), retrieved
+  2026-12-24; font metadata: KFGQPC HAFS Uthmanic Script, Version 2.2,
+  ISBN 978-603-8010-15-0, Accession No. 1430/7278.
+- License: embedded KFGQPC Electronic End-User License Agreement — free use,
+  copy and distribution of the unmodified font; no selling, modification,
+  reverse engineering; provided as-is. Full notice shipped in
+  `app/src/main/assets/licenses/KFGQPC-Hafs-EULA.txt`.
+- SHA-256: `aa68bffce289b4c0ebac68e90502eb69e42356abcd1603cb2b8e99c2c723f145`.
+- Covers all QPC Hafs Uthmani page characters plus Arabic-Indic digits used
+  by bare digit markers (and maps digit runs to compact ayah medallions).
+  Not subsetted. Default Uthmani face; Scheherazade New is the alternate
+  Uthmani face and also covers all QPC characters.
 
 ## UI Latin fonts (design.md tokens)
 

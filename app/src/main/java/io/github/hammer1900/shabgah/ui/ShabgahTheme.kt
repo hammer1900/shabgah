@@ -45,20 +45,20 @@ object Tokens {
 }
 
 val MushafFamilies: Map<MushafFont, FontFamily> = mapOf(
-    MushafFont.NOTO_NASKH to FontFamily(Font(R.font.noto_naskh_arabic)),
-    MushafFont.AMIRI_QURAN to FontFamily(Font(R.font.amiri_quran)),
+    MushafFont.KFGQPC_HAFS to FontFamily(Font(R.font.uthmanic_hafs)),
     MushafFont.SCHEHERAZADE to FontFamily(Font(R.font.scheherazade_new)),
 )
 
 val KfgqpcNastaleeqFamily: FontFamily = FontFamily(Font(R.font.kfgqpc_nastaleeq))
 
-/** Active mushaf face for the chosen script: KFGQPC for Indo-Pak, the picked OFL face for Uthmani. */
+/** Active mushaf face for the chosen script: KFGQPC for Indo-Pak, the picked face for Uthmani. */
 fun mushafFontFamily(script: QuranScript, uthmaniFont: MushafFont): FontFamily =
     if (script == QuranScript.INDOPAK) {
         KfgqpcNastaleeqFamily
     } else {
         MushafFamilies[uthmaniFont] ?: MushafFamilies.getValue(MushafFont.DEFAULT)
     }
+
 
 /** Indo-Pak Nastaliq needs more vertical room than the Uthmani faces. */
 fun mushafLineHeightMultiplier(script: QuranScript): Float =

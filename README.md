@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hammer1900/shabgah/releases/tag/v0.2.0"><img src="https://img.shields.io/github/v/release/hammer1900/shabgah?style=flat-square&label=release&labelColor=141719&color=3E6558" alt="Latest release"></a>
-  <a href="https://github.com/hammer1900/shabgah/releases/download/v0.2.0/shabgah-v0.2.0-release.apk"><img src="https://img.shields.io/badge/APK-11.2%20MB-3E6558?style=flat-square&labelColor=141719" alt="Signed APK size: 11.2 MB"></a>
+  <a href="https://github.com/hammer1900/shabgah/releases/tag/v0.3.0"><img src="https://img.shields.io/github/v/release/hammer1900/shabgah?style=flat-square&label=release&labelColor=141719&color=3E6558" alt="Latest release"></a>
+  <a href="https://github.com/hammer1900/shabgah/releases/download/v0.3.0/shabgah-v0.3.0-release.apk"><img src="https://img.shields.io/badge/APK-11.2%20MB-3E6558?style=flat-square&labelColor=141719" alt="Signed APK size: 11.2 MB"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3E6558?style=flat-square&labelColor=141719" alt="Android 8.0 or newer">
   <img src="https://img.shields.io/badge/Offline-no%20network%20permission-3E6558?style=flat-square&labelColor=141719" alt="Offline, no network permission">
 </p>
@@ -44,7 +44,7 @@
 </td>
 <td width="70%" valign="middle">
 <h3>Reading mode and the long-swipe guard</h3>
-<p>Reading mode is a persisted toggle in the reader top bar. It stops inertial flings and rolls back a swipe past 45% of the screen with a quiet "Long swipe ignored" notice, so an accidental slip does not carry you away from your place. In Reading mode, long-press an ayah marker to leave a persistent resume mark. Continue prefers that mark and never clears it.</p>
+<p>Reading mode is a persisted toggle in the reader top bar, and Continue opens with it on. It stops inertial flings and rolls back a swipe past 45% of the screen with a quiet "Long swipe ignored" notice, so an accidental slip does not carry you away from your place. In Reading mode, long-press an ayah marker to leave a persistent resume mark. Continue prefers that mark and never clears it. Tap the surah name in the footer to jump to any surah, and the thin rail at the right edge shows your page within the current Juz.</p>
 </td>
 </tr>
 </table>
@@ -91,19 +91,19 @@ Tonight's pages and ayat, completed Juz, a 7-night average that includes zero ni
 
 ## Small, offline and stripped back
 
-The signed v0.2.0 APK is **11.2 MB**, with both scripts and all 604 pages bundled offline. It asks for no `INTERNET` permission and sets `allowBackup=false`.
+The signed v0.3.0 APK is **11.2 MB**, with both scripts and all 604 pages bundled offline. It asks for no `INTERNET` permission and sets `allowBackup=false`.
 
 Everything else is left out on purpose: translation, transliteration, tafsir, audio, tajweed colouring, accounts, cloud sync, ads, analytics, notifications, reminders, streaks, badges, leaderboards, sharing, settings screens, bottom navigation, prayer times and Qibla. Arabic only.
 
-The first Continue on a fresh install starts a short hands-on tour of Reading mode and the resume mark. It can be replayed from About > How to use, along with feedback and the licence notices.
+The first Continue on a fresh install starts a short hands-on tour covering Reading mode, the resume mark, the edge rail, the surah picker, Display options and the hidden system bars. It can be replayed from About > How to use, along with feedback and the licence notices.
 
 ## Download
 
-- [Download the signed APK (11.2 MB)](https://github.com/hammer1900/shabgah/releases/download/v0.2.0/shabgah-v0.2.0-release.apk)
-- [Release notes](https://github.com/hammer1900/shabgah/releases/tag/v0.2.0)
-- [Release record](docs/releases/v0.2.0.md)
+- [Download the signed APK (11.2 MB)](https://github.com/hammer1900/shabgah/releases/download/v0.3.0/shabgah-v0.3.0-release.apk)
+- [Release notes](https://github.com/hammer1900/shabgah/releases/tag/v0.3.0)
+- [Release record](docs/releases/v0.3.0.md)
 
-Android 8.0 or newer (minSdk 26, compile/target SDK 36). 72 JVM tests pass, the 604-page asset validator passes for both scripts, and release checks passed on default emulator images API 26, 33, 35 and 36.
+Android 8.0 or newer (minSdk 26, compile/target SDK 36). 87 JVM tests pass, the 604-page asset validator passes for both scripts, and this release was checked by installing over the published v0.2.0 on API 26 and API 36 emulators.
 
 ## Community
 
@@ -136,6 +136,7 @@ Night-first: true-black OLED ground, neutral graphite surfaces, warm ivory text 
 - [State and next steps](docs/state.md)
 - [Design reference](docs/design.md)
 - [Screenshot notes](docs/images/README.md)
+- [Release record 0.3.0](docs/releases/v0.3.0.md)
 - [Release record 0.2.0](docs/releases/v0.2.0.md)
 - [Pinned Quran data sources](tools/sources/SOURCES.md)
 - [Bundled licence texts](app/src/main/assets/licenses/)

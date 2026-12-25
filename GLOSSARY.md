@@ -115,7 +115,7 @@ The bottom sheet opened by the labeled `Display` control: scrim, `Done`,
 back/tap-outside closes. Contains a quiet end-mark caption, the `Dimmer`
 overlay slider, text size control (visible value, applies on release/Done),
 `Script` selector (Indo-Pak / Uthmani) and a script-filtered `Arabic font`
-list (Uthmani: Noto Naskh, Amiri Quran, Scheherazade New; Indo-Pak: KFGQPC
+list (Uthmani: KFGQPC Hafs, Scheherazade New; Indo-Pak: KFGQPC
 Nastaleeq shown as lone selected info), and no colour picker or settings
 screen. Content scrolls on small/landscape screens. Dimmer draws a black
 overlay over reader content only (100% untouched, 10% ~90% black; sheet stays

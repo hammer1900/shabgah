@@ -6,12 +6,12 @@
   "juzCount": 30,
   "surahCount": 114,
   "ayahCount": 6236,
-  "tanzil": {
-    "name": "Tanzil Quran Text (Uthmani)",
-    "version": "1.1",
-    "source": "https://tanzil.net/",
-    "license": "CC BY 3.0",
-    "sha256": "6933e133dd56db778c801bf738848454e43648105a151e8d84d86a7cae39ec5f"
+  "qpcHafs": {
+    "name": "QPC Hafs Quran Script (Uthmani)",
+    "version": "QUL qpc-hafs (2025-05-27)",
+    "source": "https://qul.tarteel.ai/resources/quran-script/qpc-hafs-script-ayah-by-ayah",
+    "license": "KFGQPC font licence (King Fahd Glorious Quran Printing Complex)",
+    "sha256": "93864197a949dac54f324875f41348875455bb138b7abdfde43daefe87230403"
   },
   "quranpedia": {
     "name": "Quranpedia — Hafs Nastaliq (Indo-Pak)",
@@ -28,13 +28,6 @@
     "license": "MIT",
     "sha256": "12f33df1060dfa4a6f458898cfa180ebab66a6eefa83ae98da6eb160fbe6f0a4"
   },
-  "font": {
-    "name": "Amiri Quran",
-    "version": "1.000",
-    "source": "https://www.amirifont.org",
-    "license": "SIL OFL 1.1",
-    "sha256": "ed4be0345b66d092294140096e10296ba829e6de4f12dbeb1d882c2acc4571cc"
-  },
   "kfgqpcFont": {
     "name": "KFGQPC Nastaleeq",
     "version": "0.10",
@@ -44,25 +37,18 @@
   },
   "mushafFonts": [
     {
-      "name": "Noto Naskh Arabic",
-      "version": "2.004",
-      "source": "https://github.com/notofonts/arabic",
-      "license": "SIL OFL 1.1",
-      "sha256": "8c67eaa2f0086872628fc3f7f760386f83c8be5c5e9a1ba3a38891237b2ac7cb"
-    },
-    {
-      "name": "Amiri Quran",
-      "version": "1.000",
-      "source": "https://www.amirifont.org",
-      "license": "SIL OFL 1.1",
-      "sha256": "ed4be0345b66d092294140096e10296ba829e6de4f12dbeb1d882c2acc4571cc"
-    },
-    {
       "name": "Scheherazade New",
       "version": "4.500",
       "source": "https://github.com/silnrsi/font-scheherazade",
       "license": "SIL OFL 1.1",
       "sha256": "794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3"
+    },
+    {
+      "name": "KFGQPC Hafs",
+      "version": "2.2",
+      "source": "QUL KFGQPC Hafs font resource (https://qul.tarteel.ai/resources/font/qpc-hafs-font, KFGQPC http://fonts.qurancomplex.gov.sa/)",
+      "license": "KFGQPC embedded EULA (free use/copy/distribute unmodified)",
+      "sha256": "aa68bffce289b4c0ebac68e90502eb69e42356abcd1603cb2b8e99c2c723f145"
     }
   ],
   "uiFonts": [
@@ -85,10 +71,10 @@
     "uthmani": {
       "label": "Uthmani",
       "pagesDir": "quran/uthmani/pages",
-      "source": "tanzil",
-      "font": "Amiri Quran",
-      "marker": "U+FD3F + Arabic-Indic digits + U+FD3E",
-      "basmalah": "Tanzil Uthmani convention: included in ayah 1 text for surahs 2..114 except 9"
+      "source": "qpc_hafs",
+      "font": "KFGQPC Hafs",
+      "marker": "Arabic-Indic digits alone; KFGQPC Hafs draws the medallion",
+      "basmalah": "QUL dump omits the basmalah prefix on ayah 1; verbatim 1:1 basmalah prepended before ayah 1 of exactly 112 surahs (2..114 except 9); 27:30 untouched; no own marker or count"
     },
     "indopak": {
       "label": "Indo-Pak",
@@ -103,7 +89,7 @@
     "lineBreaks": "generated from each script's pinned source + quran-meta 604-page mapping; not printed KFGQPC positions",
     "maxLineSlots": 15,
     "measuredWith": {
-      "uthmani": "AmiriQuran.ttf via Pillow/LibRaqm at 100px reference",
+      "uthmani": "uthmanic_hafs.ttf via Pillow/LibRaqm at 100px reference",
       "indopak": "kfgqpc_nastaleeq.otf via Pillow/LibRaqm at 100px reference"
     }
   }

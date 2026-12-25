@@ -1,0 +1,12 @@
+QPC Hafs Quran Script (Uthmani Unicode) — ayah by ayah
+Source: QUL (Quranic Universal Library), https://qul.tarteel.ai/resources/quran-script/qpc-hafs-script-ayah-by-ayah
+Download: /resources/quran-script/qpc-hafs-script-ayah-by-ayah/download/143
+Version: QUL qpc-hafs (2025-05-27); retrieved 2026-12-24
+Pinned file: tools/sources/qpc-hafs/qpc-hafs.json
+SHA-256: 93864197a949dac54f324875f41348875455bb138b7abdfde43daefe87230403
+Licence: KFGQPC font licence (King Fahd Glorious Quran Printing Complex, https://qurancomplex.gov.sa/fonts) — free use, copy and distribution including in apps; may not be sold or modified; keep the text unmodified and credit KFGQPC.
+Usage note: Shabgah strips the source's trailing embedded NBSP/space + Arabic-Indic ayah-number markers, normalises internal NBSP after U+06DE to U+0020, prepends the verbatim 1:1 basmalah before ayah 1 of exactly 112 surahs (2..114 except 9), leaves 27:30 untouched and paints only its own bare Arabic-Indic digit ayah markers in the reader.
+
+Copyright (c) 2010 by King Fahd Glorious Quran Printing Complex (KFGQPC), AlMadinah AlMunawwarah, Kingdom of Saudi Arabia. All Rights Reserved.
+Permission is hereby granted, Free of Cost, to any person obtaining a copy of this Font accompanying this license, the rights to Use, Copy, Distribute, subject to the following conditions:
+1. The Font Software cannot be Sold, Modified, Altered, Translated, Reverse Engineered, Decompiled, Disassembled, Reproduced or Attempted to discover the Source Code of this Font in no means.

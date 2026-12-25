@@ -105,6 +105,21 @@ class ReadingEngineTest {
     }
 
     @Test
+    fun `continue entry force on keeps the persistent resume mark`() {
+        val mark = EndMark(ReadingTrack.MAIN, 70, 4, 13)
+        val state = AppState(place = Place(70, 10), readingMode = false, endMark = mark)
+        val forced = ReadingEngine.setReadingMode(state, true)
+        assertTrue(forced.readingMode)
+        assertEquals(mark, forced.endMark)
+        assertEquals(Place(70, 10), forced.place)
+        // Toggling off mid-session, then forcing on again at the next
+        // Continue, still never clears or consumes the mark.
+        val again = ReadingEngine.setReadingMode(forced, true)
+        assertEquals(mark, again.endMark)
+        assertEquals(Place(70, 10), again.place)
+    }
+
+    @Test
     fun `marking a resume ayah requires reading mode switches it off and persists across saves`() {
         val on = AppState(readingMode = true, place = Place(70, 10))
         val mark = EndMark(ReadingTrack.MAIN, 70, 4, 13)
@@ -184,6 +199,18 @@ class ReadingEngineTest {
         val alKahfMark = EndMark(ReadingTrack.AL_KAHF, 300, 18, 10)
         assertEquals(alKahfMark, ReadingEngine.jumpTo(AppState(endMark = alKahfMark), 82).endMark)
         assertEquals(null, ReadingEngine.startNewCycle(AppState(endMark = mainMark)).endMark)
+        // Surah-picker jumps land on a non-zero ayah-1 offset without
+        // crediting skipped pages or touching the Al-Kahf place.
+        val surahJump = ReadingEngine.jumpTo(
+            AppState(endMark = mainMark, alKahfPlace = Place(300, 44)),
+            106,
+            424,
+        )
+        assertEquals(Place(106, 424), surahJump.place)
+        assertEquals(mainMark, surahJump.endMark)
+        assertEquals(Place(300, 44), surahJump.alKahfPlace)
+        assertTrue(surahJump.completedPages.isEmpty())
+        assertTrue(surahJump.nights.isEmpty())
         val normalized = ReadingEngine.setEndMark(
             AppState(readingMode = true),
             EndMark(ReadingTrack.AL_KAHF, 293, 17, 105),
@@ -196,8 +223,10 @@ class ReadingEngineTest {
         val state = AppState(place = Place(70, 50))
         assertEquals(28, ReadingEngine.setTextSize(state, 28).textSizeSp)
         assertEquals(TextSize.MAX_SP, ReadingEngine.setTextSize(state, 900).textSizeSp)
-        assertEquals(MushafFont.SCHEHERAZADE, ReadingEngine.setFont(state, MushafFont.SCHEHERAZADE).font)
-        assertEquals(Place(70, 50), ReadingEngine.setFont(state, MushafFont.AMIRI_QURAN).place)
+        val changed = ReadingEngine.setFont(state, MushafFont.SCHEHERAZADE)
+        assertEquals(MushafFont.SCHEHERAZADE, changed.font)
+        assertEquals(Place(70, 50), changed.place)
+        assertEquals(Place(70, 50), ReadingEngine.setFont(state, MushafFont.KFGQPC_HAFS).place)
         assertSame(state, ReadingEngine.setFont(state, MushafFont.DEFAULT))
     }
 

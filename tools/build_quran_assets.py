@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate the offline Shabgah page layouts from pinned ADR 0004/0007 sources.
 
-Inputs are pinned under tools/sources (Tanzil Uthmani v1.1, Quranpedia Hafs
-Nastaliq version 2026-12-16, quran-meta Hafs lists at a recorded commit) and
-the bundled fonts (Amiri Quran for Uthmani, KFGQPC Nastaleeq for Indo-Pak).
+Inputs are pinned under tools/sources (QUL QPC Hafs Uthmani text, Quranpedia
+Hafs Nastaliq version 2026-12-16, quran-meta Hafs lists at a recorded commit)
+and the bundled fonts (KFGQPC Hafs for Uthmani, KFGQPC Nastaleeq for Indo-Pak).
 Output is one compact JSON asset per Madani page per script under
 app/src/main/assets/quran/{uthmani,indopak}/pages, with at most 15 logical line
 slots per page and ayah end offsets for atomic page completion counting.
@@ -24,13 +24,14 @@ from PIL import ImageFont
 
 from quran_common import (
     CHECKSUMS_PATH,
-    FONT_SOURCE,
     FONTS_DIR,
     KFGQPC_FONT_SOURCE,
     LICENSES_DIR,
     MANIFEST_PATH,
     MAX_LINE_SLOTS,
     MUSHAF_FONT_SOURCES,
+    QPC_HAFS_SOURCE,
+    QPC_HAFS_VERSION,
     QURAN_DIR,
     QURAN_META_SOURCE,
     QURANPEDIA_SOURCE,
@@ -38,12 +39,14 @@ from quran_common import (
     REPO_ROOT,
     SCRIPT_PAGES_DIRS,
     SCRIPTS,
-    TANZIL_SOURCE,
+    UTHMANIC_HAFS_FONT_SOURCE,
     UI_FONT_SOURCES,
     ValidationError,
+    effective_qpc_hafs_ayat,
     effective_quranpedia_ayat,
     juz_of_page,
     page_ayat,
+    parse_qpc_hafs,
     parse_quranpedia,
     script_marker_text,
     sha256_file,
@@ -52,7 +55,6 @@ from quran_common import (
 
 QURAN_META_COMMIT = "a7b9fd09792aa290b8c706c1310ff5a02c528842"
 QURAN_META_VERSION = "7.1.0"
-TANZIL_VERSION = "1.1"
 FONT_VERSION = "1.000"
 KFGQPC_FONT_VERSION = "0.10"
 LAYOUT_VERSION = 2
@@ -195,29 +197,12 @@ def kfgqpc_eula_text() -> str:
 
 def write_licenses() -> None:
     LICENSES_DIR.mkdir(parents=True, exist_ok=True)
-    tanzil_raw = TANZIL_SOURCE.read_text(encoding="utf-8")
-    block_lines = []
-    capture = False
-    for line in tanzil_raw.splitlines():
-        if "PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK" in line:
-            capture = True
-        if capture:
-            clean = line[2:] if line.startswith("# ") else (line[1:] if line.startswith("#") else line)
-            block_lines.append(clean.rstrip())
-    if not block_lines:
-        raise ValidationError("Could not extract Tanzil copyright block")
-    tanzil_notice = "\n".join(block_lines).strip() + "\n"
-    tanzil_notice = tanzil_notice.replace(
-        "PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK",
-        "PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK\n"
-        "\n"
-        "Shipped with Shabgah from the pinned source file\n"
-        "tools/sources/tanzil/tanzil-uthmani-v1.1.txt\n"
-        "Source: https://tanzil.net/ (download page: https://tanzil.net/download/)\n"
-        "License: Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/)\n"
-        "Retrieved: 2026-12-15 (Uthmani, txt with aya numbers; marks, sajdah signs and tatweel included)",
-    )
-    (LICENSES_DIR / "Tanzil-Quran-Text.txt").write_text(tanzil_notice, encoding="utf-8")
+    for stale in (
+        "Tanzil-Quran-Text.txt",
+        "AmiriQuran-OFL.txt",
+        "NotoNaskhArabic-OFL.txt",
+    ):
+        (LICENSES_DIR / stale).unlink(missing_ok=True)
 
     mit = Path(REPO_ROOT / "tools" / "sources" / "quran-meta" / "LICENSE").read_text(
         encoding="utf-8"
@@ -231,32 +216,6 @@ def write_licenses() -> None:
         "License: MIT\n\n" + mit
     )
     (LICENSES_DIR / "quran-meta-MIT.txt").write_text(quran_meta_notice, encoding="utf-8")
-
-    debian_copyright = Path("/usr/share/doc/fonts-hosny-amiri/copyright").read_text(
-        encoding="utf-8"
-    )
-    ofl_start = debian_copyright.find("License: OFL")
-    if ofl_start == -1:
-        raise ValidationError("Could not locate OFL text for Amiri Quran")
-    ofl_block = debian_copyright[ofl_start:]
-    # Strip Debian copyright-format leading space and its ' .' blank-line marker.
-    cleaned_lines = []
-    for line in ofl_block.splitlines():
-        if line.startswith(" "):
-            line = line[1:]
-        if line == ".":
-            line = ""
-        cleaned_lines.append(line)
-    ofl_text = "\n".join(cleaned_lines).strip() + "\n"
-    font_notice = (
-        "Amiri Quran (AmiriQuran.ttf)\n"
-        "Source: https://www.amirifont.org / https://github.com/aliftype/amiri\n"
-        "Local package: fonts-hosny-amiri 1.000-1 (unmodified AmiriQuran.ttf)\n"
-        "Font metadata version: 1.000\n"
-        "Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri).\n"
-        "License: SIL Open Font License, Version 1.1\n\n" + ofl_text
-    )
-    (LICENSES_DIR / "AmiriQuran-OFL.txt").write_text(font_notice, encoding="utf-8")
 
     with gzip.open(QURANPEDIA_SOURCE, "rt", encoding="utf-8") as handle:
         dump = json.load(handle)
@@ -280,6 +239,34 @@ def write_licenses() -> None:
         quranpedia_notice, encoding="utf-8"
     )
 
+    qpc_notice = (
+        "QPC Hafs Quran Script (Uthmani Unicode) — ayah by ayah\n"
+        "Source: QUL (Quranic Universal Library), "
+        "https://qul.tarteel.ai/resources/quran-script/qpc-hafs-script-ayah-by-ayah\n"
+        "Download: /resources/quran-script/qpc-hafs-script-ayah-by-ayah/download/143\n"
+        f"Version: {QPC_HAFS_VERSION}; retrieved 2026-12-24\n"
+        f"Pinned file: tools/sources/qpc-hafs/qpc-hafs.json\n"
+        f"SHA-256: {sha256_file(QPC_HAFS_SOURCE)}\n"
+        "Licence: KFGQPC font licence (King Fahd Glorious Quran Printing Complex, "
+        "https://qurancomplex.gov.sa/fonts) — free use, copy and distribution "
+        "including in apps; may not be sold or modified; keep the text unmodified "
+        "and credit KFGQPC.\n"
+        "Usage note: Shabgah strips the source's trailing embedded NBSP/space + "
+        "Arabic-Indic ayah-number markers, normalises internal NBSP after U+06DE "
+        "to U+0020, prepends the verbatim 1:1 basmalah before ayah 1 of exactly "
+        "112 surahs (2..114 except 9), leaves 27:30 untouched and paints only "
+        "its own bare Arabic-Indic digit ayah markers in the reader.\n\n"
+        "Copyright (c) 2010 by King Fahd Glorious Quran Printing Complex (KFGQPC), "
+        "AlMadinah AlMunawwarah, Kingdom of Saudi Arabia. All Rights Reserved.\n"
+        "Permission is hereby granted, Free of Cost, to any person obtaining a copy "
+        "of this Font accompanying this license, the rights to Use, Copy, Distribute, "
+        "subject to the following conditions:\n"
+        "1. The Font Software cannot be Sold, Modified, Altered, Translated, Reverse "
+        "Engineered, Decompiled, Disassembled, Reproduced or Attempted to discover the "
+        "Source Code of this Font in no means.\n"
+    )
+    (LICENSES_DIR / "QPC-Hafs-Text.txt").write_text(qpc_notice, encoding="utf-8")
+
     kfgqpc_notice = (
         "KFGQPC Nastaleeq Regular (kfgqpc_nastaleeq.otf)\n"
         "Font name: KFGQPC Nastaleeq\n"
@@ -299,23 +286,19 @@ def write_licenses() -> None:
 
 def write_checksums() -> None:
     entries = [
-        ("tools/sources/tanzil/tanzil-uthmani-v1.1.txt", TANZIL_SOURCE),
+        ("tools/sources/qpc-hafs/qpc-hafs.json", QPC_HAFS_SOURCE),
         (
             "tools/sources/quranpedia/hafs-nastaliq-2026-12-16.json.gz",
             QURANPEDIA_SOURCE,
         ),
         ("tools/sources/quran-meta/HafsLists.ts", QURAN_META_SOURCE),
         ("tools/sources/quran-meta/LICENSE", REPO_ROOT / "tools/sources/quran-meta/LICENSE"),
-        ("app/src/main/res/font/amiri_quran.ttf", FONT_SOURCE),
-        (
-            "app/src/main/res/font/noto_naskh_arabic.ttf",
-            MUSHAF_FONT_SOURCES["Noto Naskh Arabic"],
-        ),
         (
             "app/src/main/res/font/scheherazade_new.ttf",
             MUSHAF_FONT_SOURCES["Scheherazade New"],
         ),
         ("app/src/main/res/font/kfgqpc_nastaleeq.otf", KFGQPC_FONT_SOURCE),
+        ("app/src/main/res/font/uthmanic_hafs.ttf", UTHMANIC_HAFS_FONT_SOURCE),
         ("app/src/main/res/font/literata.ttf", UI_FONT_SOURCES["Literata"]),
         ("app/src/main/res/font/source_sans_3.ttf", UI_FONT_SOURCES["Source Sans 3"]),
     ]
@@ -334,7 +317,7 @@ def build_script_pages(
     for old in pages_dir.glob("*.json"):
         old.unlink()
 
-    font_path = FONT_SOURCE if script == "uthmani" else KFGQPC_FONT_SOURCE
+    font_path = UTHMANIC_HAFS_FONT_SOURCE if script == "uthmani" else KFGQPC_FONT_SOURCE
     font = ImageFont.truetype(str(font_path), 100, layout_engine=ImageFont.Layout.RAQM)
     width_cache: dict[str, float] = {}
 
@@ -385,7 +368,9 @@ def build_script_pages(
 
 
 def build() -> None:
-    uthmani_ayat, meta, ranges = validate_source_invariants()
+    qpc_parsed = parse_qpc_hafs()
+    uthmani_ayat = effective_qpc_hafs_ayat(qpc_parsed)
+    _, meta, ranges = validate_source_invariants()
     quranpedia = parse_quranpedia()
     indopak_ayat = effective_quranpedia_ayat(quranpedia)
     pages = page_ayat(meta)
@@ -415,12 +400,12 @@ def build() -> None:
         "juzCount": 30,
         "surahCount": 114,
         "ayahCount": 6236,
-        "tanzil": {
-            "name": "Tanzil Quran Text (Uthmani)",
-            "version": TANZIL_VERSION,
-            "source": "https://tanzil.net/",
-            "license": "CC BY 3.0",
-            "sha256": sha256_file(TANZIL_SOURCE),
+        "qpcHafs": {
+            "name": "QPC Hafs Quran Script (Uthmani)",
+            "version": QPC_HAFS_VERSION,
+            "source": "https://qul.tarteel.ai/resources/quran-script/qpc-hafs-script-ayah-by-ayah",
+            "license": "KFGQPC font licence (King Fahd Glorious Quran Printing Complex)",
+            "sha256": sha256_file(QPC_HAFS_SOURCE),
         },
         "quranpedia": {
             "name": "Quranpedia — Hafs Nastaliq (Indo-Pak)",
@@ -437,13 +422,6 @@ def build() -> None:
             "license": "MIT",
             "sha256": sha256_file(QURAN_META_SOURCE),
         },
-        "font": {
-            "name": "Amiri Quran",
-            "version": FONT_VERSION,
-            "source": "https://www.amirifont.org",
-            "license": "SIL OFL 1.1",
-            "sha256": sha256_file(FONT_SOURCE),
-        },
         "kfgqpcFont": {
             "name": "KFGQPC Nastaleeq",
             "version": KFGQPC_FONT_VERSION,
@@ -453,25 +431,18 @@ def build() -> None:
         },
         "mushafFonts": [
             {
-                "name": "Noto Naskh Arabic",
-                "version": "2.004",
-                "source": "https://github.com/notofonts/arabic",
-                "license": "SIL OFL 1.1",
-                "sha256": sha256_file(MUSHAF_FONT_SOURCES["Noto Naskh Arabic"]),
-            },
-            {
-                "name": "Amiri Quran",
-                "version": FONT_VERSION,
-                "source": "https://www.amirifont.org",
-                "license": "SIL OFL 1.1",
-                "sha256": sha256_file(MUSHAF_FONT_SOURCES["Amiri Quran"]),
-            },
-            {
                 "name": "Scheherazade New",
                 "version": "4.500",
                 "source": "https://github.com/silnrsi/font-scheherazade",
                 "license": "SIL OFL 1.1",
                 "sha256": sha256_file(MUSHAF_FONT_SOURCES["Scheherazade New"]),
+            },
+            {
+                "name": "KFGQPC Hafs",
+                "version": "2.2",
+                "source": "QUL KFGQPC Hafs font resource (https://qul.tarteel.ai/resources/font/qpc-hafs-font, KFGQPC http://fonts.qurancomplex.gov.sa/)",
+                "license": "KFGQPC embedded EULA (free use/copy/distribute unmodified)",
+                "sha256": sha256_file(UTHMANIC_HAFS_FONT_SOURCE),
             },
         ],
         "uiFonts": [
@@ -494,10 +465,10 @@ def build() -> None:
             "uthmani": {
                 "label": "Uthmani",
                 "pagesDir": "quran/uthmani/pages",
-                "source": "tanzil",
-                "font": "Amiri Quran",
-                "marker": "U+FD3F + Arabic-Indic digits + U+FD3E",
-                "basmalah": "Tanzil Uthmani convention: included in ayah 1 text for surahs 2..114 except 9",
+                "source": "qpc_hafs",
+                "font": "KFGQPC Hafs",
+                "marker": "Arabic-Indic digits alone; KFGQPC Hafs draws the medallion",
+                "basmalah": "QUL dump omits the basmalah prefix on ayah 1; verbatim 1:1 basmalah prepended before ayah 1 of exactly 112 surahs (2..114 except 9); 27:30 untouched; no own marker or count",
             },
             "indopak": {
                 "label": "Indo-Pak",
@@ -512,7 +483,7 @@ def build() -> None:
             "lineBreaks": "generated from each script's pinned source + quran-meta 604-page mapping; not printed KFGQPC positions",
             "maxLineSlots": MAX_LINE_SLOTS,
             "measuredWith": {
-                "uthmani": "AmiriQuran.ttf via Pillow/LibRaqm at 100px reference",
+                "uthmani": "uthmanic_hafs.ttf via Pillow/LibRaqm at 100px reference",
                 "indopak": "kfgqpc_nastaleeq.otf via Pillow/LibRaqm at 100px reference",
             },
         },

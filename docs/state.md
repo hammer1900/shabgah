@@ -1,6 +1,6 @@
 # Shabgah — state
 
-Last updated 2026-12-22. The app implements **ADR 0006 + ADR 0007 + ADR 0008 +
+Last updated 2026-12-25. The app implements **ADR 0006 + ADR 0007 + ADR 0008 +
 ADR 0009 + ADR 0010 + ADR 0011** (plus 2026-12-19 basmalah-opener and Progress
 hybrid amendments): the continuous vertical-scroll reader with one saved
 position plus a persistent resume mark (marker highlight visible in both modes,
@@ -14,9 +14,9 @@ text with Indo-Pak as the default, a Home `Witr` row + `Witr Qunoot` screen
 with the user-supplied verified Arabic dua, 200ms calm destination crossfades
 (instant when animations are off), 45%-viewport distance-only swipe guard,
 **a centered unnumbered surah-opening basmalah opener at every eligible surah
-opening (2–114 except 9, 112 per script; presentation-only over frozen logical
-text/offsets, schema v4 unchanged) with tightened ayah-marker display
-spacing (no space before; one stored space after kept for line breaking)**,
+opening (2–114 except 9, 112 per script; presentation-only over logical
+text/offsets) with tightened ayah-marker display spacing (no space before; one
+stored space after kept for line breaking)**,
 and an Al-Kahf track whose page 293 opens (after the clipped
 Al-Isra tail) with the verified basmalah opener followed by 18:1; main-track
 page 293 shows Al-Isra tail → opener → 18:1. **Progress Quiet
@@ -33,21 +33,26 @@ Tahajjud.`, and five 64dp-min rows: `How to use`, `Star on GitHub`,
 stay bundled and required notices stay visible). A one-time practice-only
 contextual hands-on tour (ADR 0011) runs on the first **Continue** tap from
 Home on a fresh install (the main reader opens directly into practice Reading
-mode On in memory; a later Reading mode `On` is not a trigger): 4 calm
-coach-mark cards with Skip/Next, real gesture/mark practice, snapshot
+mode On in memory; a later Reading mode `On` is not a trigger): 8 calm
+coach-mark cards (Reading mode/mark, edge rail, surah picker, Display,
+hidden bars; expanded 2026-12-25) with Skip/Next, real gesture/mark practice, snapshot
 restoration on every exit, replayable from `About Shabgah` `How to use`
 (reader exit still returns Home). Fresh
 installs and v1/v2 state migration open in
 Indo-Pak using the pinned Quranpedia Hafs Nastaliq dump (version 2026-12-16)
-and unmodified KFGQPC Nastaleeq OTF; Uthmani stays selectable with Tanzil
-Uthmani + Noto/Amiri/Scheherazade. Both scripts share the 604-page Madani
-mapping, Juz, counting, khatm, plan and Al-Kahf tracks. State schema is **v4**
-(unchanged; readingMode + endMark; v1–v3 migrate with readingMode false/
-endMark null and v3 offsets kept); page assets are schema 2 under
+and unmodified KFGQPC Nastaleeq OTF; **Uthmani uses pinned QUL QPC Hafs text
+(2026-12-25) + KFGQPC Hafs (default) / Scheherazade New** with
+112 build-added verbatim basmalah prefixes and bare Arabic-Indic digit markers
+(KFGQPC Hafs medallions). Both scripts share the 604-page Madani mapping, Juz,
+counting, khatm, plan and Al-Kahf tracks. State schema is **v5** (readingMode +
+endMark; v1–v4 migrate with readingMode false/endMark null for older versions,
+v3/v4 Uthmani offsets reset to saved page top for the QPC text switch; Indo-Pak
+offsets and EndMark survive; legacy Amiri Quran / Noto Naskh font
+preferences fall back to KFGQPC Hafs); page assets are schema 2 under
 `assets/quran/{uthmani,indopak}/pages`; manifest is schema 2. Build and tests
-are green (**72 JVM tests**), asset validation passes (both scripts, licences,
+are green (**79 JVM tests**), asset validation passes (both scripts, licences,
 checksums; asset size reported with no hard cap per user request), APK has no
-INTERNET and the packaged KFGQPC OTF hash matches the pinned source. Emulator
+INTERNET and the packaged KFGQPC OTF/Hafs hashes match pinned sources. Emulator
 smoke checks ran on API 30/35; the TECNO (Android 13) on-device pass checked
 Indo-Pak default and v2->v3 migration in use, script switch/persistence,
 scrolling/counting, Al-Kahf page opening, 30sp and 44sp rendering, and
@@ -117,6 +122,15 @@ APK rebuilt and verified, not published. Owed TECNO visual pass: prayer ask
 wrapping, five rows, 320dp/200% font, scroll to Licences with bottom padding,
 external rows opening handler, and no-handler fallback. README and open item
 17 untouched.
+
+**2026-12-23 page-boundary marker idea — LOGGED only (open item 18):** owner
+liked the edge progress rail mock (right-edge hairline rail scoped to the
+current Juz with page-boundary ticks and a rounded celadon current-page
+segment) as a way to show page start/end without bringing back the seam; the
+refined squared-bracket B2 was rejected as ugly. Design-skill review notes and
+the passive-only/gesture/accessibility constraints are recorded in open item
+18 and `docs/design/seam-markers/README.md`. No app code, assets, tests or
+release changes; implementation is pending owner decisions and grills.
 
 **2026-12-16 UI/UX pass (Impeccable):** installed Impeccable globally for
 OpenCode, wrote `PRODUCT.md`, ran a native design review and redesigned the
@@ -645,13 +659,25 @@ decisions before code:
      subsetting. Covers all 58 source chars + Arabic-Indic digits; digits map
      to ayah medallions (1–286 verified single medallions in Raqm); lacks
      FD3E/FD3F. Verified APK font entry sha256 equals source.
-   - **KFGQPC HAFS Uthmanic Script** `UthmanicHafs1Ver18.ttf` (242 KB,
-     downloaded from QF CDN) has an embedded KFGQPC EULA granting free
-     use/copy/distribute of the **unmodified** font (no selling, modifying,
-     reverse engineering). Can bundle with KFGQPC EULA + KFGQPC credit; QF
-     CDN sourcing also asks for active Developer Console account + QF credit.
-     Promising route to crisp Uthmani Unicode without QPC V2 page fonts —
-     **next pass, not yet bundled** (Uthmani crispness deferred separate).
+   - **KFGQPC HAFS Uthmanic Script v2.2 + QPC Hafs Uthmani text (2026-12-25):**
+     `app/src/main/res/font/uthmanic_hafs.ttf` (297,700 bytes, sha256
+     `aa68bffc…f145`, from QUL KFGQPC Hafs font resource / KFGQPC; embedded
+     EULA, `KFGQPC-Hafs-EULA.txt` + credit) is the default Uthmani face.
+     Uthmani text switched from Tanzil to pinned QUL QPC Hafs JSON
+     (`tools/sources/qpc-hafs/qpc-hafs.json`, sha256 `93864197…0403`, KFGQPC
+     font licence; 112 verbatim 1:1 basmalah prefixes added at build; 27:30
+     untouched); markers are bare Arabic-Indic digits for both scripts (KFGQPC
+     Hafs draws compact medallions; `U+FD3F/U+FD3E` no longer used). KFGQPC
+     Hafs covers all QPC text characters; Scheherazade New also covers;
+     **Amiri Quran removed** because it lacks `U+065E` (1,807 occurrences) and
+     **Noto Naskh Arabic removed 2026-12-25** (font/OFL asset, manifest,
+     checksums, validator, Licences); their font/licence assets removed. State
+     schema **v5**: v4 Uthmani offsets reset to saved page top (QPC text
+     offsets differ); Indo-Pak offsets survive; `EndMark` survives; legacy
+     `AMIRI_QURAN` / `NOTO_NASKH` preferences fall back to KFGQPC Hafs.
+     Older note about
+     `UthmanicHafs1Ver18.ttf` / QF CDN retained as history; QF CDN sourcing
+     still asks for Developer Console account + QF credit if used.
    - **Quran Foundation Developer Console:** user created account
      (https://dev-console.quran.foundation/projects); no app created yet.
      QF Terms allow bundling/caching font files and Mushaf images from
@@ -818,8 +844,8 @@ decisions before code:
     applicable). TECNO visual pass for seams/footer timing still owed. Full
     rationale in the bug README; decision log 2026-12-22 below.
 
-17. **Reading mode On at every regular Continue — REQUEST LOGGED
-    2026-12-21, not implemented.** Owner (own words): "the reader mode
+17. **Reading mode On at every regular Continue — IMPLEMENTED
+    2026-12-25.** Owner (own words): "the reader mode
     is turned on my default when user hits the continue button...I
     don't know much about the tour side of it...but I want it whenever
     user hits continue in their regular life". Verified current
@@ -831,17 +857,85 @@ decisions before code:
     `readingMode = true`, snapshot restored on exit; About `How to
     use` replay is the same practice path). Request as logged: every
     Home Continue in regular life opens the main reader with Reading
-    mode On. Open decisions before implementing (needs owner call +
-    grills per repo policy): persisted vs per-entry force-On (if the
-    user toggles Off mid-session, does the next Continue turn it back
-    On?); scope — Home Continue only, or also Choose Juz -> reader
-    and the Al-Kahf entry; must not retrigger the tour, must not
-    clear the persistent resume mark (tour's in-memory mark clearing
-    must not leak into the regular path), and no schema change is
-    assumed until decided. Note this flips the owner's own regular
+    mode On. Implemented decision (2026-12-25, owner "continue with
+    your recommendations"): entry-scoped force-On for regular Home
+    Continue only (`TourPolicy.continueEntryDecision`: null waits,
+    unseen starts the tour, seen opens Reading mode On), applied at
+    ReaderRoute init through the normal save path with no schema
+    change. Toggling Off mid-session is honoured until the next Home
+    Continue; Choose Juz, Al-Kahf and About replay keep prior paths;
+    the tour is not retriggered and the persistent resume mark is
+    never cleared or consumed. Note this flips the owner's own regular
     sessions (all 2026-12-21 captures show `Reading mode Off`) to
     On, with its no-fling / >45%-swipe-rejection behaviour. See the
     2026-12-21 feedback log at the end.
+
+18. **Page-boundary marker idea — edge progress rail — IMPLEMENTED
+    2026-12-25.** After the seamless-page change, owner asked how page
+    start/end could still be shown without restoring the seam. Two quick
+    mocks were made in `docs/design/seam-markers/`: (A) small muted page
+    numeral in the side gutter at the boundary; (B) hairline rail along the
+    right screen edge, scoped to the current Juz, with a notch per page
+    boundary and a celadon marker for the current page. Owner liked **B**
+    (the original rounded celadon segment) and rejected the refined squared
+    bracket B2 as ugly. Chosen concept for later: 1dp `#2C3134` rail in the
+    right 20dp gutter, 20 `#5F6B70` boundary ticks for the current Juz's
+    pages, rounded `#8FBFAE` segment spanning the current page interval; zero
+    added height, text flow/column unchanged, footer and page counters
+    unchanged. Design-skill review (`ui-ux-pro-max` + Impeccable) recorded
+    constraints for any future implementation: keep it passive only (no
+    pointer input or hit area — right edge is the Android predictive Back
+    gesture zone and an interactive rail would need a 48dp target), mark it
+    decorative or give one concise semantics label so TalkBack does not
+    duplicate the footer, keep celadon as current-state only and keep the
+    shape/position cue alongside colour, stay Juz-local (604 page ticks are
+    too dense at phone height), watch short/landscape heights and Dimmer at
+    low brightness, and do not let it read as a draggable custom scrollbar
+    thumb. Implemented decision (2026-12-25): mock B shipped as a passive,
+    always-visible, Juz-local (Al-Kahf: 12-page track) page-based rail;
+    footer bar/counters unchanged, no pointer input or semantics, no
+    motion, dims with content. Pure `EdgeRailMath` + draw-only overlay;
+    no schema/assets/deps changes.
+
+19. **Sajda presentation V1 — IMPLEMENTED 2026-12-25 (after Claude build +
+    DeepSeek/Qwen domain grills, reconciled 2026-12-25).** Owner chose **B**:
+    on all 15 sajda ayat in both scripts, display `last word` + single ordinary
+    space + `۩` + single ordinary space + `سجدة` + ayah marker (no space before
+    marker); `۩` and `سجدة` in muted ivory `Tokens.TextSecondary` `#B0ACA4`
+    (9.28:1 on true black; palette rule unchanged). Uthmani keeps its frozen
+    `U+06E9` and gets the display-only `سجدة`; Indo-Pak inserts both in
+    presentation only at the marker's logical start. No word label variants,
+    badge, overline, required/optional labels, dua/prompt, settings or new
+    interaction. No NBSP: verified KFGQPC Nastaleeq has no `U+00A0` glyph
+    (Amiri/Noto/Scheherazade map it to space); `۩` + `سجدة` stay glued to the
+    marker while the word–sign bond may yield at line breaks. Long-press hit
+    range covers sign + label + marker in both scripts; resume-mark highlight
+    stays on the marker only. Whole-body `a11yText` gets the same `۩ سجدة`
+    tokens in both scripts; no new semantics tree; device TalkBack observation
+    is last, not a gate. Frozen text/schema v4/assets/fonts/goldens unchanged;
+    domain `SajdaAyahs` is the bare 15-key list incl. `22:77` (no QUL
+    classification; 38:24/22:77 school differences recorded as accepted).
+    Green gate: 77 JVM tests, asset validator OK, no INTERNET permission;
+    signed release APK built and installed over 0.2.0 on the owner's phone;
+    owner confirmed 2026-12-25 "works perfectly". TalkBack observation remains
+    the last deferred check; full cross-font/320dp/200%/landscape matrix not
+    separately claimed.
+
+20. **Reader surah picker (scroll-wheel) — IMPLEMENTED 2026-12-25 as a
+    bottom-sheet list.** Owner asked for tapping (or long-press; recommendation is
+    tap-only on the footer surah name with a visible 48dp target and cue, no
+    hidden gesture) the current surah name in the reader to open a calm
+    scroll-wheel / sheet over all 114 surahs (number + Arabic title + English
+    name) so any surah can be reached directly. Implemented decision
+    (2026-12-25): tap-only footer target opens a bottom-sheet list (no custom
+    wheel or number input); anchor is ayah-1 `textStart` on the surah's first
+    page (opener top on shared pages); main track only — surah 18 opens the
+    main track at 18:1, Al-Kahf footer has no picker; jump preserves the
+    resume mark, credits no skipped pages (matches Choose Juz, which stays),
+    works in either Reading mode, back closes the sheet first. No schema,
+    asset or dependency change. (The original example's Juz for Al-A'raf was
+    wrong; the picker uses real page data — Al-A'raf starts p151.) The tour
+    now teaches all of this in 8 cards (see ADR 0011 amendment).
 
 ## Release gates — 2026-12-19 (complete; owner go-ahead given; released v0.1.0)
 
@@ -2080,3 +2174,118 @@ decision 2026-12-19).
   Orion payload is needed (`docs/releases/orion-v0.1.0.json` remains history).
 - **Known non-blocking:** Progress `1 pages` copy quirk from v0.1.0 remains
   open; manual dark-room/hardware acceptance items remain baseline debt.
+
+## User feedback log — 2026-12-23 (page-boundary marker idea — LOGGED, open item 18)
+
+Owner asked whether the removed seam blank represented the page split (yes:
+it was the old 36dp per-page-item padding; the split is still one LazyColumn
+item per page for counters/restore, now visually seamless). Asked for ways to
+show page start/end without restoring the seam; two quick mocks were made in
+`docs/design/seam-markers/`: A margin page number and B edge progress rail.
+Owner liked B and asked for a design-skill review. `ui-ux-pro-max` and
+Impeccable supported the rail as a passive progress/position indicator and
+flagged: keep it non-interactive (right edge = Android predictive Back zone;
+48dp target if ever interactive), decorative/concise semantics so TalkBack
+does not duplicate the footer, celadon only for current state plus a
+shape/position cue, keep it Juz-local (604 ticks too dense), avoid reading as
+a draggable custom scrollbar thumb, and check short/landscape heights and
+Dimmer. A refined squared-bracket B2 was mocked and rejected by the owner as
+ugly; the original rounded celadon segment stays the chosen look. Logged as
+open item 18 — not implemented, no code/schema/asset/test/release changes.
+
+
+## Decision log — 2026-12-25 (Sajda presentation V1, option B, implemented)
+
+Owner chose option B (sign + label) after seeing current Indo-Pak render
+mockups; C (label only) was second. Reconciled grills (Claude build,
+DeepSeek/Qwen domain) against the repo: dropped the proposed NBSP binding
+because KFGQPC Nastaleeq lacks U+00A0 (Amiri/Noto/Scheherazade map it to their
+space glyph), used muted ivory `Tokens.TextSecondary` `#B0ACA4` instead of
+celadon (palette rule: accent only for progress/selection), moved TalkBack to
+the final verification item per owner, and rejected adding instrumented
+Compose test dependencies (manual layout sweep instead). Implementation:
+`SajdaAyahs.kt` 15-key list; `PagePresentation.kt` display-only `۩ سجدة`
+before each sajda marker + `DisplaySajdaSpan` + a11y parity; `ReaderScreen.kt`
+muted-ivory spans and hit range sign+label+marker. No schema/assets/font/
+permission changes; 77 JVM tests green; validator OK. Logged future items:
+edge progress rail (open item 18), ruku/hizb/rub/manzil signs, Uthmani font
+`Uthmanic Hafs V22`, Digital Khatt Indopak text/font replacement, TalkBack
+observation. Docs: `docs/design.md`, this state.
+
+
+## Decision log — 2026-12-25 (KFGQPC Hafs v2.2 Uthmani face)
+
+Owner asked why Uthmani font was not fixed in the sajda build; added the
+prepared font-only pass: bundled `uthmanic_hafs.ttf` (KFGQPC HAFS Uthmanic
+Script v2.2, embedded EULA, `KFGQPC-Hafs-EULA.txt`, manifest + checksum +
+validator), `MushafFont.KFGQPC_HAFS("KFGQPC Hafs")` as a fourth Uthmani face
+and new `MushafFont.DEFAULT`; saved font preferences are preserved. Because
+the font lacks U+FD3E/U+FD3F, marker spans render in Amiri Quran fallback
+only; no text/schema/offset/asset/page changes. Display sheet copies updated
+(Licences adds KFGQPC Hafs line). Existing states on `NOTO_NASKH` keep Noto
+until the user picks KFGQPC Hafs in Display > Arabic font. Green gate 77 JVM
+tests, validator OK; signed release rebuilt for owner phone check.
+
+
+## Decision log — 2026-12-25 (QPC Hafs Uthmani text migration implemented)
+
+Owner asked to do the QPC migration after the KFGQPC Hafs font exposed the
+Tanzil `U+06DF` full-width ornament mismatch. Pinned QUL QPC Hafs ayah JSON
+(`tools/sources/qpc-hafs/qpc-hafs.json`; QPC Hafs script licence KFGQPC font
+licence; `QPC-Hafs-Text.txt` shipped; QUL link in Licences), replaced Tanzil
+source/notice/checksum and removed Amiri Quran (font + OFL asset) because it
+lacks `U+065E` used 1,807 times by QPC text. Parser strips embedded NBSP/space +
+Arabic-Indic ayah numbers, normalizes internal NBSP after `U+06DE` to a space,
+validates 6,236 ayat / 114 surahs / 15 sajda `U+06E9` / 27:30 basmalah, and
+effective build prepends the verbatim 1:1 basmalah for 112 surahs. Uthmani page
+assets regenerated with KFGQPC Hafs measurement; markers are bare Arabic-Indic
+digits for both scripts (KFGQPC Hafs medallions; Amiri marker fallback removed).
+`PageAsset`, manifest (`qpcHafs`), CHECKSUMS, validator and Licences updated;
+Uthmani composed golden sha256 now `46d9c0ea…6106` (line-0 ayah-1 ends 35).
+State schema **v5**: v4 Uthmani `place`/`alKahfPlace` offsets reset to 0 on
+same page; Indo-Pak offsets preserved; `EndMark`, progress, plan, readingMode
+preserved; legacy `AMIRI_QURAN` font decodes to default KFGQPC Hafs. 78 JVM
+tests green, validator OK, APK permission check no INTERNET. Visual acceptance
+on phone still to run; saved Uthmani position lands at page top (documented).
+Owner installed the signed release over the existing app and confirmed the
+result on the phone: "It looks so much beautiful man" (2026-12-25); dotted
+`U+06DF` circles gone, QPC Uthmani rendering accepted, progress preserved.
+
+
+## Decision log — 2026-12-25 (Noto Naskh Arabic option removed)
+
+Owner asked to remove the Noto Naskh Arabic Uthmani font option. Removed
+`MushafFont.NOTO_NASKH` (Display lists only KFGQPC Hafs default and
+Scheherazade New), `noto_naskh_arabic.ttf`, `NotoNaskhArabic-OFL.txt`, and the
+Noto entries in `MushafFamilies`, `MUSHAF_FONT_SOURCES`, manifest/CHECKSUMS,
+validator and Licences (OFL line is now Scheherazade New only). Rebuilt assets:
+page JSON unchanged; manifest, checksums and licences updated. State schema
+stays **v5** (no bump); a saved `NOTO_NASKH` preference decodes to
+`MushafFont.DEFAULT` (KFGQPC Hafs) once and re-encodes as `KFGQPC_HAFS`;
+places, Indo-Pak offsets, EndMark, progress and plan are preserved. 79 JVM
+tests green, validator OK, signed release rebuilt and verified.
+
+
+## Decision log — 2026-12-25 (future updates implemented; next-release scope)
+
+Owner ("continue with your recommendations") approved the six-agent future
+plan's recommended code/UI scope. Implemented on top of the accepted
+sajda/QPC/KFGQPC baseline (still uncommitted, no version bump, no tag):
+open item 17 Reading mode On at every regular Home Continue (entry-scoped,
+null-safe via `TourPolicy.continueEntryDecision`, no schema change), open
+item 18 passive always-visible Juz-local edge progress rail (mock B;
+Al-Kahf uses its 12-page track), open item 20 bottom-sheet surah picker
+(tap-only 48dp footer target, ayah-1 anchors, main track only, mark kept,
+no skipped pages credited), and the Progress `1 page` pluralization fix.
+Green gate: 87 JVM tests (8 new: edge-rail math, surah anchors both
+scripts, continue decision, mark-preserving force-on/jump), validator OK,
+debug+release assemble, no INTERNET. Emulator smoke (debug APK): API 36
+tour/regular-Continue On, toggle-off then Continue On again, picker
+Al-Baqarah and shared-page Al-Ma'idah (p106) jumps, cropped screenshots
+checked; API 26 tour Skip restores Off, next Continue On, picker opens.
+Deferred on purpose: Indo-Pak text/font replacement (Digital Khatt
+OFL/CC BY 4.0 candidate needs a separate licensed migration, likely
+schema v6), ruku/hizb/rub/manzil signs, Duas index (verified texts
+pending), adaptive/monochrome icon, licence TBD. Next release must use a
+new version (0.3.0/code 3 recommended); Tier 2 gates plus insets checks
+apply to this code/UI scope.

@@ -2,7 +2,7 @@
 """Validate the generated Shabgah Quran assets and their source/licence gates.
 
 ADR 0007 (dual script) checks:
-- pinned Tanzil Uthmani v1.1 text: 114 surahs, 6236 ayat, copyright block
+- pinned QUL QPC Hafs Uthmani JSON: 114 surahs, 6236 ayat, basmalah prepends
 - pinned Quranpedia Hafs Nastaliq dump (version 2026-12-16): 114 surahs,
   6236 ayat, contiguous numbering, no forbidden marker chars (U+0660-0669,
   U+06DD, U+FD3E/FD3F, PUA), basmalah rules (112 prepends; not surah 1 or 9;
@@ -41,13 +41,13 @@ from quran_common import (
     CANONICAL_AYAT,
     CANONICAL_TOTAL_PAGES,
     CHECKSUMS_PATH,
-    FONT_SOURCE,
     FONTS_DIR,
     KFGQPC_FONT_SOURCE,
     LICENSES_DIR,
     MANIFEST_PATH,
     MAX_LINE_SLOTS,
     MUSHAF_FONT_SOURCES,
+    QPC_HAFS_SOURCE,
     QURAN_DIR,
     QURAN_META_SOURCE,
     QURANPEDIA_SOURCE,
@@ -55,7 +55,7 @@ from quran_common import (
     REPO_ROOT,
     SCRIPT_PAGES_DIRS,
     SCRIPTS,
-    TANZIL_SOURCE,
+    UTHMANIC_HAFS_FONT_SOURCE,
     UI_FONT_SOURCES,
     ValidationError,
     effective_quranpedia_ayat,
@@ -396,7 +396,7 @@ def validate_one_script(
         f"{script}: expected 58 mid-page openers, found {mid_page_openers}",
     )
     check(
-        line_zero_ends == (35 if script == "indopak" else 38),
+        line_zero_ends == 35,
         f"{script}: unexpected line-0 ayah-1 end count {line_zero_ends}",
     )
     check(all(surah not in (1, 9) for _, surah in openers), f"{script}: opener for surah 1 or 9")
@@ -445,6 +445,17 @@ def validate_cross_script(
     check(len(uthmani) == len(indopak) == 604, "Script page counts differ")
 
 
+def validate_uthmani_font_coverage(uthmani_ayat: dict[tuple[int, int], str]) -> None:
+    needed = set("".join(uthmani_ayat.values())) | set("٠١٢٣٤٥٦٧٨٩")
+    for name, path in (
+        ("KFGQPC Hafs", UTHMANIC_HAFS_FONT_SOURCE),
+        ("Scheherazade New", MUSHAF_FONT_SOURCES["Scheherazade New"]),
+    ):
+        cmap = set(TTFont(str(path)).getBestCmap())
+        missing = sorted(ch for ch in needed if ord(ch) not in cmap)
+        check(not missing, f"{name} missing glyphs for Uthmani QPC text: {missing[:10]}")
+
+
 def validate_manifest_and_checksums() -> None:
     check(MANIFEST_PATH.is_file(), "quran/manifest.json is missing")
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -454,10 +465,13 @@ def validate_manifest_and_checksums() -> None:
     check(manifest.get("surahCount") == 114, "Manifest surahCount != 114")
     check(manifest.get("ayahCount") == 6236, "Manifest ayahCount != 6236")
     check(manifest.get("maxLineSlots") == MAX_LINE_SLOTS, "Manifest maxLineSlots != 15")
-    check(manifest.get("tanzil", {}).get("version") == "1.1", "Manifest does not pin Tanzil v1.1")
     check(
-        manifest.get("tanzil", {}).get("sha256") == sha256_file(TANZIL_SOURCE),
-        "Tanzil source sha256 mismatch",
+        "QPC Hafs" in str(manifest.get("qpcHafs", {}).get("name", "")),
+        "Manifest does not pin QPC Hafs Uthmani text",
+    )
+    check(
+        manifest.get("qpcHafs", {}).get("sha256") == sha256_file(QPC_HAFS_SOURCE),
+        "QPC Hafs source sha256 mismatch",
     )
     check(
         manifest.get("quranpedia", {}).get("version") == QURANPEDIA_VERSION,
@@ -477,16 +491,21 @@ def validate_manifest_and_checksums() -> None:
         "quran-meta commit pin mismatch",
     )
     check(
-        manifest.get("font", {}).get("sha256") == sha256_file(FONT_SOURCE),
-        "Amiri Quran font sha256 mismatch",
-    )
-    check(
         manifest.get("kfgqpcFont", {}).get("sha256") == sha256_file(KFGQPC_FONT_SOURCE),
         "KFGQPC Nastaleeq font sha256 mismatch",
     )
     check(
         manifest.get("kfgqpcFont", {}).get("version") == "0.10",
         "KFGQPC font version pin mismatch",
+    )
+    hafs_manifest = next(
+        (f for f in manifest.get("mushafFonts", []) if f.get("name") == "KFGQPC Hafs"),
+        None,
+    )
+    check(hafs_manifest is not None, "Manifest mushafFonts missing KFGQPC Hafs")
+    check(
+        hafs_manifest.get("sha256") == sha256_file(UTHMANIC_HAFS_FONT_SOURCE),
+        "KFGQPC Hafs font sha256 mismatch",
     )
     mushaf_fonts = {item["name"]: item for item in manifest.get("mushafFonts", [])}
     for name, path in MUSHAF_FONT_SOURCES.items():
@@ -523,18 +542,15 @@ def validate_manifest_and_checksums() -> None:
         digest, rel = line.split(None, 1)
         recorded[rel.strip()] = digest
     expected_sources = {
-        "tools/sources/tanzil/tanzil-uthmani-v1.1.txt": TANZIL_SOURCE,
+        "tools/sources/qpc-hafs/qpc-hafs.json": QPC_HAFS_SOURCE,
         "tools/sources/quranpedia/hafs-nastaliq-2026-12-16.json.gz": QURANPEDIA_SOURCE,
         "tools/sources/quran-meta/HafsLists.ts": QURAN_META_SOURCE,
         "tools/sources/quran-meta/LICENSE": REPO_ROOT / "tools/sources/quran-meta/LICENSE",
-        "app/src/main/res/font/amiri_quran.ttf": FONT_SOURCE,
-        "app/src/main/res/font/noto_naskh_arabic.ttf": MUSHAF_FONT_SOURCES[
-            "Noto Naskh Arabic"
-        ],
         "app/src/main/res/font/scheherazade_new.ttf": MUSHAF_FONT_SOURCES[
             "Scheherazade New"
         ],
         "app/src/main/res/font/kfgqpc_nastaleeq.otf": KFGQPC_FONT_SOURCE,
+        "app/src/main/res/font/uthmanic_hafs.ttf": UTHMANIC_HAFS_FONT_SOURCE,
         "app/src/main/res/font/literata.ttf": UI_FONT_SOURCES["Literata"],
         "app/src/main/res/font/source_sans_3.ttf": UI_FONT_SOURCES["Source Sans 3"],
     }
@@ -545,12 +561,11 @@ def validate_manifest_and_checksums() -> None:
         check(rel in expected_sources, f"Unexpected checksum entry: {rel}")
 
     for licence in (
-        "Tanzil-Quran-Text.txt",
+        "QPC-Hafs-Text.txt",
         "quran-meta-MIT.txt",
         "Quranpedia-Hafs-Nastaliq.txt",
         "KFGQPC-Nastaleeq-EULA.txt",
-        "AmiriQuran-OFL.txt",
-        "NotoNaskhArabic-OFL.txt",
+        "KFGQPC-Hafs-EULA.txt",
         "ScheherazadeNew-OFL.txt",
         "Literata-OFL.txt",
         "SourceSans3-OFL.txt",
@@ -560,26 +575,22 @@ def validate_manifest_and_checksums() -> None:
     for licence in (
         "Literata-OFL.txt",
         "SourceSans3-OFL.txt",
-        "NotoNaskhArabic-OFL.txt",
         "ScheherazadeNew-OFL.txt",
     ):
         notice = (LICENSES_DIR / licence).read_text(encoding="utf-8")
         check("SIL OPEN FONT LICENSE" in notice, f"{licence} lacks OFL text")
-    tanzil_notice = (LICENSES_DIR / "Tanzil-Quran-Text.txt").read_text(encoding="utf-8")
+    qpc_notice = (LICENSES_DIR / "QPC-Hafs-Text.txt").read_text(encoding="utf-8")
     for needle in (
-        "Tanzil Quran Text",
-        "Copyright (C) 2007-2026 Tanzil Project",
-        "Creative Commons Attribution 3.0",
-        "tanzil.net",
+        "QPC Hafs Quran Script",
+        "QUL (Quranic Universal Library)",
+        "KFGQPC font licence",
+        "King Fahd Glorious Quran Printing Complex",
+        "qpc-hafs-script-ayah-by-ayah",
+        sha256_file(QPC_HAFS_SOURCE),
     ):
-        check(needle in tanzil_notice, f"Tanzil notice lacks {needle!r}")
+        check(needle in qpc_notice, f"QPC Hafs text notice lacks {needle!r}")
     meta_notice = (LICENSES_DIR / "quran-meta-MIT.txt").read_text(encoding="utf-8")
     check("MIT License" in meta_notice and "a7b9fd" in meta_notice, "quran-meta notice incomplete")
-    font_notice = (LICENSES_DIR / "AmiriQuran-OFL.txt").read_text(encoding="utf-8")
-    check(
-        "SIL OPEN FONT LICENSE" in font_notice and "Amiri" in font_notice,
-        "Amiri Quran OFL notice incomplete",
-    )
     quranpedia_notice = (LICENSES_DIR / "Quranpedia-Hafs-Nastaliq.txt").read_text(encoding="utf-8")
     for needle in (
         "Quranpedia",
@@ -591,6 +602,17 @@ def validate_manifest_and_checksums() -> None:
         sha256_file(QURANPEDIA_SOURCE),
     ):
         check(needle in quranpedia_notice, f"Quranpedia notice lacks {needle!r}")
+    hafs_notice = (LICENSES_DIR / "KFGQPC-Hafs-EULA.txt").read_text(encoding="utf-8")
+    for needle in (
+        "King Fahd Glorious Quran Printing Complex",
+        "ELECTRONIC END-USER LICENSE AGREEMENT",
+        "Permission is hereby granted, Free of Cost",
+        "cannot be Sold",
+        "KFGQPC HAFS Uthmanic Script",
+        "unmodified",
+        sha256_file(UTHMANIC_HAFS_FONT_SOURCE),
+    ):
+        check(needle in hafs_notice, f"KFGQPC Hafs notice lacks {needle!r}")
     kfgqpc_notice = (LICENSES_DIR / "KFGQPC-Nastaleeq-EULA.txt").read_text(encoding="utf-8")
     for needle in (
         "King Fahd Glorious Quran Printing Complex",
@@ -621,10 +643,9 @@ def asset_size_report() -> tuple[int, int]:
         p for p in FONTS_DIR.rglob("*") if p.is_file() and p.suffix in (".ttf", ".otf")
     )
     expected_fonts = {
-        FONT_SOURCE,
-        MUSHAF_FONT_SOURCES["Noto Naskh Arabic"],
         MUSHAF_FONT_SOURCES["Scheherazade New"],
         KFGQPC_FONT_SOURCE,
+        UTHMANIC_HAFS_FONT_SOURCE,
         UI_FONT_SOURCES["Literata"],
         UI_FONT_SOURCES["Source Sans 3"],
     }
@@ -652,6 +673,7 @@ def main() -> int:
     indopak_ayat, prepends = validate_indopak_source(quranpedia)
     pages = page_ayat(meta)
 
+    validate_uthmani_font_coverage(uthmani_ayat)
     results: dict[str, tuple[int, int, dict[int, dict[str, object]], str]] = {}
     for script, ayat in (("uthmani", uthmani_ayat), ("indopak", indopak_ayat)):
         results[script] = validate_one_script(script, ayat, pages, ranges)
@@ -667,7 +689,7 @@ def main() -> int:
     print(f"  Quranpedia basmalah prepends: {prepends} (surahs 2..114 except 9)")
     print(
         "  Surah-opening basmalah census: 112 per script "
-        "(54 page-top / 58 mid-page; max 3 on pages 601-604; Uthmani 95/97 verified extra shadda retained)"
+        "(54 page-top / 58 mid-page; max 3 on pages 601-604; 27:30 in-text untouched)"
     )
     for script in SCRIPTS:
         max_lines, total_ends, _, aggregate = results[script]
@@ -685,7 +707,7 @@ def main() -> int:
     )
     print("  Shared boundary pages: 62, 121, 201, 502 (assigned to later Juz)")
     print(f"  Asset size: {total / 1024:.1f} KiB uncompressed, {compressed / 1024:.1f} KiB gzip (reported, no hard cap)")
-    print(f"  Uthmani font sha256: {sha256_file(FONT_SOURCE)}")
+    print(f"  Uthmani Hafs font sha256: {sha256_file(UTHMANIC_HAFS_FONT_SOURCE)}")
     print(f"  KFGQPC Nastaleeq sha256: {sha256_file(KFGQPC_FONT_SOURCE)}")
     return 0
 

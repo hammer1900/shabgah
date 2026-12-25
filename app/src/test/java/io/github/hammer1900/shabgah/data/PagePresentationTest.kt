@@ -52,7 +52,7 @@ class PagePresentationTest {
     @Test
     fun `logical composition stays byte identical for all pages both scripts`() {
         val expected = mapOf(
-            QuranScript.UTHMANI to "4bcc205284c3c858a39017ff54075b2a4b124ef51f731452390677a79b10b02c",
+            QuranScript.UTHMANI to "46d9c0ea5890c14cdb1a8dc44bfe3b1f291604f4995ef952ace6241453336106",
             QuranScript.INDOPAK to "7658316197e142b235cf0c3932fe6f500157a197e268d2ba636ad524e5b6d028",
         )
         QuranScript.entries.forEach { script ->
@@ -122,7 +122,7 @@ class PagePresentationTest {
             assertEquals("$script mid-page openers", 58, midPage)
             assertEquals(
                 "$script line0 ayah-1 ends",
-                if (script == QuranScript.INDOPAK) 35 else 38,
+                35,
                 lineZeroEnds,
             )
             assertEquals(
@@ -197,6 +197,9 @@ class PagePresentationTest {
                         }
                     }
                     for (displayOffset in display.indices) {
+                        if (body.sajdaSpans.any { displayOffset in it.signStart until it.labelEnd }) {
+                            continue
+                        }
                         val logical = body.displayToLogical(displayOffset)
                         assertTrue(logical in body.logicalStart until body.logicalEnd)
                         assertEquals(displayOffset, body.logicalToDisplayAnchor(logical))

@@ -82,13 +82,16 @@ Tahajjud"; nowhere else in product UI.
   mapping (script/look only, not the source's 610-page print pagination).
   Indo-Pak: pinned Quranpedia KFGQPC Hafs Nastaliq text (dump 2026-12-16) with
   unmodified KFGQPC Nastaleeq font, ligature medallion ayah markers (Arabic-Indic
-  digits), line-height 2.05×; Uthmani: Tanzil Uthmani + Noto Naskh / Amiri
-  Quran / Scheherazade New, line-height 1.7×, unchanged FD3F…FD3E markers.
-  Text size persists globally (20–44sp, default 30); text is never edited,
-  dropped or shrunk to fit; no pre-broken display lines (stored line slots are
-  metadata only). Uthmani crispness (KFGQPC Uthmanic Hafs + typography tuning)
-  remains a separate later pass; QPC V2 page-glyph fonts are not ship-ready.
-  Ahsanul Bayan fonts need permission.
+  digits), line-height 2.05×; Uthmani: pinned QUL QPC Hafs text (KFGQPC licence;
+  112 verbatim 1:1 basmalah prefixes added at build) + **KFGQPC Hafs** (default)
+  / Scheherazade New, line-height 1.7×, bare Arabic-Indic digit
+  markers (KFGQPC Hafs draws compact medallions; no FD3F…FD3E). State schema v5
+  (v4 Uthmani offsets reset to saved page top; Indo-Pak offsets and EndMark
+  survive; old Amiri Quran / Noto Naskh preferences fall back to KFGQPC Hafs;
+  Amiri lacks U+065E used by the QPC text). Text size persists globally (20–44sp,
+  default 30); text is never edited, dropped or shrunk to fit; no pre-broken
+  display lines (stored line slots are metadata only). QPC V2 page-glyph fonts
+  are not ship-ready; Ahsanul Bayan fonts need permission.
 
 ## Layout and components
 
@@ -208,6 +211,9 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
 - Top bar (ADR 0009): `Home` left with visible back-arrow control, centred
   `Reading mode` toggle with explicit `On`/`Off` text and Switch semantics
   (48dp; celadon accent only as secondary selection cue), `Display` right as
+  labeled control. Regular Home `Continue` opens with Reading mode On for that
+  entry (implemented 2026-12-25; fresh-install tour practice and About replay
+  unchanged, Choose Juz/Al-Kahf keep the persisted mode),
   labeled control (icon + text). On narrow/large-font layouts the toggle wraps
   to a second centred row rather than clipping. The bar sits below the display
   cutout plus a 14dp top inset; only these three controls appear there.
@@ -235,9 +241,10 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
   openers; main p293 is Al-Isra tail → opener → 18:1; Al-Kahf-track p293 is
   opener → 18:1 with the tail excluded. Al-Fatiha 1:1 stays the numbered ayah
   (`١`), surah 9 has none, 27:30 stays inline. Opener text is the verified
-  source prefix verbatim (Indo-Pak exact; Uthmani 95/97 retain their verified
-  Tanzil extra shadda). Logical offsets/schema v4 unchanged; the opener is a
-  presentation layer over frozen stored text (ADR 0007/0009 amendments).
+  source prefix verbatim (Indo-Pak exact; Uthmani QPC Hafs exact 1:1 basmalah
+  prepended at build for all 112; 27:30 inline untouched). Logical offsets are
+  frozen v5 page text; the opener is a presentation layer over stored text
+  (ADR 0007/0009 amendments).
 - **Ayah-marker spacing (implemented 2026-12-19, fallback applied):** display
   removes the explicit space before each ayah marker but **keeps the single
   stored space after it** so Android has a line-break opportunity and does not
@@ -247,6 +254,25 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
   both sides caused broken wrapping on the TECNO, so the pre-authorized
   one-space-after fallback is active uniformly for both scripts. No paragraph
   spacing, no U+2009/U+200B/U+FDFD, no letterSpacing hacks.
+- **Sajda marking (implemented 2026-12-25, owner option B):** all 15 sajda
+  ayat in both scripts show `last word  ۩ سجدة<marker>` — single ordinary space
+  before `۩`, single ordinary space between `۩` and `سجدة`, no space before the
+  ayah marker. `۩` and `سجدة` use muted ivory `Tokens.TextSecondary` `#B0ACA4`
+  (9.28:1 on true black); celadon remains reserved for progress/selection.
+  Uthmani keeps its frozen `U+06E9` and adds display-only `سجدة`; Indo-Pak
+  inserts both presentation-only (frozen text, schema, assets and offsets
+  unchanged). No NBSP (KFGQPC lacks `U+00A0`); sign+label stay attached to the
+  marker while the word–sign gap may break. Long-press on last word, sign,
+  label or marker selects the owning ayah; resume-mark highlight stays on the
+  marker only. No word/badge stack, no required/optional or fiqh
+  classification, no overline, no dua/prompt, no new setting/interaction;
+  22:77 included identically (Hanafi 14 / Shafi'i 38:24 differences accepted
+  as a union marker, not a ruling). Whole-body a11y text carries the same
+  `۩ سجدة` tokens in both scripts; TalkBack verification is last, not a gate.
+  QPC Hafs Uthmani attaches `۩` directly after its word (no space before the
+  sign); Indo-Pak inserts a space before the sign; both show one space between
+  `۩` and `سجدة` and none before the marker.
+  Overline over the sajdah words remains a deferred separate feature.
 - End-of-reading mark / resume mark (ADR 0008, amended 0009 and 0010):
   persistent mark = ayah to resume from. Available only while Reading mode is
   On (long-press pointer and accessible custom action `Mark resume ayah`
@@ -282,6 +308,19 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
   Al-Kahf: single row `Page X of 12` · `Al-Kahf` (centered, emphasized) ·
   `N pages left`, no Juz/ribbon. Juz/page updates happen quietly in the
   footer; no overlay banner, no page resize.
+- **Edge progress rail (implemented 2026-12-25, open item 18 chosen mock B):**
+  passive, always-visible, draw-only hairline in the right gutter scoped to the
+  current Juz (Al-Kahf: its 12-page track), one tick per page boundary and a
+  rounded celadon segment for the current page. No pointer input or semantics
+  (the right edge stays the predictive-Back zone), no added height, footer and
+  counters unchanged; dims with content under Dimmer.
+- **Reader surah picker (implemented 2026-12-25, open item 20):** tapping the
+  main footer surah name (visible 48dp target with a chevron cue; tap-only, no
+  hidden gesture) opens a bottom-sheet list of all 114 surahs (number, English
+  name, Arabic title, current marked). Selecting one jumps to its ayah-1 logical
+  start in the main reader (shared pages land mid-page, surah 18 opens the main
+  track), credits no skipped pages and preserves the resume mark; Choose Juz
+  stays. Main track only; back closes the sheet before exiting.
 - Reader content is one continuous reading position. No Preview mode, no
   `Return to my place`, no `Start reading here`. Choose Juz opens directly at
   that Juz. Page boundaries are accounting boundaries; all ayah end markers on
@@ -327,7 +366,8 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
 - **Arabic font:** script-filtered list of license-cleared options, selected
   state shown by accent + check/label. Indo-Pak has one font, shown as a lone
   non-interactive selected row `KFGQPC Nastaleeq` (accessible selected label);
-  Uthmani shows Noto Naskh / Amiri Quran / Scheherazade New as radio rows.
+  Uthmani shows KFGQPC Hafs / Scheherazade New as radio rows
+  (default KFGQPC Hafs).
   Sheet scrolls below a pinned Display/Done header on small/landscape screens
   so Done/back/scrim stay always available. No colour picker, no settings
   screen.
@@ -443,7 +483,7 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
 ### Licences & feedback / Duas / Witr
 
 - Minimal `Licences` detail (replaces rich `Sources & credits`; long source
-  prose stays in the repo): Tanzil copyright/CC BY + tanzil.net link,
+  prose stays in the repo): QPC Hafs text (KFGQPC licence/credit) + QUL link,
   Quranpedia Hafs Nastaliq credit (dump 2026-12-16) + link, quran-meta MIT,
   KFGQPC Nastaleeq/EULA credit + link, OFL font notices and page layout note;
   offline app, no network permission; full licence texts are bundled under
