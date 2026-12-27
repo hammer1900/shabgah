@@ -2340,12 +2340,18 @@ surah-picker / Continue jumps never start with an orphan mark at the top.
 Footer, counters, logical offsets and schema unchanged. Mock only so far;
 no app code/tests/assets touched.
 
-## Store channels — Zapstore (2026-12-26)
+## Store channels — Zapstore (live 2026-12-27)
 
-Zapstore: not submitted yet. Follow `../zapstore.md` when the owner asks.
-Licence is GPL-3.0-or-later (root `LICENSE`); put `license: GPL-3.0-or-later`
-in `zapstore.yaml` when submitting. Keystore files, `.env` and passwords stay private
-(`chmod 600`, gitignored, never commit or print).
+Zapstore: live since 2026-12-27 as `io.github.hammer1900.shabgah`, 0.3.1
+(versionCode 4), claimed under publisher
+`npub1730u8pqhhdmyd6eu5nvmu38ukepqkvag86gcnwepce72fx3dyqaqjpm7d0`; proof
+expires 2028-12-26; update mode "Let Zapstore publish them for you"
+(indexer-managed). `zapstore.yaml` and the `.env` ignore were committed and
+pushed to `main` on 2026-12-27 (`683b55c`); `zsp check` reports `listed: true`,
+`authorized: true`, `published_version_code: 4`. Licence is GPL-3.0-or-later
+(root `LICENSE`). Keystore files, `.env` and passwords stay private
+(`chmod 600`, gitignored, never commit or print). Playbook: `../zapstore.md`.
+Do not re-run the wizard; new GitHub releases reach Zapstore automatically.
 
 ## Decision log — 2026-12-27 (owner decided licence: GPL-3.0-or-later)
 

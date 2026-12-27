@@ -274,13 +274,19 @@ before saying there is no device.
 
 ## Store channels
 
-- GitHub Releases (latest `v0.2.0`). Orion tracks the newest GitHub release
+- GitHub Releases (latest `v0.3.1`). Orion tracks the newest GitHub release
   automatically; initial metadata/payload was `docs/releases/orion-v0.1.0.json`
   (kept as history). No Play, F-Droid or IzzyOnDroid decision.
-- **Zapstore:** not submitted yet; follow `../zapstore.md` when the owner asks.
-  Licence is GPL-3.0-or-later (root `LICENSE`); put `license: GPL-3.0-or-later`
-  in `zapstore.yaml` when submitting. Keystore files, `.env` and passwords stay
-  private (`chmod 600`, gitignored, never commit or print).
+- **Zapstore:** live since 2026-12-27 as `io.github.hammer1900.shabgah`, 0.3.1
+  (versionCode 4), claimed under publisher
+  `npub1730u8pqhhdmyd6eu5nvmu38ukepqkvag86gcnwepce72fx3dyqaqjpm7d0`; proof
+  expires 2028-12-26; update mode "Let Zapstore publish them for you"
+  (indexer-managed). `zapstore.yaml` and the `.env` ignore were committed and
+  pushed to `main` on 2026-12-27 (`683b55c`); `zsp check` reports listed and
+  authorized. Do not re-run the wizard; new GitHub releases reach Zapstore
+  automatically. Licence is GPL-3.0-or-later (root `LICENSE`). Keystore files,
+  `.env` and passwords stay private (`chmod 600`, gitignored, never commit or
+  print). Playbook: `../zapstore.md`.
 
 ## Code map
 
