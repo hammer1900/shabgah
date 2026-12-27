@@ -7,6 +7,7 @@
   <a href="https://github.com/hammer1900/shabgah/releases/download/v0.3.1/shabgah-v0.3.1-release.apk"><img src="https://img.shields.io/badge/APK-11.2%20MB-3E6558?style=flat-square&labelColor=141719" alt="Signed APK size: 11.2 MB"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3E6558?style=flat-square&labelColor=141719" alt="Android 8.0 or newer">
   <img src="https://img.shields.io/badge/Offline-no%20network%20permission-3E6558?style=flat-square&labelColor=141719" alt="Offline, no network permission">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-3E6558?style=flat-square&labelColor=141719" alt="Licence: GPL-3.0-or-later"></a>
 </p>
 
 **A quiet light for the night.** Shabgah means *place of the night*. It is an offline Android Quran reader for Tahajjud. It opens straight to Continue, keeps your place across all 604 pages, and asks for nothing else: no account, no network, no notifications.
@@ -161,4 +162,4 @@ ADRs 0002, 0003 and 0005 are retained for history and superseded by ADR 0006.
 
 ## Data and licences
 
-Quran text, fonts and metadata come only from pinned sources with recorded versions and SHA-256 checksums, listed in [tools/sources/SOURCES.md](tools/sources/SOURCES.md). Licence texts and required notices ship inside the app in [`app/src/main/assets/licenses/`](app/src/main/assets/licenses/). The app's own licence is still to be decided (TBD).
+Quran text, fonts and metadata come only from pinned sources with recorded versions and SHA-256 checksums, listed in [tools/sources/SOURCES.md](tools/sources/SOURCES.md). Licence texts and required notices ship inside the app in [`app/src/main/assets/licenses/`](app/src/main/assets/licenses/). Shabgah's own source is free software under the GNU General Public License, version 3 or later; see [`LICENSE`](LICENSE).

@@ -1,6 +1,6 @@
 # Shabgah — state
 
-Last updated 2026-12-25. The app implements **ADR 0006 + ADR 0007 + ADR 0008 +
+Last updated 2026-12-27. The app implements **ADR 0006 + ADR 0007 + ADR 0008 +
 ADR 0009 + ADR 0010 + ADR 0011** (plus 2026-12-19 basmalah-opener and Progress
 hybrid amendments): the continuous vertical-scroll reader with one saved
 position plus a persistent resume mark (marker highlight visible in both modes,
@@ -628,7 +628,9 @@ decisions before code:
    launcher variants not created.
 3. **Repo remote, licence, release channels, signing:** remote
    `github.com/hammer1900/shabgah` created and pushed (public, branch `main`,
-   2026-12-16). Licence TBD; release channel still undecided (Orion intended
+   2026-12-16). **Licence resolved 2026-12-27: GPL-3.0-or-later** (owner:
+   same house licence as the other apps; root `LICENSE`, README/AGENTS
+   updated). Release channel still undecided (Orion intended
    but not submitted). **Signing resolved 2026-12-18 with owner approval:**
    generated `~/.android/shabgah.jks` + chmod-600
    `~/.android/shabgah-signing.properties` (never commit values);
@@ -2345,3 +2347,13 @@ Licence is GPL-3.0-or-later (root `LICENSE`); put `license: GPL-3.0-or-later`
 in `zapstore.yaml` when submitting. Keystore files, `.env` and passwords stay private
 (`chmod 600`, gitignored, never commit or print).
 
+## Decision log — 2026-12-27 (owner decided licence: GPL-3.0-or-later)
+
+Owner: Shabgah is free and open source like the other apps. Decided
+**GPL-3.0-or-later**, matching unhook, chatsweep and done-launcher. Added
+the root `LICENSE` (verbatim GPLv3 text, same file as the other repos) and
+replaced "Licence: TBD" in `README.md` (badge + Data and licences),
+`AGENTS.md` (Identity + Zapstore note), `PRODUCT.md` and `docs/state.md`
+(open item 3 + Zapstore section). No app code, assets, schema or tests
+changed; bundled third-party licences in `app/src/main/assets/licenses/`
+are untouched. Not committed or pushed yet.

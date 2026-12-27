@@ -18,7 +18,7 @@ before saying there is no device.
   in `docs/state.md` records the lock.
 - Package id / namespace: `io.github.hammer1900.shabgah` (slug `shabgah`).
 - Repo: local folder `~/apps/shabgah` (renamed from `night-quran`), GitHub
-  `hammer1900/shabgah` (public, pushed 2026-12-16) · Licence: TBD · minSdk 26,
+  `hammer1900/shabgah` (public, pushed 2026-12-16) · Licence: GPL-3.0-or-later · minSdk 26,
   compile/target SDK 36.
 - Current version: 0.2.0 / versionCode 2 (released on GitHub 2026-12-22 as `v0.2.0`; previous published release `v0.1.0`).
 
@@ -277,6 +277,10 @@ before saying there is no device.
 - GitHub Releases (latest `v0.2.0`). Orion tracks the newest GitHub release
   automatically; initial metadata/payload was `docs/releases/orion-v0.1.0.json`
   (kept as history). No Play, F-Droid or IzzyOnDroid decision.
+- **Zapstore:** not submitted yet; follow `../zapstore.md` when the owner asks.
+  Licence is GPL-3.0-or-later (root `LICENSE`); put `license: GPL-3.0-or-later`
+  in `zapstore.yaml` when submitting. Keystore files, `.env` and passwords stay
+  private (`chmod 600`, gitignored, never commit or print).
 
 ## Code map
 
