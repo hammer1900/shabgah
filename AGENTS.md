@@ -609,3 +609,17 @@ before saying there is no device.
 - Do not change the locked name/package id, replace the approved Concept 3
   logo without asking, create a release key or push anywhere without consent in
   the current conversation.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on this repo. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Canonical labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root and `docs/adr/`. See `docs/agents/domain.md`.
