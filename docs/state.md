@@ -2305,3 +2305,43 @@ green, validator OK. Emulator (API 36, debug): marked 2:1 in main
 (highlighted), marked 18:1 in Al-Kahf (auto-Off), Home Continue still
 shows Al-Baqarah and the 2:1 highlight remains. Ships as the next patch
 release (0.3.1) once owner confirms.
+
+## User feedback log — 2026-12-25 (edge rail disliked; in-flow seam marks A/B mocked)
+
+Owner: does not like the shipped edge progress rail ("the new edge line");
+the celadon segment steps down with no indication in the text of when/where
+a page ends. The removed seam was the right idea (something in the mushaf
+that says the page ends here) but was unpredictable and awkward. Asked for a
+better in-flow page-end mark. Two new mocks added to
+`docs/design/seam-markers/` (real p129→p130 Indo-Pak text, 30sp, same phone
+chrome, 20dp in-flow row, zero seam padding): A `04-seam-mark-bare.png` bare
+centred 1dp × 28dp `#5F6B70` hairline; B `05-seam-mark-folio.png` hairline +
+folio `130` + hairline in `#B0ACA4`; sheet `seam-marks-comparison.png`,
+source `seam-marks.html?variant=bare|folio`. Logged only — no app code,
+tests, assets or schema changes. Pending owner pick (A or B); if chosen,
+remove `EdgeProgressRail`/`EdgeRailMath`, rewrite the edge-rail tour card,
+and define coincidence handling with surah openers/Juz dividers.
+
+## Decision log — 2026-12-25 (seam mark: owner picked A, bare hairline)
+
+Owner picked **A — bare seam mark** from `docs/design/seam-markers/`
+(`04-seam-mark-bare.png`) to replace the disliked edge progress rail.
+Planned, not yet coded (needs the two-griller pass per `../AGENTS.md`):
+remove `EdgeProgressRail`, `EdgeRailMath`, its tests and the tour's
+edge-rail card (8 → 7 cards); add a display-only 20dp in-flow row at the
+bottom of every page item except the last page of the current track
+(hairline 1dp × 28dp centered, `#5F6B70`, no text/number/semantics/
+pointer input, no motion); zero seam padding kept; the mark shows at every
+boundary including before page-top surah openers/Juz dividers (no
+exceptions, so it stays predictable); bottom placement means Choose Juz /
+surah-picker / Continue jumps never start with an orphan mark at the top.
+Footer, counters, logical offsets and schema unchanged. Mock only so far;
+no app code/tests/assets touched.
+
+## Store channels — Zapstore (2026-12-26)
+
+Zapstore: not submitted yet. Follow `../zapstore.md` when the owner asks.
+Licence is GPL-3.0-or-later (root `LICENSE`); put `license: GPL-3.0-or-later`
+in `zapstore.yaml` when submitting. Keystore files, `.env` and passwords stay private
+(`chmod 600`, gitignored, never commit or print).
+

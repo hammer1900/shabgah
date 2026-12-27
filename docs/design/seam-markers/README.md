@@ -59,3 +59,38 @@ leading), palette tokens and reader chrome on a 360×820dp phone at 3×.
 Needs owner calls and the two-griller pass per repo policy: always visible vs
 transient; whether the footer progress bar stays as is; tick density in
 landscape/short viewports; semantics handling; any page-to-page motion.
+
+## 2026-12-25 follow-up — in-flow page-end marks (A bare / B folio)
+
+After living with the shipped edge rail, the owner said it doesn't work:
+it is Juz-scoped, its celadon segment steps down without telling you where
+the page actually ends in the text, and the seam was right in spirit
+(predictable in-text page boundary) but unpredictable and awkward as a 36dp
+blank. New mocks put a small **in-flow page-end mark** between page 129 and
+page 130 (Al-An'am, real Indo-Pak text, 30sp KFGQPC Nastaleeq, same phone
+chrome/footer; zero seam padding):
+
+- `04-seam-mark-bare.png` — **A: bare seam mark.** A single 1dp × 28dp
+  `#5F6B70` hairline centred in a 20dp in-flow row between the pages. No
+  number, no text; just "the page ends here".
+- `05-seam-mark-folio.png` — **B: folio seam mark.** Two 24dp hairlines with
+  the global mushaf folio `130` between them (Source Sans 3 11sp 600,
+  `#B0ACA4`, 8dp gaps), same 20dp row. Fixed landmark on the boundary.
+- `seam-marks-comparison.png` — side-by-side sheet (also `seam-marks-comparison.html`).
+- `seam-marks.html` — source; `?variant=bare` or `?variant=folio`.
+
+The mark scrolls with the text, lands at the exact p129→p130 boundary in
+both scripts, and adds only its own 20dp (not a blank seam). Footer,
+counters and page counters stay unchanged. Still **mocks only, not
+implemented**; owner picks A or B first. If chosen: remove the edge rail
+(`EdgeProgressRail`, `EdgeRailMath`), rewrite the tour card that currently
+introduces "the thin line at the right edge", and decide how the mark
+coexists with a surah opener or Juz divider at the same boundary.
+
+**Owner pick (2026-12-25): option A — bare seam mark.** B kept only as a
+mock. Not implemented yet; pending the repo's two-griller pass. Planned
+shape: the 20dp in-flow row at the bottom of every page item except the
+last page of the track (main 604, Al-Kahf 304), so direct jumps never show
+an orphan mark at the top; the mark always sits at the boundary, including
+before a page-top surah opener or Juz divider (no exceptions — predictable);
+the edge rail, `EdgeRailMath`, and its tour card are removed.
