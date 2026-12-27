@@ -34,3 +34,6 @@ __pycache__/
 
 # Local previews / scratch
 .DS_Store
+
+# Local secrets
+.env

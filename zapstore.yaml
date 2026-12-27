@@ -1,0 +1,37 @@
+repository: https://github.com/hammer1900/shabgah
+match: '\.apk$'
+
+name: Shabgah
+summary: An offline Quran reader for Tahajjud, across all 604 pages.
+description: |
+  An offline Quran reader for one moment: reciting during Tahajjud in a dark room, then reading the Witr dua. One Continue action, continuous vertical reading, one saved position, Arabic only.
+
+  **One Continue, one place**
+  Home is a quiet title page built around Continue. One saved position follows you across all 604 pages, with rows for Choose Juz, Al-Kahf, Progress, Witr and About.
+
+  **Read continuously, in your script**
+  Naturally reflowed Arabic in Indo-Pak (default) or Uthmani, with all 604 pages on the Madani mapping and a centered opener at every surah opening. Reading mode stops inertial flings, rolls back long swipes, and lets you long-press an ayah marker to leave a persistent resume mark that Continue prefers and never clears.
+
+  **Text size, Dimmer and script**
+  Display holds an overlay Dimmer that only darkens, text size from 20 to 44sp, and a script selector with script-filtered Arabic fonts. Dimmer resets when you leave the reader.
+
+  **Al-Kahf and Witr**
+  Al-Kahf is its own 12-page track, surfaced with a Friday card on Home. Witr Qunoot opens in one tap from Home, in verified Arabic only.
+
+  **Quiet progress**
+  Tonight's pages and ayat, completed Juz, a 7-night average and an optional 30- or 60-night khatm plan. Progress reports; it never judges.
+
+  **Offline and private**
+  No accounts, no network permission, no ads, no analytics, no notifications. Arabic only.
+license: GPL-3.0-or-later
+tags: [quran, reading, offline, privacy]
+
+icon: ./docs/images/icon-512.png
+images:
+  - ./docs/images/01-home.png
+  - ./docs/images/02-reader.png
+  - ./docs/images/03-resume-marker.png
+  - ./docs/images/04-display.png
+  - ./docs/images/05-al-kahf.png
+  - ./docs/images/06-witr.png
+metadata_sources: [fastlane, github]
