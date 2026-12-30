@@ -170,7 +170,10 @@ before saying there is no device.
 - Grill policy (per `../AGENTS.md`): no local grill agents. Two web-only
   grillers — Claude (build/Android mechanics) and DeepSeek or Qwen
   (domain/UX/scope).
-  Run only when the user explicitly asks; prompts dropped in chat.
+  Run only when the user explicitly asks; prompts dropped in chat. Every
+  grill prompt must end with: "Answer in English only — no Chinese
+  characters anywhere in the reply; DeepSeek and Qwen default to Chinese
+  unprompted."
 
 ## Build and verify
 
