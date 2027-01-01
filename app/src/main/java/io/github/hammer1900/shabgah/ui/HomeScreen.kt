@@ -66,7 +66,7 @@ fun HomeScreen(
     onChooseJuz: () -> Unit,
     onAlKahf: () -> Unit,
     onProgress: () -> Unit,
-    onWitr: () -> Unit,
+    onDuas: () -> Unit,
     onAbout: () -> Unit,
 ) {
     val firstRun = state.endMark?.track != ReadingTrack.MAIN &&
@@ -181,7 +181,7 @@ fun HomeScreen(
                     HomeIndexRow("Choose Juz", onChooseJuz) { OpenBookIcon(tint = it) },
                     HomeIndexRow("Al-Kahf", onAlKahf) { BookmarkIcon(tint = it) },
                     HomeIndexRow("Progress", onProgress) { ProgressBarsIcon(tint = it) },
-                    HomeIndexRow("Witr", onWitr) { PageIcon(tint = it) },
+                    HomeIndexRow("Duas", onDuas) { PageIcon(tint = it) },
                     HomeIndexRow("About", onAbout) { InfoIcon(tint = it) },
                 ),
             )

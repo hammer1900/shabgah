@@ -10,6 +10,12 @@ enum class AppScreen {
     LICENCES,
     WITR,
     ABOUT,
+    DUAS,
+    LAYLATUL_QADR,
+    TAHAJJUD,
+    WITR_HADITH,
+    LAYLATUL_QADR_HADITH,
+    TAHAJJUD_HADITH,
 }
 
 /**
@@ -26,7 +32,13 @@ object BackNavigationPolicy {
         AppScreen.HOME, AppScreen.READER, AppScreen.AL_KAHF -> null
         AppScreen.ABOUT -> AppScreen.HOME
         AppScreen.LICENCES -> AppScreen.ABOUT
-        AppScreen.CHOOSE_JUZ, AppScreen.PROGRESS, AppScreen.WITR -> AppScreen.HOME
+        AppScreen.CHOOSE_JUZ, AppScreen.PROGRESS, AppScreen.DUAS -> AppScreen.HOME
+        // WITR keeps its pre-Duas-index name so a saved 0.3.1 "WITR" still
+        // restores; its back target is now the Duas index (owner 2027-01-01).
+        AppScreen.WITR, AppScreen.LAYLATUL_QADR, AppScreen.TAHAJJUD -> AppScreen.DUAS
+        AppScreen.WITR_HADITH -> AppScreen.WITR
+        AppScreen.LAYLATUL_QADR_HADITH -> AppScreen.LAYLATUL_QADR
+        AppScreen.TAHAJJUD_HADITH -> AppScreen.TAHAJJUD
     }
 
     fun handlesSystemBack(screen: AppScreen): Boolean = backTarget(screen) != null

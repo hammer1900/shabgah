@@ -168,15 +168,17 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
   `#7F9E94` aligned to the 24dp right content edge), 24dp inner horizontal
   padding, inset 1dp dividers `#24332F` (`x=24dp..288dp`), pressed fill
   `#232A2C` with no ripple/shift. Rows in order (ADR 0009, amended 2026-12-19):
-  `Choose Juz` (open book), `Al-Kahf` (bookmark), `Progress` (bars), `Witr`
-  (neutral page outline), `About` (info outline). All icons/arrows are
+  `Choose Juz` (open book), `Al-Kahf` (bookmark), `Progress` (bars), `Duas`
+  (neutral page outline; renamed from `Witr` 2027-01-01 when the second
+  verified text landed, satisfying ADR 0009's condition), `About` (info
+  outline). All icons/arrows are
   decorative; each row is one button-focus target with its accessible name
   from the visible label; focus order is Continue → Choose Juz → Al-Kahf →
-  Progress → Witr → About → Friday card. Five rows use the approved tall
+  Progress → Duas → About → Friday card. Five rows use the approved tall
   rhythm (header top safe+46dp, header→hero 24dp, hero→index 20dp, bottom
   46dp ≈ 752dp inside 360×820dp with ~36/32dp insets); Friday card + five rows
-  scroll as one column when needed. The Duas index is deferred until
-  additional duas are verified; the row label is `Witr`, not `Duas`.
+  scroll as one column when needed. The `Duas` row opens the Duas index
+  (Tahajjud Dua / Witr Qunoot / Laylatul Qadr Dua).
 - **Friday only:** `Surah Al-Kahf` card below the index group — surface
   `#141719`, 1dp `#55746A`, 12dp radius, 76dp min height, 24dp internal grid,
   Literata 20/26sp `Surah Al-Kahf`, meta 14/20sp `Page N of 12` (`Page 3 of 12`
@@ -302,18 +304,29 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
   opener lead-in reaches the top; never a two-name label), then three equal
   columns `Juz N` · `Page X of Y` · `N pages left` (page-level facts; may lead
   the surah on shared pages). Pages flow seamlessly across 604-page items with
-  no seam blank or marker: a fixed 12dp non-scrolling top inset, zero per-page
+  no seam blank: a fixed 12dp non-scrolling top inset, zero per-page
   padding, openers 8dp above / 4dp below (0 above directly after a Juz divider).
+  Sole exception (2027-01-01): the optional page-end mark row (below).
   JuzHeader resolves to the content it introduces for the surah name.
   Al-Kahf: single row `Page X of 12` · `Al-Kahf` (centered, emphasized) ·
   `N pages left`, no Juz/ribbon. Juz/page updates happen quietly in the
   footer; no overlay banner, no page resize.
 - **Edge progress rail (implemented 2026-12-25, open item 18 chosen mock B):**
-  passive, always-visible, draw-only hairline in the right gutter scoped to the
+  passive, draw-only hairline in the right gutter scoped to the
   current Juz (Al-Kahf: its 12-page track), one tick per page boundary and a
   rounded celadon segment for the current page. No pointer input or semantics
   (the right edge stays the predictive-Back zone), no added height, footer and
-  counters unchanged; dims with content under Dimmer.
+  counters unchanged; dims with content under Dimmer. Default ON and
+  toggleable in Display > Page guides (schema v7, 2027-01-01; "always-on"
+  amended to default-on).
+- **Page-end mark (implemented 2027-01-01, mock A):** optional in-flow
+  1dp x 28dp `#5F6B70` hairline centred in a 20dp row at the bottom of every
+  page item except the track's last page (604 / Al-Kahf 304), so jumps never
+  open on an orphan mark. Shows before every opener/Juz divider (no
+  exceptions); no text/number/semantics/pointer input; dims with content.
+  Both guides default ON (fresh + v6 migration, owner 2027-01-01) and are
+  independently switchable in Display > Page guides; the practice tour's
+  rail card teaches both (force-shown in the practice snapshot only).
 - **Reader surah picker (implemented 2026-12-25, open item 20):** tapping the
   main footer surah name (visible 48dp target with a chevron cue; tap-only, no
   hidden gesture) opens a bottom-sheet list of all 114 surahs (number, English
@@ -495,13 +508,28 @@ implemented in `HomeScreen.kt` / `Components.kt` / `Icons.kt` / `ShabgahTheme.kt
 - `Send feedback` lives on `About Shabgah`: launches `ACTION_SENDTO` `mailto:`
   with fixed subject `Shabgah feedback`; no body/device data; address lives
   only in `FeedbackMail.kt`; no mail app shows `No email app found`.
-- Witr (ADR 0009, implemented 2026-12-17): Home row `Witr` opens title `Witr
-  Qunoot` + Arabic + back to Home (system back mirrors it); Arabic only, no
-  translation/transliteration/source lines. Codepoint-exact user-supplied text
-  in the active mushaf font and persisted global text size, RTL, starts at top
-  and scrolls vertically; screen stays awake; no Display sheet, no dimmer and
-  no reading-mode guard. Duas index remains deferred until more texts are
-  verified.
+- Duas (ADR 0009 Witr screen, implemented 2026-12-17; Duas index added
+  2027-01-01, revised same day): Home row `Duas` opens the Duas index;
+  each item opens a detail screen (title + Arabic + back to Duas; system
+  back mirrors the pure back policy: detail -> Duas -> Home). Details, in
+  night order: `Tahajjud Dua` (Bukhari 1120 matn, `DuaText.TAHAJJUD`),
+  `Witr Qunoot` (codepoint-exact user-supplied text, unchanged),
+  `Laylatul Qadr Dua` (owner-verified Ibn Majah 3850 wording,
+  `DuaText.LAYLATUL_QADR`). Surah Al-Qadr was briefly included then
+  removed by the owner the same day (two duas for now). Arabic only on
+  the detail itself, no translation/transliteration/source prose; the one
+  addition (owner decision 2027-01-01, superseding the no-source-line
+  lock for this element) is a small tappable reference line under the dua
+  (`Sunan Abi Dawud 1425` / `Sunan Ibn Majah 3850` / `Sahih al-Bukhari
+  1120`) opening the hadith screen: reference title, the occasion in
+  English, the translated dua as a readable block, and a
+  `Read on Sunnah.com` external button (owner revision 2027-01-01: no
+  Arabic on that screen - the complete hadith is on Sunnah.com)
+  (`ACTION_VIEW`, `No browser found` fallback; app has no INTERNET).
+  Back from a hadith screen returns to its dua. Active mushaf font and
+  persisted global text size, RTL, starts at top, scrolls vertically;
+  details and hadith screens stay awake (index does not); no Display
+  sheet, no dimmer and no reading-mode guard.
 
 ### Khatm complete / Al-Kahf end
 

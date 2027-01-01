@@ -30,6 +30,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import io.github.hammer1900.shabgah.domain.AlKahfEngine
 import io.github.hammer1900.shabgah.domain.AppState
 import io.github.hammer1900.shabgah.domain.ContinueEntryDecision
+import io.github.hammer1900.shabgah.domain.DuaText
+import io.github.hammer1900.shabgah.domain.HadithText
 import io.github.hammer1900.shabgah.domain.JuzPages
 import io.github.hammer1900.shabgah.domain.MotionPolicy
 import io.github.hammer1900.shabgah.domain.TourPolicy
@@ -44,6 +46,9 @@ import io.github.hammer1900.shabgah.ui.HomeScreen
 import io.github.hammer1900.shabgah.ui.ProgressScreen
 import io.github.hammer1900.shabgah.ui.ShabgahTheme
 import io.github.hammer1900.shabgah.ui.Tokens
+import io.github.hammer1900.shabgah.ui.DuaDetailScreen
+import io.github.hammer1900.shabgah.ui.DuasScreen
+import io.github.hammer1900.shabgah.ui.HadithScreen
 import io.github.hammer1900.shabgah.ui.WitrScreen
 import kotlinx.coroutines.delay
 
@@ -87,7 +92,10 @@ class MainActivity : ComponentActivity() {
                     WindowCompat.getInsetsController(appWindow, view)
                 }
                 val readerActive = screen == AppScreen.READER || screen == AppScreen.AL_KAHF
-                val keepAwake = readerActive || screen == AppScreen.WITR
+                val keepAwake = readerActive || screen == AppScreen.WITR ||
+                    screen == AppScreen.LAYLATUL_QADR || screen == AppScreen.TAHAJJUD ||
+                    screen == AppScreen.WITR_HADITH || screen == AppScreen.LAYLATUL_QADR_HADITH ||
+                    screen == AppScreen.TAHAJJUD_HADITH
                 val animatorScale = remember(screen) {
                     Settings.Global.getFloat(
                         contentResolver,
@@ -153,7 +161,7 @@ class MainActivity : ComponentActivity() {
                             onChooseJuz = { screenName = AppScreen.CHOOSE_JUZ.name },
                             onAlKahf = { screenName = AppScreen.AL_KAHF.name },
                             onProgress = { screenName = AppScreen.PROGRESS.name },
-                            onWitr = { screenName = AppScreen.WITR.name },
+                            onDuas = { screenName = AppScreen.DUAS.name },
                             onAbout = { screenName = AppScreen.ABOUT.name },
                         )
 
@@ -223,9 +231,57 @@ class MainActivity : ComponentActivity() {
                             onBack = { screenName = AppScreen.ABOUT.name },
                         )
 
+                        AppScreen.DUAS -> DuasScreen(
+                            onHome = { screenName = AppScreen.HOME.name },
+                            onTahajjud = { screenName = AppScreen.TAHAJJUD.name },
+                            onWitrQunoot = { screenName = AppScreen.WITR.name },
+                            onLaylatulQadr = { screenName = AppScreen.LAYLATUL_QADR.name },
+                        )
+
                         AppScreen.WITR -> WitrScreen(
                             state = state,
-                            onHome = { screenName = AppScreen.HOME.name },
+                            onHome = { screenName = AppScreen.DUAS.name },
+                            backLabel = "Duas",
+                            referenceLabel = HadithText.WITR.referenceLabel,
+                            onOpenHadith = { screenName = AppScreen.WITR_HADITH.name },
+                        )
+
+                        AppScreen.LAYLATUL_QADR -> DuaDetailScreen(
+                            state = state,
+                            title = "Laylatul Qadr Dua",
+                            bodyText = DuaText.LAYLATUL_QADR,
+                            backLabel = "Duas",
+                            onBack = { screenName = AppScreen.DUAS.name },
+                            referenceLabel = HadithText.LAYLATUL_QADR.referenceLabel,
+                            onReferenceClick = { screenName = AppScreen.LAYLATUL_QADR_HADITH.name },
+                        )
+
+                        AppScreen.TAHAJJUD -> DuaDetailScreen(
+                            state = state,
+                            title = "Tahajjud Dua",
+                            bodyText = DuaText.TAHAJJUD,
+                            backLabel = "Duas",
+                            onBack = { screenName = AppScreen.DUAS.name },
+                            referenceLabel = HadithText.TAHAJJUD.referenceLabel,
+                            onReferenceClick = { screenName = AppScreen.TAHAJJUD_HADITH.name },
+                        )
+
+                        AppScreen.WITR_HADITH -> HadithScreen(
+                            entry = HadithText.WITR,
+                            backLabel = "Witr Qunoot",
+                            onBack = { screenName = AppScreen.WITR.name },
+                        )
+
+                        AppScreen.LAYLATUL_QADR_HADITH -> HadithScreen(
+                            entry = HadithText.LAYLATUL_QADR,
+                            backLabel = "Laylatul Qadr Dua",
+                            onBack = { screenName = AppScreen.LAYLATUL_QADR.name },
+                        )
+
+                        AppScreen.TAHAJJUD_HADITH -> HadithScreen(
+                            entry = HadithText.TAHAJJUD,
+                            backLabel = "Tahajjud Dua",
+                            onBack = { screenName = AppScreen.TAHAJJUD.name },
                         )
                     }
                 }

@@ -288,6 +288,37 @@ class ReadingEngineTest {
     }
 
     @Test
+    fun `page guide setters change only their own flag`() {
+        val base = AppState(
+            place = Place(70, 1234),
+            alKahfPlace = Place(295, 42),
+            readingMode = true,
+            endMark = EndMark(ReadingTrack.MAIN, 70, 4, 13),
+        )
+        val railOff = ReadingEngine.setShowEdgeRail(base, false)
+        assertFalse(railOff.showEdgeRail)
+        assertTrue(railOff.showPageEndMark)
+        assertEquals(base.place, railOff.place)
+        assertEquals(base.alKahfPlace, railOff.alKahfPlace)
+        assertEquals(base.endMark, railOff.endMark)
+
+        val markOff = ReadingEngine.setShowPageEndMark(base, false)
+        assertTrue(markOff.showEdgeRail)
+        assertFalse(markOff.showPageEndMark)
+
+        // Survival: script switch and new cycle leave the flags alone
+        // (flags ride copy(); only offsets/mark/plan change in those paths).
+        val switched = ReadingEngine.setScript(markOff, QuranScript.UTHMANI)
+        assertFalse(switched.showPageEndMark)
+        assertTrue(switched.showEdgeRail)
+        assertEquals(Place(70, 0), switched.place)
+        val cycled = ReadingEngine.startNewCycle(markOff)
+        assertFalse(cycled.showPageEndMark)
+        assertTrue(cycled.showEdgeRail)
+        assertEquals(base, ReadingEngine.setShowPageEndMark(markOff, true))
+    }
+
+    @Test
     fun `set script keeps both pages, resets offsets and preserves history`() {
         val state = AppState(
             place = Place(70, 1234),

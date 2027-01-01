@@ -70,6 +70,9 @@ object StateCodec {
                 }
             }
             put("readingMode", state.readingMode)
+            // Schema v7: page-guide toggles (default ON; see AppState).
+            put("showEdgeRail", state.showEdgeRail)
+            put("showPageEndMark", state.showPageEndMark)
             // Schema v6: one resume mark per track (endMark = main track).
             putMark("endMark", state.endMark)
             putMark("alKahfEndMark", state.alKahfEndMark)
@@ -129,6 +132,19 @@ object StateCodec {
             } else {
                 false
             }
+            // Schema v7 page guides: strict reads at v7 (missing/wrong-type
+            // is corrupt, like every other required field); v1-v6 migrate
+            // to both ON.
+            val showEdgeRail = if (version >= 7) {
+                root.getValue("showEdgeRail").jsonPrimitive.content.toBooleanStrict()
+            } else {
+                true
+            }
+            val showPageEndMark = if (version >= 7) {
+                root.getValue("showPageEndMark").jsonPrimitive.content.toBooleanStrict()
+            } else {
+                true
+            }
             fun parseMark(value: kotlinx.serialization.json.JsonElement?): EndMark? {
                 if (value == null || value is JsonNull) return null
                 val obj = value.jsonObject
@@ -173,6 +189,8 @@ object StateCodec {
                 readingMode = readingMode,
                 endMark = endMark?.let { AlKahfEngine.normalizeEndMark(it) },
                 alKahfEndMark = alKahfEndMark?.let { AlKahfEngine.normalizeEndMark(it) },
+                showEdgeRail = showEdgeRail,
+                showPageEndMark = showPageEndMark,
             )
         } catch (e: UnsupportedSchemaException) {
             throw e

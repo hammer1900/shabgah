@@ -2363,3 +2363,175 @@ replaced "Licence: TBD" in `README.md` (badge + Data and licences),
 (open item 3 + Zapstore section). No app code, assets, schema or tests
 changed; bundled third-party licences in `app/src/main/assets/licenses/`
 are untouched. Not committed or pushed yet.
+
+## Decision log — 2027-01-01 (Duas: Laylatul Qadr wording verified; Surah Al-Qadr dedicated screen)
+
+Owner decisions (issue #2): **B wording wins** — the Sunan Ibn Majah 3850
+form *without* `Karīm`, fetched from Sunnah.com and verified by the owner
+(2027-01-01): `اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي`.
+Tirmidhi 3513 print includes `كَرِيمٌ` (bracketed in Sunnah.com's English);
+stored text is the Ibn Majah wording only, no added punctuation decided yet.
+References recorded once, in docs/code provenance only — never on dua
+screens (locked title + Arabic + back rule): Witr Qunoot = words taught to
+Hasan ibn Ali for Witr (Abu Dawud 1425, verified on Sunnah.com 2027-01-01;
+Tirmidhi 464 / Ibn Majah 1178 corroborating); Allahumma dua = Aishah asked
+what to say on Laylatul Qadr (Tirmidhi 3513, Ibn Majah 3850). **Surah
+Al-Qadr (97:1–5): dedicated Arabic-only screen like Witr Qunoot, confirmed
+by owner** — text extracted verbatim from the pinned mushaf assets, no
+Hijri/calendar logic. This settles issue #2 structure (b): Home `Witr` row
+becomes a `Duas` index (Witr Qunoot / Laylatul Qadr dua / Surah Al-Qadr);
+implementation still needs the two-griller pass and a back-map update.
+
+## Decision log — 2027-01-01 (Digital Khatt spike TESTED durably; process flaw fixed)
+
+Owner: "we have already done this whole testing phase… there is some flaw
+in our flow." Correct — the earlier notes conflated two different things
+both called Digital Khatt (old JS/WASM typesetting, rejected for PUA/WASM)
+with **DigitalKhatt/indopakfont** (2024, Tarteel-sponsored Unicode OTF,
+SIL OFL-1.1), mentioned an unnamed "OFL/CC BY candidate," and pinned no
+source/font/checksum/test artifact — so the next session had to redo the
+investigation. Spike re-run test-first (owner picked this 2027-01-01) and
+recorded durably in `docs/design/khatt-spike-2027-01-01/README.md` +
+renders (`compare.png`, `zoom.png`):
+
+- Candidate: `DigitalKhatt IndoPak Regular` OTF via fonts.quran.ws/QUL,
+  494,828 bytes, sha256 `59a5e78c…042a` (spike only, binary **not**
+  committed to the app), internal licence OFL-1.1 (© Amine Anane /
+  Tarteel Inc., GitHub `DigitalKhatt/indopakfont`).
+- **Font-only on current Quranpedia Indo-Pak text: FAIL.** Font cmap
+  (96 codepoints) lacks 4 marks our assets use — U+0658 (3,027×),
+  U+06E3 (546×), U+06E0 (25×), U+06E1 (1×) — rendering as `؟` (.notdef)
+  in Raqm; Arabic comma U+060C also missing (Witr commas break); ayah
+  digits render as plain small numerals, losing KFGQPC medallions.
+  Progress/place/mark were never at risk (see page-based model), but
+  this path is unusable.
+- **Paired bundle text: viable encoding, big project.** The Digital
+  Khatt bundle text contains none of those 4 codepoints (uses its own
+  encoding); missing-from-font only ASCII separators + U+06D7. Using it
+  means a third 604-page script asset set + validator/tests — not a
+  font swap. Bundle-text licence not yet pinned in `tools/sources/`.
+- Verdict recorded for the owner decision: park Khatt (keep current
+  KFGQPC Nastaleeq Indo-Pak) unless the owner-on-TECNO prefers the
+  Khatt look enough to fund the third-script project. **Flow fix:**
+  no comparison/test claim without pinned source + checksum + saved
+  artifact + this decision-log entry in the same session.
+
+## Decision log — 2027-01-01 (next release locked: Duas + Page guides; Khatt parked)
+
+Owner go-ahead: next release = **Duas index + Page guides together**
+(issues #2 + #1), including teaching the guide toggles in the tour
+(revise the edge-rail card; practice tour may force-show guides).
+**Khatt parked** per the spike verdict above (font-only FAIL; paired
+text = third shipped copy, not funded). Grill briefs drafted durably at
+`docs/grills/2027-01-01-next-release-brief.md` (Claude = build card,
+DeepSeek/Qwen = domain card) — no code until both grill reports are
+reconciled. Open calls carried into the grills: both-defaults-ON
+proposal, basmalah on the Surah Al-Qadr screen, exact Duas index/item
+labels, stored dua punctuation (none added proposed).
+
+## Decision log — 2027-01-01 (grills reconciled: Duas + Page guides)
+
+Both grill reports reconciled against the repo (Claude build D1-D8;
+DeepSeek/Qwen domain 1-13). Verified: codec is one-pass version-gated
+(`>=7` strict reads like `readingMode`, `<7` defaults; newer schema ->
+read-only defaults, blob never overwritten); the v6 round-trip test
+would silently become v7 at the bump, so a frozen hand-written v6 JSON
+fixture lands BEFORE `SCHEMA_VERSION = 7`. Page credit keys on
+`firstVisibleItemIndex` (verified collector); `pageOffsetForScroll`
+already clamps past-last-block to the last body line, so a seam-row
+viewport top maps safely; seam row (~20dp) delays the index flip by
+that much only. Tour `startTour` copies the full snapshot and forces
+in memory — guides forcing goes there ONLY, never the persisted
+`entryForceOn` path. `MainActivity.kt` added to scope (routing,
+keep-awake set, Home wiring were missed). **Accepted:** app-wide guide
+fields + pure setters + survival tests; trailing 20dp row inside the
+page item with pure `shouldShowSeam` (absent Off/track-last 604/304);
+seam dims with content under the Dimmer (accepted asymmetry, TECNO
+check); Page guides section last in Display, merged 48dp toggle rows;
+tour stays 8 cards, rail card copy revised, force-show in snapshot
+only; Al-Qadr as two per-script domain constants (opener basmalah +
+97:1-5 body with markers) golden-tested byte-equal to the
+`ayahEnds`-bounded page-598 slice — no runtime asset load on a dua
+screen (overrules runtime extraction; `PageAsset.kt` untouched);
+basmalah renders as the separate centred opener line, never duplicated
+in body (domain #8 accepted over build D8 inline); keep enum `WITR`
+(restore compat), back detail -> DUAS -> HOME, Duas index does not
+stay awake, all three details do; labels/titles exactly `Witr Qunoot`,
+`Laylatul Qadr Dua`, `Surah Al-Qadr`; both new details inherit Witr
+rules verbatim (active font/script/size, RTL, stays awake, no
+Display/Dimmer/Reading-mode); lock amendments recorded at build:
+zero seam padding *except* the single 20dp mark row, rail
+*default-on toggleable*, Display inventory gains exactly Page guides,
+Home label condition (second text) met. **Overruled:** runtime Qadr
+extraction (silent drift risk), inline basmalah (reader-wide opener
+presentation wins), ninth tour card / opening Display in tour.
+**Owner call remaining:** guide defaults on v6 migration (both ON
+proposed vs seam OFF for existing users) — asked 2027-01-01, no code
+until answered.
+
+## Decision log — 2027-01-01 (defaults ON confirmed; Duas + Page guides implemented)
+
+Owner confirmed: both guides default ON on update (fresh + v6
+migration). Implemented per the reconciled grill decisions above:
+schema **v7** (`showEdgeRail`/`showPageEndMark`, strict-at-v7 decode,
+frozen v6 fixture test, 99 JVM tests green); trailing 20dp seam row
+inside page items via pure `PageGuidePolicy` (absent Off / track-last);
+Display > Page guides section last with two merged 48dp toggle rows;
+tour rail card revised, guides force-shown in the practice snapshot
+only; Duas index replaces the Home `Witr` row (details back -> Duas ->
+Home, `WITR` enum kept for restore compat), Laylatul Qadr dua pinned
+(codepoint-exact test), Surah Al-Qadr pinned per-script constants
+(opener + body golden-tested against page-598 assets; `PageAsset.kt`
+untouched); all three details stay awake, index does not. Verified:
+green gate (`testDebugUnitTest assembleDebug assembleRelease`, 99
+tests), asset validator OK, aapt2 no INTERNET; API 36 emulator smoke
+(debug): Home `Duas` row, index -> all three details render (Qadr
+opener separate + medallion body), system-back chains detail -> Duas ->
+Home, tour rail card copy + Skip restore, seam hairline visible at the
+p1->p2 boundary with rail lit, Display toggles switch live and persist
+across force-stop (raw blob `showPageEndMark:false` read back).
+`MainActivity.kt` keep-awake/routing included (grill catch). No version
+bump/tag/push: release (Tier 2 gates incl. install-over published
+0.3.1 on API 26/36 + TECNO matrix) awaits owner go-ahead.
+
+## Decision log — 2027-01-01 (Duas revised: Qadr out, Tahajjud in, hadith screens)
+
+Owner revision same day: **remove Surah Al-Qadr** from the Duas section
+(two items for now, then the third below); add the dua from Sahih
+al-Bukhari 1120 (`https://sunnah.com/bukhari:1120`, fetched verbatim on
+LEVI): the Tahajjud opening dua (`DuaText.TAHAJJUD`, matn to the first
+`لا إِلَهَ إِلاَّ أَنْتَ` ending; owner verifies on device). **Reference
+lines on dua screens (owner decision superseding the no-source-line lock
+for this element):** each dua detail shows a small tappable reference
+(`Sahih al-Bukhari 1120` / `Sunan Abi Dawud 1425` /
+`Sunan Ibn Majah 3850`) opening a full hadith screen (complete Arabic
+hadith + English translation pinned verbatim from Sunnah.com in
+`domain/HadithText.kt`, back to its dua) with a `Read on Sunnah.com`
+external button (`ACTION_VIEW`, `No browser found` fallback, no
+INTERNET). Index order: Tahajjud Dua, Witr Qunoot, Laylatul Qadr Dua.
+Surah Al-Qadr code (route/enum/constants/tests) removed. Green gate
+green (tests/builds); signed build pushed to the owner's TECNO over
+0.3.1 (data preserved, launched clean; owner took the phone over before
+the tap-through finished, so hadith-screen/TECNO glyph checks are
+owner-on-device). Emulator re-smoke skipped: u36 kept shutting down
+after boot; JVM tests + owner device check cover this revision.
+Owner revision same day: hadith screens are **English-only and
+structured** (Arabic removed - the full hadith is behind the
+Sunnah.com button): occasion/context line, translated dua as a
+readable raised block, optional narrator note. `HadithText` now stores
+context/duaEnglish/note only. Green gate green; signed build pushed to
+the owner's TECNO (install-only, owner was using the phone).
+
+## Handoff — 2027-01-01 evening (release day, next thread)
+
+Owner: "this is perfect... wrap up things here in this thread and
+write a handoff prompt we cut the version put the tag make the
+publication today." Handoff prompt (full checklist: bump 0.4.0/code 5,
+Tier 2 gates incl. install-over published 0.3.1 on API 26/36, home
+screenshot refresh for the `Duas` row, release record, commit ->
+record commit -> tag `v0.4.0` -> push -> GitHub release, close issues
+#1/#2, no Orion/Zapstore action, emulator-shutdown trap, phone
+hygiene) is durable at `docs/handoff-2027-01-01-release.md`. Work is
+implemented and green (101 tests) but **uncommitted**; version still
+0.3.1/code 4 in tree. Next thread executes the release today under the
+owner consent given 2027-01-01.

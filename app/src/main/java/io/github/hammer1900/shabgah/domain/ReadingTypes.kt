@@ -158,6 +158,11 @@ data class AppState(
      *  marking in one track must never overwrite the other track's mark. */
     val endMark: EndMark? = null,
     val alKahfEndMark: EndMark? = null,
+    /** Page guides (schema v7): both default ON for fresh installs and for
+     *  v1-v6 migration (edge rail ON preserves pre-v7 behaviour; the new
+     *  page-end mark is ON on update per owner decision 2027-01-01). */
+    val showEdgeRail: Boolean = true,
+    val showPageEndMark: Boolean = true,
 ) {
     /** The resume mark for [track] (MAIN -> [endMark], AL_KAHF -> [alKahfEndMark]). */
     fun endMarkFor(track: ReadingTrack): EndMark? = when (track) {
@@ -166,7 +171,7 @@ data class AppState(
     }
 
     companion object {
-        const val SCHEMA_VERSION = 6
+        const val SCHEMA_VERSION = 7
     }
 }
 

@@ -18,7 +18,7 @@ import org.junit.Test
 
 class StateCodecTest {
     @Test
-    fun `state codec round trips schema v6 state for both scripts`() {
+    fun `state codec round trips schema v7 state for both scripts`() {
         val state = AppState(
             place = Place(70, 1234),
             alKahfPlace = Place(295, 42),
@@ -102,7 +102,7 @@ class StateCodecTest {
             }
         """.trimIndent()
         val decoded = StateCodec.decode(legacy)
-        assertEquals(6, decoded.schemaVersion)
+        assertEquals(7, decoded.schemaVersion)
         assertEquals(QuranScript.UTHMANI, decoded.script)
         assertEquals(Place(70, 0), decoded.place)
         assertEquals(Place(295, 0), decoded.alKahfPlace)
@@ -159,7 +159,7 @@ class StateCodecTest {
             base.replace("TRACK", "MAIN").replace("PAGE", "70")
                 .replace("SURAH", "4").replace("AYAH", "13"),
         )
-        assertEquals(6, main.schemaVersion)
+        assertEquals(7, main.schemaVersion)
         assertEquals(EndMark(ReadingTrack.MAIN, 70, 4, 13), main.endMark)
         assertEquals(null, main.alKahfEndMark)
         assertEquals(Place(70, 1234), main.place)
@@ -257,7 +257,7 @@ class StateCodecTest {
             }
         """.trimIndent()
         val uthmani = StateCodec.decode(base.replace("SCRIPT", "UTHMANI"))
-        assertEquals(6, uthmani.schemaVersion)
+        assertEquals(7, uthmani.schemaVersion)
         assertEquals(Place(70, 0), uthmani.place)
         assertEquals(Place(295, 0), uthmani.alKahfPlace)
         assertEquals(MushafFont.KFGQPC_HAFS, uthmani.font)
@@ -265,7 +265,7 @@ class StateCodecTest {
         assertTrue(uthmani.readingMode)
 
         val indopak = StateCodec.decode(base.replace("SCRIPT", "INDOPAK"))
-        assertEquals(6, indopak.schemaVersion)
+        assertEquals(7, indopak.schemaVersion)
         assertEquals(Place(70, 1234), indopak.place)
         assertEquals(Place(295, 42), indopak.alKahfPlace)
         assertEquals(MushafFont.KFGQPC_HAFS, indopak.font)
@@ -282,7 +282,7 @@ class StateCodecTest {
             ),
         ).replace("\"font\":\"SCHEHERAZADE\"", "\"font\":\"NOTO_NASKH\"")
         val decoded = StateCodec.decode(raw)
-        assertEquals(6, decoded.schemaVersion)
+        assertEquals(7, decoded.schemaVersion)
         assertEquals(MushafFont.KFGQPC_HAFS, decoded.font)
         assertEquals(Place(70, 1234), decoded.place)
         assertEquals(EndMark(ReadingTrack.MAIN, 70, 4, 13), decoded.endMark)
@@ -324,6 +324,67 @@ class StateCodecTest {
         val decoded = StateCodec.decode(raw)
         assertEquals(TextSize.MAX_SP, decoded.textSizeSp)
         assertEquals(MushafFont.DEFAULT, decoded.font)
+    }
+
+    @Test
+    fun `frozen schema v6 blob migrates with both page guides on`() {
+        // Hand-written v6 fixture (frozen before the v7 bump so v6 input
+        // coverage cannot silently become a v7 round-trip).
+        val legacy = """
+            {
+              "schemaVersion": 6,
+              "placePage": 70,
+              "placeOffset": 1234,
+              "alKahfPage": 295,
+              "alKahfOffset": 42,
+              "completedPagesHex": "${PageBitset.ofPages(listOf(1, 62, 70)).toHex()}",
+              "khatmLatched": false,
+              "textSizeSp": 28,
+              "font": "KFGQPC_HAFS",
+              "script": "INDOPAK",
+              "plan": "THIRTY_NIGHTS",
+              "planStartNight": "2026-12-04",
+              "nights": {"2026-12-15": {"pages": 2, "ayat": 12}},
+              "readingMode": true,
+              "endMark": {"track": "MAIN", "page": 70, "surah": 4, "ayah": 13},
+              "alKahfEndMark": {"track": "AL_KAHF", "page": 300, "surah": 18, "ayah": 10}
+            }
+        """.trimIndent()
+        val decoded = StateCodec.decode(legacy)
+        assertEquals(7, decoded.schemaVersion)
+        assertTrue(decoded.showEdgeRail)
+        assertTrue(decoded.showPageEndMark)
+        assertEquals(Place(70, 1234), decoded.place)
+        assertEquals(Place(295, 42), decoded.alKahfPlace)
+        assertEquals(EndMark(ReadingTrack.MAIN, 70, 4, 13), decoded.endMark)
+        assertEquals(EndMark(ReadingTrack.AL_KAHF, 300, 18, 10), decoded.alKahfEndMark)
+        assertTrue(decoded.readingMode)
+    }
+
+    @Test
+    fun `schema v7 page guide toggles round trip in all four combinations`() {
+        val base = AppState(place = Place(70, 1234))
+        for ((rail, mark) in listOf(true to true, true to false, false to true, false to false)) {
+            val state = base.copy(showEdgeRail = rail, showPageEndMark = mark)
+            val decoded = StateCodec.decode(StateCodec.encode(state))
+            assertEquals(state, decoded)
+            assertEquals(rail, decoded.showEdgeRail)
+            assertEquals(mark, decoded.showPageEndMark)
+        }
+    }
+
+    @Test
+    fun `schema v7 blob missing a page guide field is corrupt`() {
+        val raw = StateCodec.encode(AppState())
+            .replace(",\"showEdgeRail\":true", "")
+        assertThrows(CorruptStateException::class.java) {
+            StateCodec.decode(raw)
+        }
+        val rawMark = StateCodec.encode(AppState())
+            .replace(",\"showPageEndMark\":true", "")
+        assertThrows(CorruptStateException::class.java) {
+            StateCodec.decode(rawMark)
+        }
     }
 
     @Test

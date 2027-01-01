@@ -106,6 +106,13 @@ object ReadingEngine {
         return app.copy(place = Place(safePage, offset.coerceAtLeast(0)))
     }
 
+    /** Page-guide toggles are app-wide preferences: they touch nothing else. */
+    fun setShowEdgeRail(app: AppState, enabled: Boolean): AppState =
+        if (enabled == app.showEdgeRail) app else app.copy(showEdgeRail = enabled)
+
+    fun setShowPageEndMark(app: AppState, enabled: Boolean): AppState =
+        if (enabled == app.showPageEndMark) app else app.copy(showPageEndMark = enabled)
+
     fun setTextSize(app: AppState, sp: Int): AppState {
         val clamped = TextSize.clamp(sp)
         return if (clamped == app.textSizeSp) app else app.copy(textSizeSp = clamped)

@@ -112,6 +112,7 @@ import io.github.hammer1900.shabgah.domain.EndMark
 import io.github.hammer1900.shabgah.domain.JuzPages
 import io.github.hammer1900.shabgah.domain.MushafFont
 import io.github.hammer1900.shabgah.domain.PageBlock
+import io.github.hammer1900.shabgah.domain.PageGuidePolicy
 import io.github.hammer1900.shabgah.domain.PagePresentation
 import io.github.hammer1900.shabgah.domain.PresentationAnchor
 import io.github.hammer1900.shabgah.domain.PresentationBody
@@ -297,7 +298,16 @@ fun ReaderRoute(
         scrollGestureBlocked = false
         // Practice-only state stays in memory; repository state is untouched
         // until the tour ends and the snapshot is restored.
-        stateRef.value = snapshot.copy(readingMode = true, endMark = null, alKahfEndMark = null)
+        // Guides are force-shown in this practice copy only (snapshot path,
+        // never the persisted entryForceOn path), so the rail card makes
+        // sense even when the user turned both guides off.
+        stateRef.value = snapshot.copy(
+            readingMode = true,
+            endMark = null,
+            alKahfEndMark = null,
+            showEdgeRail = true,
+            showPageEndMark = true,
+        )
         onTourSeen()
         onTourStarted()
     }
@@ -616,6 +626,14 @@ fun ReaderRoute(
         persist(ReadingEngine.setTextSize(stateRef.value, clamped))
     }
 
+    fun applyEdgeRail(enabled: Boolean) {
+        persist(ReadingEngine.setShowEdgeRail(stateRef.value, enabled))
+    }
+
+    fun applyPageEndMark(enabled: Boolean) {
+        persist(ReadingEngine.setShowPageEndMark(stateRef.value, enabled))
+    }
+
     fun applyFont(font: MushafFont) {
         if (font != stateRef.value.font) {
             pendingAnchor = currentTopAnchor()
@@ -833,6 +851,11 @@ fun ReaderRoute(
                             track = stateTrack,
                             basmalah = scriptBasmalah,
                             markingEnabled = readingMode,
+                            showSeamMark = PageGuidePolicy.shouldShowSeamMark(
+                                page = page,
+                                track = stateTrack,
+                                enabled = liveState.showPageEndMark,
+                            ),
                             onModel = onModel@{ p, gen, measured ->
                                 if (gen != scriptGeneration.intValue ||
                                     stateRef.value.script != activeScript
@@ -874,7 +897,8 @@ fun ReaderRoute(
                     }
                     // Passive Juz/track-local page-boundary rail (open item 18):
                     // draw-only, never a touch target, inside the existing gutter.
-                    EdgeProgressRail(
+                    // Toggleable in Display > Page guides (default ON).
+                    if (liveState.showEdgeRail) EdgeProgressRail(
                         model = remember(stateTrack, visiblePage) {
                             EdgeRailMath.forTrack(stateTrack, visiblePage)
                         },
@@ -956,6 +980,10 @@ fun ReaderRoute(
                 onScriptChange = ::applyScript,
                 font = liveState.font,
                 onFontChange = ::applyFont,
+                showEdgeRail = liveState.showEdgeRail,
+                onEdgeRailChange = ::applyEdgeRail,
+                showPageEndMark = liveState.showPageEndMark,
+                onPageEndMarkChange = ::applyPageEndMark,
                 onDone = { closePanel() },
                 onScrimClick = { closePanel() },
             )
@@ -1172,6 +1200,7 @@ private fun PageTextItem(
     track: ReadingTrack,
     basmalah: String?,
     markingEnabled: Boolean,
+    showSeamMark: Boolean = false,
     onModel: (Int, Int, MeasuredPageLayout) -> Unit,
     onMarkAyah: (Int, Int, Int) -> Unit,
 ) {
@@ -1272,6 +1301,26 @@ private fun PageTextItem(
                             track = track,
                             markingEnabled = markingEnabled,
                             onMarkAyah = onMarkAyah,
+                        )
+                    }
+                }
+                // In-flow page-end mark (mock A): a trailing 20dp row inside
+                // this page item, absent on the track's last page and when
+                // toggled off. Draw-only: no semantics, no pointer input;
+                // block tops/indexes/measure keys above are untouched.
+                if (showSeamMark) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(20.dp)
+                            .clearAndSetSemantics { },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(28.dp)
+                                .height(1.dp)
+                                .background(Tokens.BorderStrong),
                         )
                     }
                 }
@@ -2021,6 +2070,10 @@ private fun DisplaySheet(
     onScriptChange: (QuranScript) -> Unit,
     font: MushafFont,
     onFontChange: (MushafFont) -> Unit,
+    showEdgeRail: Boolean,
+    onEdgeRailChange: (Boolean) -> Unit,
+    showPageEndMark: Boolean,
+    onPageEndMarkChange: (Boolean) -> Unit,
     onDone: () -> Unit,
     onScrimClick: () -> Unit,
 ) {
@@ -2304,9 +2357,78 @@ private fun DisplaySheet(
                         }
                     }
                 }
+                Spacer(Modifier.height(12.dp))
+                SectionLabel("Page guides")
+                Spacer(Modifier.height(8.dp))
+                GuideToggleRow(
+                    label = "Edge rail",
+                    checked = showEdgeRail,
+                    onCheckedChange = onEdgeRailChange,
+                )
+                Spacer(Modifier.height(8.dp))
+                GuideToggleRow(
+                    label = "Page-end mark",
+                    checked = showPageEndMark,
+                    onCheckedChange = onPageEndMarkChange,
+                )
                 Spacer(Modifier.height(16.dp))
             }
         }
+    }
+}
+
+/** One Display page-guide switch row: a single merged toggleable unit. */
+@Composable
+private fun GuideToggleRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(CardShape)
+            .background(Tokens.Surface, CardShape)
+            .border(1.dp, Tokens.BorderStrong, CardShape)
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                interactionSource = interaction,
+                indication = null,
+                onValueChange = onCheckedChange,
+            )
+            .semantics(mergeDescendants = true) {
+                contentDescription = label
+                stateDescription = if (checked) "On" else "Off"
+            }
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = label,
+            color = Tokens.TextPrimary,
+            fontSize = 15.sp,
+            lineHeight = 20.sp,
+            modifier = Modifier.weight(1f),
+        )
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(if (checked) Tokens.Accent else Tokens.BorderStrong),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = if (checked) "On" else "Off",
+            color = if (checked) Tokens.Accent else Tokens.TextSecondary,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Normal,
+            maxLines = 1,
+        )
     }
 }
 

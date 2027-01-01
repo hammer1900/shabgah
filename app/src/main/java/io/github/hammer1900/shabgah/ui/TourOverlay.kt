@@ -149,7 +149,7 @@ private fun tourMessage(step: TourStep): String = when (step) {
     TourStep.MODE_OFF_HINT ->
         "Marking a verse turns Reading mode off automatically."
     TourStep.EDGE_RAIL_HINT ->
-        "The thin line at the right edge is your page guide for this Juz (Al-Kahf: its 12 pages). Each tick is a page boundary; the celadon segment is the page you're on. It never responds to touches."
+        "Your page guides frame each page: the thin line at the right edge (ticks for this Juz; Al-Kahf: its 12 pages, celadon segment = your page) and the short line at a page's end. Neither responds to touches. Turn either off anytime in Display > Page guides."
     TourStep.SURAH_PICKER_HINT ->
         "Tap the surah name at the bottom to jump to any surah. Jumping doesn't count skipped pages, and your resume mark stays put."
     TourStep.DISPLAY_HINT ->
